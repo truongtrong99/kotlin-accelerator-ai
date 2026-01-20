@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  test-and-build:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: ☕ Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: 📦 Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.android/build-cache
+          key: gradle-${{ runner.os }}-jdk17-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-jdk17-
+            gradle-${{ runner.os }}-
+
+      - name: 🔧 Create local.properties
+        run: |
+          echo "supabase.url=https://placeholder.supabase.local" >> local.properties
+          echo "supabase.anon.key=PLACEHOLDER_SUPABASE_ANON_KEY" >> local.properties
+          echo "google.server.clientId=PLACEHOLDER_GOOGLE_CLIENT_ID" >> local.properties
+
+      - name: 🔑 Grant execute permission
+        run: chmod +x gradlew
+
+      - name: 🧪 Run Unit Tests
+        run: ./gradlew testDebugUnitTest --stacktrace --build-cache
+
+      - name: 📊 Publish Test Results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: |
+            **/build/test-results/**/*.xml
+          check_name: 🧪 Unit Test Results
+          comment_title: |
+            ## 📊 Unit Test Results
+          comment_mode: ${{ github.event_name == 'pull_request' && 'always' || 'off' }}
+          compare_to_earlier_commit: true
+          report_individual_runs: true
+          job_summary: true
+
+      - name: 🏗️ Build Debug APK
+        run: ./gradlew assembleDebug --build-cache
+
+      - name: ✅ CI Passed
+        if: success()
+        run: echo "All checks passed! ✅"

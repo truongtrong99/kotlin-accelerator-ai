@@ -1,0 +1,410 @@
+# AI Quiz - Project Overview & Product Development Requirements
+
+**Date**: January 22, 2026 (Beta Testing + NDK Secrets - Complete codebase with 231 files, 28K+ LOC)
+**Project Status**: 95% Complete - Beta Testing + NDK Secrets Security Layer
+**Version**: 1.0.0-alpha
+**Target Audience**: Android users (Min API 26, Target/Compile API 36)
+**Current Branch**: master (stable, verified, NDK integration complete)
+**Codebase Metrics**: 231 total files (113 biz with 12 subsystems, 113 ui, 40 test, 2 C++, 1 Python) | 14,726 LOC biz | 12,835 LOC ui | 736+ test methods (11,922 LOC)
+
+---
+
+## 1. Project Overview
+
+### 1.1 Project Purpose
+
+AI Quiz is a mobile trivia game for Android devices inspired by the television format "Ai là triệu phú" (Who Wants to Be a Millionaire?). Players answer progressively difficult questions, win virtual currency, use strategic lifelines (50:50, Audience Poll, AI Assistant), navigate a 15-level money ladder, and compete on a global leaderboard. Built with Kotlin 2.3.0, Jetpack Compose 2025.12.01, Koin 4.1.1 DI, and Supabase 3.2.6 backend.
+
+### 1.2 Vision Statement
+
+Deliver an engaging, AI-assisted trivia experience that maintains competitive integrity through strategic lifeline mechanics, fair difficulty scaling, and seamless social competition. Players should feel empowered by AI hints while maintaining challenge through limited lifeline usage.
+
+### 1.3 Target Audience
+
+- **Primary**: Vietnamese-speaking Android users aged 16-55, quiz enthusiasts
+- **Secondary**: Players interested in AI-assisted gameplay, competitive trivia
+- **Geographic**: Asia-Pacific region (Vietnam focus), expanding globally
+- **Device**: Min API 26 (Android 8.0+), 55-60 fps Compose UI target
+
+### 1.4 Technical Highlights
+
+- **10-State FSM**: Robust game state machine (NotStarted → Loaded → Playing → Victory/GameOver)
+- **Reactive Timer**: 16ms tick callback (60fps smooth countdown display)
+- **Lifeline Engine**: Direct question modification, difficulty-based audience predictions
+- **Smart Sync**: Timestamp-based conflict resolution for local/remote profile merge
+- **100% Compose UI**: 5 screens, 9 dialogs, 40+ Qzds* components, no XML layouts
+- **Comprehensive Logging**: Timber debug logs throughout business logic layer
+
+---
+
+## 2. Product Requirements Document (PDR)
+
+### 2.1 Functional Requirements
+
+#### FR-1: Quiz Game Engine (Status: ✅ Complete)
+- **Requirement**: Implement complete game flow with 10-state FSM
+- **States**: NotStarted, Loaded, Playing, ShowMoneyLadder, UserAnswered (Pending→Resulted), ExplainCorrectAnswer, ExplainWrongAnswer, ConfirmWalkAway, ConfirmExitGame, WatchAdToContinue, Victory, GameOver
+- **Implementation**: `GameManagerImpl.kt` (450 lines) + `GameState.kt` sealed class
+- **Acceptance Criteria** (Met):
+  - ✅ Game initializes without errors
+  - ✅ Timer countdown operates accurately (16ms tick, 60fps display)
+  - ✅ Questions load sequentially (5 easy, 5 medium, 5 hard)
+  - ✅ User answers recorded with delay reveal animation
+  - ✅ State transitions prevent invalid operations via sealed class
+  - ✅ Timber logging on all state changes
+
+#### FR-2: Lifeline System (Status: ✅ Complete)
+- **Requirement**: Implement three distinct lifeline mechanics
+- **Implementation**: `DefaultLifelineHelper.kt` + `LifelineHelper.kt` interface
+- **Acceptance Criteria** (Met):
+  - ✅ 50:50: Eliminates 2 wrong answers, modifies question.options directly
+  - ✅ Audience Poll: Generates difficulty-based vote percentages (EASY 60-80%, MEDIUM 40-65%, HARD 25-55%)
+  - ✅ AI Assistant: Provides correct answer + hint text with 69-100% confidence
+  - ✅ Each lifeline available once per game
+  - ✅ Used lifelines visually disabled
+  - ✅ Lifeline state persists via CurrentGameSession
+
+#### FR-3: Money Ladder (Status: ✅ Complete)
+- **Requirement**: Visual money ladder with current level highlighting
+- **Implementation**: `MoneyLadderConfig.kt` (15 levels) + `GameMoneyAmount` component
+- **Acceptance Criteria** (Met):
+  - ✅ 15 ladder levels displayed correctly with prize amounts
+  - ✅ Safe haven levels at positions 5, 10, 15 clearly marked
+  - ✅ Current level highlighted dynamically
+  - ✅ Prize amounts accurate per level config
+  - ✅ Ladder scrolls to current position in MoneyLadderDialog
+
+#### FR-4: User Authentication (Status: ✅ Complete)
+- **Requirement**: Google OAuth integration with Supabase backend
+- **Implementation**: `AuthServiceSupabaseImpl.kt` + Credential Manager 1.5.0
+- **Acceptance Criteria** (Met):
+  - ✅ Login via Google credential manager (no external browser)
+  - ✅ Supabase OAuth session established via IDToken
+  - ✅ User profile (uid, email, name, photo) extracted from JWT
+  - ✅ Session persists via Supabase session management
+  - ✅ Guest mode available for unauthenticated play
+  - Logout clears local session
+  - Error handling for network failures
+
+#### FR-5: Data Persistence
+- **Requirement**: Local and remote data synchronization
+- **Acceptance Criteria**:
+  - User profile persisted locally via DataStore
+  - Sync manager handles conflicts
+  - Device ID tracked for sync
+  - Timestamp tracking accurate
+  - Offline play supported with sync on reconnect
+
+#### FR-6: Audio System
+- **Requirement**: Sound effects and background music
+- **Acceptance Criteria**:
+  - 9 audio assets loaded and playable
+  - Sound toggle disables effects
+  - Music toggle disables background music
+  - No audio playback errors
+  - Low-latency playback (< 50ms SoundPool)
+
+#### FR-7: Settings & Preferences
+- **Requirement**: User preferences management
+- **Acceptance Criteria**:
+  - Sound toggle persists
+  - Music toggle persists
+  - Difficulty preferences configurable
+  - Settings sync with Supabase
+  - Reset to defaults option available
+
+#### FR-8: XP Milestone System with Badges (Status: ✅ Complete)
+- **Requirement**: Level progression with milestone-based XP multipliers and visual badges
+- **Implementation**: `LevelConfig.kt` (XP formula), `RankConfig.kt` (13 ranks), `BadgeType` enum
+- **Acceptance Criteria** (Met):
+  - ✅ 13-tier rank system (Novice → Millionaire Mind, levels 1-100)
+  - ✅ Milestone-based XP multipliers (1.5× to 5.0× at levels 5,10,15,20,30,40,50,60,70,80,90,100)
+  - ✅ Major milestones at levels 20,40,60,90,100 with 3.0-5.0× multipliers
+  - ✅ Badge types: NORMAL (gray), MINOR (silver), MAJOR (gold), ULTIMATE (animated)
+  - ✅ Progress bar with milestone color feedback (orange when approaching, gold at milestone)
+  - ✅ Level 1→2 achievable in 1 game (~35K XP), Level 99→100 requires ~2.625M XP
+
+#### FR-9: Daily Quiz Notifications (Status: ✅ Complete, Jan 8-13)
+- **Requirement**: Daily quiz reminder notifications at 8 PM with question content
+- **Implementation**: `DailyQuizWorker.kt` (CoroutineWorker), `DailyNotificationScheduler.kt`, `NotificationChannelManager.kt`, `NotificationPermissionHandler.kt`, `NotificationModule` (Koin)
+- **Acceptance Criteria** (Met):
+  - ✅ WorkManager-based periodic task (24-hour interval, 8 PM target)
+  - ✅ Question content displayed in BigTextStyle format (title + options A-D)
+  - ✅ Notification permission handling (API 33+ runtime request)
+  - ✅ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
+  - ✅ Random question selection by difficulty (Easy/Medium/Hard rotation)
+  - ✅ Graceful handling when permission denied (silent no-op)
+  - ✅ Scheduled on app pause, cancelled on app resume (debug: 5s delay for testing)
+
+#### FR-10: Use Case Layer (Status: ✅ Complete, Jan 5)
+- **Requirement**: Standardized use case abstraction for business logic operations
+- **Implementation**: `UseCase<Input, Output>` base class, `FlowUseCase`, 4 concrete use cases (SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase)
+- **Acceptance Criteria** (Met):
+  - ✅ Use case interface with Input/Output types
+  - ✅ FlowUseCase for reactive operations
+  - ✅ Dependency injection via Koin useCaseModule
+  - ✅ Consistent error handling pattern
+  - ✅ 100+ test cases for use case coverage
+
+#### FR-11: Level & Rank System (Status: ✅ Complete, Jan 7)
+- **Requirement**: 100-level progression with 13-tier rank system and milestone-based XP multipliers
+- **Implementation**: `LevelConfig.kt` (XP formula, 30K base + 5K/level), `RankConfig.kt` (13 tiers), `BadgeType` enum (NORMAL, MINOR, MAJOR, ULTIMATE)
+- **Acceptance Criteria** (Met):
+  - ✅ 100 levels with proper XP scaling
+  - ✅ 13 rank tiers (Novice → Millionaire Mind)
+  - ✅ Milestone-based multipliers (1.5× to 5.0×)
+  - ✅ Major milestones at levels 20, 40, 60, 90, 100
+  - ✅ Badge type system with animation support
+  - ✅ Level 1→2 achievable in 1 game (~35K XP)
+  - ✅ Level 99→100 requires ~2.625M XP (balanced progression)
+
+### 2.2 Non-Functional Requirements
+
+#### NF-1: Performance
+- **Requirement**: Smooth gameplay at 60fps
+- **Acceptance Criteria**:
+  - Frame rate never drops below 55fps during gameplay
+  - Memory usage < 300MB during active game
+  - Cold startup < 3 seconds
+  - Question load time < 500ms
+
+#### NF-2: Reliability
+- **Requirement**: 99.5% uptime on production
+- **Acceptance Criteria**:
+  - No unhandled crashes in gameplay
+  - Graceful network failure handling
+  - Auto-recovery from interrupted games
+  - Session recovery on app restart
+
+#### NF-3: Compatibility
+- **Requirement**: Support wide device range
+- **Acceptance Criteria**:
+  - Min SDK 26 (Android 8.0)
+  - Target SDK 36 (Android 15)
+  - Supports devices with 2GB+ RAM
+  - Tested on 3+ device sizes
+
+#### NF-4: Security
+- **Requirement**: Protect user data, authenticate users, and obfuscate API keys via NDK
+- **Acceptance Criteria** (Met - Jan 22):
+  - OAuth tokens stored securely
+  - Network requests use HTTPS
+  - No sensitive data logged
+  - API keys protected via NDK native library with XOR obfuscation
+  - Supabase URL, Key, Google Client ID stored in C++ layer
+  - JNI bridge retrieves decoded secrets at runtime
+  - Backup rules disable cloud backup of sensitive data
+  - encode-secrets.py generates XOR-encoded constants for NDK build
+  - Fallback mechanism (StaticSecretKey) for NDK library failures
+
+#### NF-5: Accessibility
+- **Requirement**: Support users with disabilities
+- **Acceptance Criteria**:
+  - Sufficient color contrast (WCAG AA minimum)
+  - Touch targets >= 48dp
+  - Navigation keyboard-accessible
+  - Content descriptions for images
+  - Font scaling supported up to 200%
+
+#### NF-6: Localization
+- **Requirement**: Prepare infrastructure for multiple languages
+- **Acceptance Criteria**:
+  - All strings externalized in values/strings.xml
+  - i18n infrastructure in place
+  - Support for 60+ locales configured
+  - RTL language support planned
+
+### 2.3 Technical Constraints
+
+| Constraint | Value | Rationale |
+|-----------|-------|-----------|
+| **Min API Level** | 26 (Android 8.0) | 99% market coverage |
+| **Target API Level** | 36 (Android 15) | Latest Material Design 3 |
+| **Compose BOM** | 2025.12.01 | Latest stable release |
+| **Kotlin Version** | 2.3.0 | Full coroutine support |
+| **Supabase SDK** | 3.2.6 | Production-ready backend |
+| **CMake** | 4.1.2 (NDK r26) | Native library compilation |
+| **Memory Target** | < 300MB | Standard device capacity |
+
+### 2.4 Acceptance Criteria
+
+#### Game Completion
+- User completes 15 questions successfully
+- All lifelines trigger correctly
+- Money ladder updates accurately
+- Final reward displayed and saved
+
+#### User Session
+- Login completes within 2 seconds
+- Profile data loads within 500ms
+- Session persists across app lifecycle
+- Logout clears all sensitive data
+
+#### Error Handling
+- Network failures display user-friendly message
+- App recovers gracefully from crashes
+- Invalid states logged for debugging
+- Error recovery doesn't lose user progress
+
+---
+
+## 3. Success Metrics & Goals
+
+### 3.1 Quantitative Metrics
+
+| Metric | Target | Measurement |
+|--------|--------|-------------|
+| **App Stability** | 99.5% crash-free sessions | Firebase Crashlytics |
+| **Game Completion Rate** | >= 80% | Analytics event tracking |
+| **Average Session Duration** | >= 5 minutes | Time in app |
+| **User Retention (Day 7)** | >= 30% | Repeat user percentage |
+| **Question Load Time** | < 500ms | Performance monitoring |
+| **Frame Rate** | >= 55fps | GPU profiler |
+
+### 3.2 Qualitative Goals
+
+- Players find lifelines helpful but balanced
+- UI animations feel smooth and responsive
+- Audio feedback enhances engagement
+- Difficulty progression feels fair
+- Leaderboard motivates continued play
+
+### 3.3 Launch Goals
+
+- **Beta Testing Phase** (January 5-31, 2026 - Current)
+  - Core quiz engine complete (10-state FSM - GamePhase 5 + UIOverlay 7 states)
+  - Google OAuth via Android Credential Manager fully integrated
+  - User profile sync with conflict resolution complete
+  - Leaderboard operational with time-based filters
+  - All 12+ UI dialogs implemented and tested
+  - 24 unit test files with 350+ methods, 6,800+ lines coverage
+  - XP milestone system with 13-tier rank progression and badge types (100 levels)
+  - Daily quiz notifications via WorkManager (8 PM scheduling)
+  - AndroidX SplashScreen API with cold start optimization
+
+- **Phase 1: Production Launch** (Late January 2026)
+  - Real Vietnamese question database integration
+  - Replace mock questions with production data
+  - Final performance optimization
+  - Internal testing track on Google Play Store
+
+- **Phase 2** (February 2026+):
+  - Comprehensive instrumented test coverage
+  - Analytics integration (Firebase)
+  - Additional question categories
+  - Premium features & monetization
+
+---
+
+## 4. Current Status
+
+### 4.1 Implementation Progress
+
+| Component | Status | Completion | Details |
+|-----------|--------|-----------|---------|
+| **Architecture (MVVM + Clean)** | Completed | 100% | 4-layer + UseCase, interface-based design |
+| **Core Game Engine (Dual FSM)** | Completed | 100% | GamePhase (5 states) + UIOverlay (7 states) |
+| **Lifeline System (3 types)** | Completed | 100% | 50:50, Audience Poll, AI Assistant |
+| **Google OAuth + Credential Manager** | Completed | 100% | Secure credential handling |
+| **User Profile Sync** | Completed | 100% | Timestamp-based conflict resolution |
+| **UI Layer** | Completed | 100% | 5 screens, 12 dialogs, 40+ Qzds components, 110 files |
+| **Supabase Backend Integration** | Completed | 100% | Auth + Postgrest database |
+| **Use Case Layer** | Completed | 100% | 6 files, 131 LOC, 100+ tests |
+| **Level & Rank System** | Completed | 100% | 100 levels, 13 tiers, milestone multipliers (1.5-5.0×) |
+| **Daily Quiz Notifications** | Completed | 100% | WorkManager, BigTextStyle, permission handling (Jan 8-13) |
+| **AndroidX SplashScreen API** | Completed | 100% | Cold start optimization, pre-Android 12 support (Jan 11-12) |
+| **Audio System** | Partial | 50% | SoundPool + MediaPlayer working, placeholder audio needs replacement |
+| **Unit Tests** | Completed | 100% | 40 files, 736+ methods, 11,922 LOC, 53.56% baseline (biz/ layer, Jan 20) |
+| **Dependency Injection** | Completed | 100% | 6 Koin modules (core, app, domain, useCase, viewModel, notification) |
+| **Documentation** | Updated | 95% | 9 comprehensive files, all ≤800 LOC |
+
+### 4.2 Known Limitations
+
+- **Mock Questions**: Using placeholder question data; needs real Vietnamese questions
+- **Audio Files**: 4-byte placeholder MP3 files; needs replacement with real audio
+- **Testing Coverage**: MVP-first approach; comprehensive tests planned post-launch
+- **i18n**: Infrastructure ready but only English currently implemented
+
+### 4.3 Dependencies
+
+| Dependency | Version | Purpose |
+|-----------|---------|---------|
+| **Jetpack Compose BOM** | 2025.12.01 | 100% UI framework |
+| **Kotlin** | 2.3.0 | Language foundation |
+| **Koin** | 4.1.1 | Dependency injection (4 modules) |
+| **Supabase SDK** | 3.2.6 | Auth (OAuth) + Postgrest (Database) |
+| **Google Credential Manager** | 1.5.0 | Secure OAuth credential handling |
+| **Android DataStore** | 1.2.0 | Local persistence (JWT, profiles) |
+| **Kotlin Coroutines** | 1.10.2 | Async operations |
+| **Timber** | 5.0.1 | Debug/error logging |
+| **Haze** | 1.7.1 | Glassmorphism effects |
+| **Coil 3** | 3.3.0 | Image loading |
+
+---
+
+## 5. Architecture Overview
+
+### 5.1 High-Level Architecture
+
+```
+┌─────────────────────────────────────────────┐
+│      PRESENTATION LAYER (100% Compose)      │
+├─────────────────────────────────────────────┤
+│   5 Screens | 12 Dialogs | 30+ Components   │
+│   MVVM Pattern | StateFlow | Route Pattern  │
+├─────────────────────────────────────────────┤
+│    BUSINESS LOGIC LAYER (Biz Package)       │
+├─────────────────────────────────────────────┤
+│  9 Subsystems | Repository Pattern | DI     │
+│  Game | User | Auth | Lifeline | Audio etc  │
+├─────────────────────────────────────────────┤
+│   DEPENDENCY INJECTION (Koin 3 Modules)     │
+├─────────────────────────────────────────────┤
+│  DATA LAYER (Local & Remote)                │
+│  DataStore | Supabase | Mock Questions      │
+└─────────────────────────────────────────────┘
+```
+
+### 5.2 Key Architectural Patterns
+
+1. **MVVM + Clean Architecture**: Separation of concerns across 3 layers
+2. **Repository Pattern**: All data access abstracted behind interfaces
+3. **Dependency Injection (Koin)**: 15+ singletons configured in AppModule
+4. **Reactive State Management**: StateFlow/SharedFlow for UI state
+5. **Coroutine-First**: All async operations use Kotlin coroutines
+6. **Interface-Based Design**: Every manager has interface + implementation
+
+---
+
+## 6. Risks & Mitigation
+
+| Risk | Impact | Probability | Mitigation |
+|------|--------|-------------|-----------|
+| **Mock questions insufficient for testing** | High | Medium | Replace with real data early |
+| **Audio placeholder files cause crashes** | High | Low | Replace before beta testing |
+| **Supabase auth integration incomplete** | Medium | Medium | Dedicated backend integration sprint |
+| **Performance issues on low-end devices** | Medium | Low | Profiling & optimization sprint |
+| **Poor user retention** | High | Medium | Analytics-driven UX improvements |
+
+---
+
+## 7. Timeline & Milestones
+
+| Phase | Duration | Deliverables | Status |
+|-------|----------|--------------|--------|
+| **Phase 1: Core Development** | Sep - Nov 2025 | Game engine, lifelines, UI | Complete |
+| **Phase 2: Backend Integration** | Nov - Dec 2025 | Supabase auth, user profiles, sync | Complete |
+| **Phase 3: Feature Completion** | Dec 2025 - Jan 2026 | Use case layer, notifications, splash screen, 24 test files | Complete |
+| **Phase 4: Beta Testing** | Jan 5-31, 2026 | 350+ test cases, performance profiling, bug fixes | In Progress |
+| **Phase 5: Production Launch** | Late Jan 2026 | Real question data, Play Store release | Planned |
+| **Phase 6: Post-Launch** | Feb 2026+ | Analytics, additional features, monetization | Planned |
+
+---
+
+## 8. Unresolved Questions
+
+1. When should real Vietnamese questions replace mock data? (Target: Phase 1 launch)
+2. What is the target user growth for Year 1? (Pending product strategy review)
+3. Are there specific feature requests from beta testers? (Pending beta testing phase feedback)
+4. What monetization approach (ads, premium, in-app purchases)? (Pending business review)
+5. What is the desired update cadence post-launch? (Pending product roadmap alignment)

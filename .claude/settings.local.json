@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls:*)",
+      "Skill(planning)",
+      "Bash(node:*)",
+      "Skill(plan:validate)",
+      "Bash(./gradlew :app:compileDebugKotlin:*)",
+      "Bash(./gradlew assembleDebug:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "WebFetch(domain:www.androidengineers.in)",
+      "Bash(./gradlew compileDebugKotlin:*)",
+      "Bash(git diff:*)",
+      "mcp__supabase__list_tables",
+      "Bash(awk:*)",
+      "Skill(review-composable)",
+      "Skill(preview-composable)",
+      "Bash(git rev-list:*)",
+      "Bash(git checkout:*)",
+      "Bash(git branch:*)",
+      "Bash(git push:*)",
+      "Bash(wc:*)",
+      "Bash(find:*)",
+      "Bash(done)",
+      "Bash(repomix:*)",
+      "Bash(while read f)",
+      "Bash(do wc -l \"$f\")",
+      "Bash(grep:*)",
+      "Bash(./gradlew testDebugUnitTest:*)",
+      "Skill(research)",
+      "Bash(gemini:*)",
+      "Bash(tee:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
+}
