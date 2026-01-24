@@ -8,12 +8,6 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.creative.aiquiz.R
 
-/**
- * Created by dan on 26/9/25
- *
- * Copyright © 2025 Dan Tech. All rights reserved.
- */
- 
 @Composable
 fun AppSplashLogo(modifier: Modifier) {
     val context = androidx.compose.ui.platform.LocalContext.current

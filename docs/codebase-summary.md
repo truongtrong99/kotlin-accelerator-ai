@@ -1,10 +1,10 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: January 22, 2026 | **Generated From**: Codebase analysis with repomix (231 files total)
-**Codebase Metrics**: 231 total Kotlin files (113 biz with 12 subsystems, 113 ui, 40 test) + 2 C++ files | 14,726 LOC biz | 12,835 LOC ui | 11,922 LOC test | 28+ total LOC
-**Architecture**: MVVM + Clean Architecture (4 layers + UseCase + NDK) | **Pattern**: Dual FSM (GamePhase + UIOverlay) | **Security**: NDK-obfuscated secrets with XOR encoding
-**Stack**: Kotlin 2.3.0 | Compose 2025.12.01 | Koin 4.1.1 (6 modules) | Supabase 3.2.6 | CMake 4.1.2 (NDK) | WorkManager | **Status**: 95% Complete - Beta Testing + Agent Framework + NDK Secrets
-**Agent & Skills Framework**: 8 Claude agents (Phase 01 ✅) + 8 Claude skills (Phase 02 ✅) + NDK secret management skill deployed
+**Last Updated**: January 23, 2026 | **Generated From**: Codebase analysis with repomix (248 files total)
+**Codebase Metrics**: 248 total Kotlin files across 2 modules: :core (19 files), :app (113 biz with 12 subsystems, 113 ui, 40 test) + 2 C++ files | 14,726 LOC biz | 12,835 LOC ui | 11,922 LOC test | ~28K+ total LOC
+**Architecture**: Modular MVVM + Clean Architecture (Phase 1: :core extraction) | **Pattern**: Dual FSM (GamePhase + UIOverlay) | **Security**: NDK-obfuscated secrets with XOR encoding
+**Stack**: Kotlin 2.3.0 | Compose 2025.12.01 | Koin 4.1.1 (6 modules) | Supabase 3.2.6 | CMake 4.1.2 (NDK) | WorkManager | **Status**: 95% Complete - Modularization Phase 1 + NDK Secrets
+**Modularization**: Phase 1 (Jan 23, 2026) - :core module extracted with dispatchers, use cases, utils
 
 ---
 
@@ -12,6 +12,15 @@
 
 ```
 ai-quiz/
+├── core/                                 [Reusable Core Module - NEW Phase 1]
+│   ├── src/main/kotlin/com/creative/aiquiz/core/
+│   │   ├── di/                           [CoreModule.kt - Dispatchers, Timber, DataStore]
+│   │   ├── dispatchers/                  [QzDispatchers, QzDispatchersImpl, TestDispatchers]
+│   │   ├── usecase/                      [UseCase, FlowUseCase - Base classes]
+│   │   └── util/                         [NumberFormatting, DeviceIdProvider]
+│   └── src/test/                         [Core module tests]
+├── secrets/                              [Secrets Module - NDK integration]
+│   └── src/main/cpp/                     [CMake + C++ secret bridge]
 ├── app/src/
 │   ├── main/java/com/creative/aiquiz/
 │   │   ├── LauncherActivity.kt           [App entry point - NavHost setup, SplashScreen API]
@@ -19,9 +28,7 @@ ai-quiz/
 │   │   ├── biz/                          [Business Logic - 113 files, 12 subsystems, 14,726 LOC]
 │   │   ├── di/                           [DI Config - 6 Koin modules (core, app, domain, useCase, viewModel, notification)]
 │   │   └── ui/                           [UI Layer - 113 files, 100% Compose, 12,835 LOC]
-│   ├── main/cpp/                         [NDK C++ native library]
-│   │   ├── CMakeLists.txt                [CMake build config (4.1.2)]
-│   │   └── secrets.cpp                   [XOR-obfuscated secret retrieval]
+│   ├── main/cpp/                         [DEPRECATED - Moved to :secrets module]
 │   ├── test/                             [Unit Tests - 40 files, 736+ test methods, 11,922 LOC]
 │   └── res/                              [Resources - 41 drawables, 9 audio, 54 strings]
 ├── scripts/                              [Build utilities]
@@ -34,7 +41,19 @@ ai-quiz/
 
 ## 2. Layer Breakdown
 
-### 2.1 Business Logic Layer (biz/ - 113 Files, 14,726 LOC, 12 Subsystems)
+### 2.1 Core Module (:core - 19 Files, Phase 1 NEW)
+
+| Component | Files | Key Classes | Purpose |
+|-----------|-------|-----------|---------|
+| **DI Configuration** | 1 | CoreModule.kt | Exports QzDispatchers singleton, Timber logger, DataStore setup |
+| **Dispatchers** | 3 | QzDispatchers (interface), QzDispatchersImpl, TestDispatchers | Coroutine dispatcher abstraction for testing/production |
+| **Use Case Base Classes** | 2 | UseCase<Input, Output> (sealed), FlowUseCase<Input, Output> | Reusable base for domain logic layer (imported by :app) |
+| **Utilities** | 3 | NumberFormatting, DeviceIdProvider, + others | Common formatting, device identification |
+| **Tests** | 5 | NumberFormattingTest, TestDispatchers, + others | Unit tests for core utilities |
+
+**Migration Impact**: Dispatchers & UseCase base classes moved from `app/biz/` to `core/src/main/` (22 imports updated in :app)
+
+### 2.2 Business Logic Layer (biz/ - 113 Files, 14,726 LOC, 12 Subsystems)
 
 | Subsystem | Files | Key Classes | Purpose |
 |-----------|-------|-----------|---------|
@@ -44,13 +63,12 @@ ai-quiz/
 | **Authentication** | 6 | AuthService, AuthServiceSupabaseImpl, GoogleCredentialAuth | Google OAuth via Credential Manager |
 | **Sync Manager** | 4 | SyncManager, SyncManagerImpl, DeviceId, DataStoreManager | Local/remote sync, conflict resolution |
 | **Secret Management** | 5 | SecretManager, SecretManagerImpl, NativeSecretBridge, NativeSecretProvider, StaticSecretKey | NDK-obfuscated secrets, reverse-engineering prevention |
-| **Use Case Layer** | 6 | UseCase<Input, Output>, FlowUseCase, SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase | Standardized business operations (131 LOC, 100+ tests) |
 | **Lifeline System** | 5 | LifelineHelper, DefaultLifelineHelper, LifelineLogic | 50:50, Audience Poll, AI Assistant |
 | **Question Repository** | 6 | QuestionRepository, DefaultQuestionRepository, QuizData, Difficulty | Mock questions, random selection |
 | **Leaderboard** | 4 | LeaderboardRepository, LeaderboardManager, LeaderboardEntry | Global rankings, time filters |
 | **Audio System** | 4 | AudioManager, AudioManagerImpl, SoundPool, MediaPlayer | SFX + background music |
-| **Notification System** | 4 | DailyQuizWorker, DailyNotificationScheduler, NotificationChannelManager, NotificationPermissionHandler (Jan 8-13) | WorkManager, 8 PM scheduling, BigTextStyle |
-| **Utilities & Dispatchers** | 2 | QzDispatchers, Timer, Config, DeviceId | Async abstraction, timing utilities |
+| **Notification System** | 4 | DailyQuizWorker, DailyNotificationScheduler, NotificationChannelManager, NotificationPermissionHandler | WorkManager, 8 PM scheduling, BigTextStyle |
+| **Utilities** | 1 | Timer, Config | Timing utilities (Dispatchers moved to :core) |
 
 **Refactored (Jan 2026)**:
 - `GameManagerImpl.kt` (~560 LOC) - Merged orchestrator logic, manages 4 StateFlows directly
@@ -59,7 +77,7 @@ ai-quiz/
 - `GamePhaseTransitions.kt` - FSM graph validation (prevents invalid transitions)
 - `MoneyCalculator.kt` - Centralized money ladder logic
 
-### 2.2 UI Layer (ui/ - 113 Files, 12,835 LOC)
+### 2.3 UI Layer (ui/ - 113 Files, 12,835 LOC)
 
 | Category | Count | Details |
 |----------|-------|---------|
@@ -70,17 +88,17 @@ ai-quiz/
 | **Theme & Resources** | 6 | Colors, Dimens, TextTypos, Theme, compose resources |
 | **Navigation** | 2 | NavRoutes.kt (route definitions), AppNavHost.kt (NavHost setup, SplashRoute) |
 
-### 2.3 Dependency Injection (di/ - 6 Modules)
+### 2.4 Dependency Injection (di/ - 6 Modules)
 
-**Koin configuration** (AppModule.kt):
-- **coreModule**: QzDispatchers, DataStoreManager, SupabaseClient, Timber
+**Koin configuration** (AppModule.kt + CoreModule.kt):
+- **coreModule** (:core): QzDispatchers, DataStoreManager, SupabaseClient, Timber (shared across modules)
 - **appModule**: GameManager, UserManager, AudioManager, LeaderboardManager, SyncManager, AuthService, QuestionRepository (15+ singletons)
-- **domainModule**: Business logic abstractions (new, supports use case layer)
-- **useCaseModule**: UseCase implementations, FlowUseCase variants (new Jan 5)
+- **domainModule**: Business logic abstractions (supports use case layer)
+- **useCaseModule**: UseCase<> implementations (inherits from :core base classes)
 - **viewModelModule**: MenuViewModel, GameViewModel, LeaderboardViewModel, SettingViewModel (factories)
-- **notificationModule**: DailyQuizWorker, DailyNotificationScheduler (new Jan 8-13)
+- **notificationModule**: DailyQuizWorker, DailyNotificationScheduler
 
-### 2.4 Tests (test/ - 40 Files, 736+ Test Methods, 11,922 LOC)
+### 2.5 Tests (test/ - 40 Files, 736+ Test Methods, 11,922 LOC)
 
 | File | LOC | Focus | Test Count |
 |------|-----|-------|-----------|
@@ -242,20 +260,52 @@ effect/          [QzdsGlitchEffect, QzdsSyncIndicator, Animations]
 
 | Metric | Value |
 |--------|-------|
-| **Total Files** | 228 |
+| **Total Files** | 248 (inc. :core module) |
+| **Core Module** | 19 files (dispatchers, usecase base, utils, tests) |
 | **Business Logic** | 113 files, 14,726 LOC, 11 subsystems |
 | **UI Components** | 113 files, 12,835 LOC, 40+ Qzds components |
 | **Test Coverage** | 40 files, 736+ methods, 11,922 LOC, 53.56% baseline (biz/ layer) |
-| **Total LOC** | 28,483 (biz + ui + test combined) |
+| **Total LOC** | ~28,500+ (core + biz + ui + test combined) |
+| **Gradle Modules** | 3 (:core library, :secrets library, :app application) |
 | **DI Modules** | 6 (core, app, domain, useCase, viewModel, notification) |
 | **Koin Singletons** | 25+ managed dependencies |
-| **Architecture** | 4-layer MVVM + Clean + UseCase, Dual FSM pattern |
+| **Architecture** | Modular 4-layer MVVM + Clean + UseCase, Dual FSM pattern |
 | **UI Framework** | 100% Jetpack Compose 2025.12.01 |
 | **Backend** | Supabase 3.2.6 (Auth + Postgrest) |
 
 ---
 
-## 8. Recent Refactoring (Jan 2026)
+## 8. Modularization Phase 1 (Jan 23, 2026 - NEW)
+
+### 8.1 :core Module Extraction
+
+**Motivation**: Extract reusable components for future feature modules and CI/CD optimization.
+
+**Files Moved**:
+- `app/biz/dispatchers/` → `core/src/main/kotlin/com/creative/aiquiz/core/dispatchers/`
+- `app/biz/usecase/base/` → `core/src/main/kotlin/com/creative/aiquiz/core/usecase/`
+- Device utilities → `core/src/main/kotlin/com/creative/aiquiz/core/util/`
+
+**Files Removed**:
+- `app/src/main/cpp/CMakeLists.txt` (moved to :secrets module)
+- `app/src/main/cpp/secrets.cpp` (moved to :secrets module)
+- `app/src/main/java/com/creative/aiquiz/biz/service/secret/` (5 secret-related files - moved to :secrets)
+- `app/src/test/java/com/creative/aiquiz/biz/service/secret/SecretManagerImplTest.kt`
+
+**Import Updates**: 22 files refactored with new import paths for QzDispatchers, UseCase, FlowUseCase
+
+**Gradle Changes**:
+- `settings.gradle.kts`: Added `include(":core")` and `include(":secrets")`
+- `app/build.gradle.kts`: Added `implementation(project(":core"))` and `implementation(project(":secrets"))`
+- `build.gradle.kts`: Root configuration updated
+
+**DI Impact**: CoreModule moved to `:core`, re-exported by :app's AppModule for transparent usage
+
+**Result**: :core ready for feature module reuse (payments, offline, analytics, etc.)
+
+---
+
+## 9. Recent Refactoring (Jan 2026 - Pre-Modularization)
 
 **GameOrchestrator Merger** (COMPLETE - Jan 10):
 - Merged `GameOrchestrator.kt` (489 LOC) into `GameManagerImpl.kt` (~560 LOC)
@@ -317,7 +367,7 @@ effect/          [QzdsGlitchEffect, QzdsSyncIndicator, Animations]
 
 ---
 
-## 9. Agent Framework (New - Jan 22, 2026)
+## 10. Agent Framework (New - Jan 22, 2026)
 
 ### 9.1 Claude Agents Deployed (`~/.claude/agents/`)
 
@@ -346,7 +396,7 @@ effect/          [QzdsGlitchEffect, QzdsSyncIndicator, Animations]
 
 ---
 
-## 9.2 NDK Secret Management Layer (New - Jan 22, 2026)
+## 10.2 NDK Secret Management Layer (New - Jan 22, 2026)
 
 **Location**: `app/src/main/cpp/` + `biz/service/secret/`
 **Files**: 5 Kotlin + 2 C++ files + 1 Python script
@@ -419,7 +469,7 @@ effect/          [QzdsGlitchEffect, QzdsSyncIndicator, Animations]
 
 ---
 
-## 10. Known Limitations
+## 11. Known Limitations
 
 - **Mock Questions**: Placeholder data (needs real Vietnamese questions)
 - **Audio Files**: 4-byte placeholders (needs real MP3 replacements)

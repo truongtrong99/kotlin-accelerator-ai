@@ -5,27 +5,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.creative.aiquiz.biz.manage.local.LocalDataManager
-import com.creative.aiquiz.biz.notification.DailyNotificationScheduler
-import com.creative.aiquiz.biz.notification.hasNotificationPermission
-import com.creative.aiquiz.ui.theme.AppTheme
+import com.creative.aiquiz.data.local.LocalDataManager
+import com.creative.aiquiz.domain.notification.NotificationScheduler
+import com.creative.aiquiz.notification.hasNotificationPermission
+import com.creative.aiquiz.theme.AppTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 
-/**
- * Main activity for the AI Quiz app.
- *
- * Entry point that sets up:
- * - Edge-to-edge display
- * - App theme (dark mode with gradients)
- * - Navigation system via AppNavHost
- * - Koin dependency injection (initialized in QuizApp)
- */
 class LauncherActivity : ComponentActivity() {
 
-    private val notificationScheduler: DailyNotificationScheduler by inject()
+    private val notificationScheduler: NotificationScheduler by inject()
     private val localDataManager: LocalDataManager by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,14 +35,10 @@ class LauncherActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Timber.d("onResume: LauncherActivity resumed")
-        // Cancel existing and reschedule in debug for testing
+
         notificationScheduler.cancel()
     }
 
-    /**
-     * Schedule daily notification when user leaves the app.
-     * Only schedules if notification is enabled in settings and permission is granted.
-     */
     override fun onPause() {
         super.onPause()
         Timber.d("onPause: LauncherActivity paused")

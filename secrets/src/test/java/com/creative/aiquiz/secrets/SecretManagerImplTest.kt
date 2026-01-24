@@ -7,12 +7,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [SecretManagerImpl].
- *
- * These tests verify the SecretManager correctly maps keys to native provider calls.
- * NativeSecretProvider is mocked since JNI isn't available in JVM tests.
- */
 class SecretManagerImplTest {
 
     private lateinit var secretManager: SecretManagerImpl

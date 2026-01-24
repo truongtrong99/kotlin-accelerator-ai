@@ -1,8 +1,5 @@
 package com.example.app.secret
 
-/**
- * Implementation of SecretManager using NDK native library.
- */
 class SecretManagerImpl(
     private val nativeProvider: NativeSecretProvider = NativeSecretBridge
 ) : SecretManager {

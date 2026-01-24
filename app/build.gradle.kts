@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlinx.serialization)
 }
@@ -11,6 +10,14 @@ apply(from = "jacoco.gradle.kts")
 android {
     namespace = "com.creative.aiquiz"
     compileSdk = 36
+
+    // Declare dynamic feature modules (install-time delivery)
+    dynamicFeatures += setOf(
+        ":feature:game",
+        ":feature:menu",
+        ":feature:leaderboard",
+        ":feature:settings"
+    )
 
     signingConfigs {
         create("release") {
@@ -64,8 +71,14 @@ android {
 }
 
 dependencies {
-    // Secrets module (NDK native library for obfuscated secrets)
+    // Internal modules (library modules only - feature modules are dynamic)
+    implementation(project(":core"))
+    implementation(project(":data"))
+    implementation(project(":domain"))
     implementation(project(":secrets"))
+    api(project(":theme"))
+    api(project(":ui-components"))
+    // Feature modules are now dynamic features - no direct dependency needed
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

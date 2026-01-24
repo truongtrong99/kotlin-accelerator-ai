@@ -21,4 +21,13 @@ dependencyResolutionManagement {
 
 rootProject.name = "AI Quiz"
 include(":app")
+include(":core")
+include(":data")
+include(":domain")
 include(":secrets")
+include(":theme")
+include(":ui-components")
+include(":feature:game")
+include(":feature:menu")
+include(":feature:leaderboard")
+include(":feature:settings")

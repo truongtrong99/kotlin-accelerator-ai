@@ -30,20 +30,14 @@ import com.creative.aiquiz.R
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.ui.theme.SpaceLarge
-import com.creative.aiquiz.ui.theme.SpaceMedium
-import com.creative.aiquiz.ui.theme.SpaceXS
-import com.creative.aiquiz.ui.theme.White
-import com.creative.aiquiz.ui.theme.typographyBody1Bold
+import com.creative.aiquiz.theme.SpaceLarge
+import com.creative.aiquiz.theme.SpaceMedium
+import com.creative.aiquiz.theme.SpaceXS
+import com.creative.aiquiz.theme.White
+import com.creative.aiquiz.theme.typographyBody1Bold
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-/**
- * Created by dan on 26/9/25
- *
- * Copyright © 2025 Dan Tech. All rights reserved.
- */
- 
 @Composable
 internal fun SplashScreen(
     modifier: Modifier,
@@ -100,7 +94,7 @@ internal fun SplashScreen(
 @Preview
 @Composable
 fun SplashScreenPreview() {
-    // Preview with static progress using pure composable
+
     SplashScreen(
         modifier = Modifier.fillMaxSize(),
         loadingProgress = 0.69F

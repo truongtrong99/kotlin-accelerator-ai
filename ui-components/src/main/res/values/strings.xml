@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="total_earned_reward">Total Earned Reward</string>
+    <string name="select_time_limit">SELECT TIME LIMIT</string>
+    <string name="game_played">Game Played</string>
+    <string name="question_won">Question Won</string>
+</resources>

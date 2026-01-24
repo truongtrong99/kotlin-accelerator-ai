@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_game">Game</string>
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_explanations">AI Explanations</string>
+    <string name="audience_help">Audience Help</string>
+    <string name="back_to_menu">Back to Menu</string>
+    <string name="congratulations">Congratulations!</string>
+    <string name="money_ladder">Money Ladder</string>
+    <string name="play_again">Play Again</string>
+    <string name="understand">Understand</string>
+</resources>

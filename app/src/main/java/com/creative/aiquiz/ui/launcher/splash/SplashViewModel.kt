@@ -2,7 +2,7 @@ package com.creative.aiquiz.ui.launcher.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.creative.aiquiz.biz.repo.audio.AudioManager
+import com.creative.aiquiz.data.repo.audio.AudioManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -13,12 +13,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.random.Random
-
-/**
- * Created by dan on 11/10/25
- *
- * Copyright © 2025 Dan Tech. All rights reserved.
- */
 
 interface ISplashViewModel {
     val loadingProgress: StateFlow<Float>
@@ -71,7 +65,6 @@ class SplashViewModel(
             // Start background music (will respect music setting)
             audioManager.startBackgroundMusic()
 
-            // Emit navigation event
             _navigationEvent.emit(SplashNavigationEvent.NavigateToMenu)
         }
     }

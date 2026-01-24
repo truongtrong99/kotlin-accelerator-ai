@@ -7,11 +7,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 
-/**
- * Created by dan on 11/10/25
- * Copyright © 2025 Dan Tech. All rights reserved.
- */
-
 @Composable
 internal fun SplashRoute(
     onNavigateToMenu: () -> Unit,

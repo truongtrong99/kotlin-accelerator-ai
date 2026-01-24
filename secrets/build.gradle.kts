@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
 }
 
 // Task to encode secrets - only runs when local.properties changes or secrets.cpp missing (clean build)
