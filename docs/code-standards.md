@@ -1,8 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: January 20, 2026 | **Status**: Active & Verified
-**Scope**: 228 Kotlin files (113 biz with 11 subsystems, 113 ui, 40 test) | 14,726 LOC biz, 12,835 LOC ui, 11,922 LOC test
-**Architecture**: MVVM + Clean Architecture (4 layers + UseCase) | **Pattern**: Dual FSM (GamePhase + UIOverlay) | **DI**: Koin 6 modules
+**Last Updated**: January 24, 2026 | **Status**: Post-modularization
+**Scope**: 8 Gradle modules, ~210 Kotlin files | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1
 
 ---
 
@@ -18,12 +17,23 @@
 
 ## 2. Naming Conventions
 
-### 2.1 Files & Packages
+### 2.1 Multi-Module Packages
+
+| Module | Package Structure | Example |
+|--------|-------------------|---------|
+| **app** | `com.creative.aiquiz` | LauncherActivity, App, AppNavHost |
+| **core** | `com.creative.aiquiz.core.*` | di, navigation, dispatchers, usecase, util |
+| **data** | `com.creative.aiquiz.data.*` | repository, datasource, model |
+| **domain** | `com.creative.aiquiz.domain.*` | manager, service, model |
+| **theme** | `com.creative.aiquiz.theme.*` | color, type, dimens |
+| **ui-components** | `com.creative.aiquiz.component.*` | button, avatar, card, effect |
+| **feature/game** | `com.creative.aiquiz.feature.game.*` | screen, domain, dialog, navigation, di |
+
+### 2.2 Files & Naming
 
 | Category | Convention | Examples |
 |----------|-----------|----------|
-| **Kotlin Files** | PascalCase | `GameManager.kt`, `QzdsGameButton.kt` |
-| **Packages** | lowercase, domain-first | `biz.manage.game`, `ui.launcher.menu` |
+| **Kotlin Files** | PascalCase | `GameManagerImpl.kt`, `QzdsGameButton.kt` |
 | **Variables** | camelCase | `currentQuestion`, `selectedAnswer` |
 | **Constants** | UPPER_SNAKE_CASE | `MAX_LIFELINES = 3`, `TIMER_TICK_MS = 16` |
 
@@ -50,34 +60,80 @@
 
 ## 3. Kotlin Code Style
 
-### 3.1 File Organization
+### 3.1 Feature Module Structure
 
-```kotlin
-// 1. Copyright header + package
-package aiquiz.biz.manage.game
+Each feature module (e.g., feature/game) should follow:
 
-// 2. Imports (Android, Androidx, Custom) - organized by group
-import android.content.Context
-import androidx.compose.runtime.Composable
-import aiquiz.biz.util.Timer
-
-// 3. Constants
-const val MAX_ATTEMPTS = 3
-
-// 4. Data classes
-data class GameState(val phase: GamePhase, val session: CurrentGameSession)
-
-// 5. Main class/function
-class GameManagerImpl(dispatcher: QzDispatchers) : GameManager { ... }
+```
+feature/game/src/main/kotlin/com/creative/aiquiz/feature/game/
+├── screen/                    # Routes & Screens
+│   ├── GameRoute.kt          # Integration layer (creates ViewModel)
+│   ├── GameScreen.kt         # UI rendering (pure composables)
+│   └── GameViewModel.kt      # State management
+├── domain/                    # Feature business logic
+│   ├── manage/GameManagerImpl.kt
+│   ├── lifeline/LifelineHelper.kt
+│   └── util/GameTimer.kt
+├── dialog/                    # Dialog state + content
+│   ├── GameDialog.kt         # Sealed interface
+│   └── content/              # Dialog content implementations
+├── navigation/              # Feature route registration
+│   └── GameNavigationProvider.kt
+├── di/                      # DI setup
+│   └── GameFeatureInitializer.kt
+└── test/                    # Feature tests
 ```
 
-### 3.2 Class Structure Best Practices
+### 3.2 Feature Module DI Pattern
 
-1. **Constructor injection** - All dependencies via constructor (no field injection)
-2. **Private fields** - Use underscore prefix for mutable: `_uiState`, then expose immutable `uiState`
-3. **Early returns** - Fail fast instead of nested conditions
-4. **No magic numbers** - Extract to named constants
-5. **Sealed classes for state** - Prevent invalid transitions (e.g., GamePhase, UIOverlay)
+```kotlin
+// di/GameFeatureInitializer.kt
+class GameFeatureInitializer : FeatureModuleInitializer {
+    override val koinModules: List<Module> = listOf(
+        module {
+            single { GameManagerImpl(get(), get()) }
+            viewModel { GameViewModel(get()) }
+            // Feature-specific bindings
+        }
+    )
+}
+
+// navigation/GameNavigationProvider.kt
+class GameNavigationProvider : FeatureNavigationProvider {
+    override val featureNavigationRegistrar = GameNavigationRegistrar()
+}
+```
+
+### 3.3 File Organization
+
+```kotlin
+// 1. Package + imports (organized by group)
+package com.creative.aiquiz.feature.game.screen
+
+import com.creative.aiquiz.core.*
+import com.creative.aiquiz.domain.*
+import androidx.compose.runtime.*
+
+// 2. Constants
+private const val MAX_ATTEMPTS = 3
+
+// 3. Route composable (creates ViewModel)
+@Composable
+fun GameRoute(navController: NavController) { ... }
+
+// 4. Screen composable (pure UI)
+@Composable
+fun GameScreen(uiState: GameScreenUiState) { ... }
+```
+
+### 3.4 Class Structure Best Practices
+
+1. **Constructor injection only** - All dependencies via constructor (no field injection)
+2. **Private backing fields** - Use underscore prefix: `_uiState`, expose immutable `val uiState`
+3. **Early returns** - Fail fast, max 3 nesting levels
+4. **Named constants** - No magic numbers; use `const val` or object constants
+5. **Sealed classes** - For state to prevent invalid transitions
+6. **Interface-based** - All managers/services have interface + impl for testability
 
 ---
 
@@ -165,9 +221,57 @@ fun answerQuestion(answerId: Int) {
 
 ---
 
-## 6. Reactive Patterns (StateFlow/SharedFlow)
+## 6. Multi-Module Import Patterns
 
-### 6.1 StateFlow (Compose Observation)
+### 6.1 Core Module (No App Dependencies)
+
+```kotlin
+// From other modules, only import core abstractions
+import com.creative.aiquiz.core.di.FeatureModuleInitializer
+import com.creative.aiquiz.core.navigation.FeatureNavigationProvider
+import com.creative.aiquiz.core.dispatchers.QzDispatchers
+import com.creative.aiquiz.core.usecase.UseCase
+```
+
+### 6.2 Feature Module Imports
+
+```kotlin
+// feature/game/build.gradle.kts dependencies
+dependencies {
+    implementation(project(":core"))
+    implementation(project(":data"))
+    implementation(project(":domain"))
+    implementation(project(":theme"))
+    implementation(project(":ui-components"))
+    // DO NOT import other features (prevents circular deps)
+}
+
+// In GameRoute.kt
+import com.creative.aiquiz.core.* // Core infrastructure
+import com.creative.aiquiz.domain.* // Domain managers
+import com.creative.aiquiz.component.* // Qzds components
+import com.creative.aiquiz.theme.* // Theme
+```
+
+### 6.3 Circular Dependency Prevention
+
+**Rule**: Features don't import other features. Use navigation callbacks instead.
+
+```kotlin
+// WRONG - creates circular dependency
+// import com.creative.aiquiz.feature.menu.MenuRoute
+
+// RIGHT - use navigation callbacks
+override fun onNavigateToMenu() {
+    navController.navigate(MenuRouteData)
+}
+```
+
+---
+
+## 7. Reactive Patterns (StateFlow/SharedFlow)
+
+### 7.1 StateFlow (Compose Observation)
 
 ```kotlin
 private val _gameState = MutableStateFlow(GameState.empty())
@@ -177,9 +281,12 @@ val gameState: StateFlow<GameState> = _gameState.asStateFlow()
 _gameState.update { current ->
     current.copy(phase = GamePhase.Playing)
 }
+
+// In Compose - collect with lifecycle awareness
+val uiState by viewModel.gameState.collectAsStateWithLifecycle()
 ```
 
-### 6.2 SharedFlow (Events - One-Time Broadcasts)
+### 7.2 SharedFlow (Events - One-Time Broadcasts)
 
 ```kotlin
 private val _navigationEvents = MutableSharedFlow<NavigationEvent>()

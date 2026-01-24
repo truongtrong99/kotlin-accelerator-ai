@@ -1,61 +1,78 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: January 22, 2026 (231 files, 28K+ LOC, complete codebase with NDK secrets)
-**Architecture**: MVVM + Clean Architecture (5 layers + UseCase abstraction + NDK Security)
-**UI**: 100% Jetpack Compose 2025.12.01 (113 files, 12,835 LOC) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.2.6 (Auth + Postgrest) | **Security**: NDK (CMake 4.1.2) + XOR obfuscation | **Tests**: 40 files, 736+ methods, 11,922 LOC | **Status**: 95% Complete - Beta Testing with NDK
+**Date**: January 24, 2026 (Post-modularization complete)
+**Architecture**: Modular MVVM + Clean Architecture (8 Gradle modules, dynamic feature loading)
+**UI**: 100% Jetpack Compose 2025.12.01 (40+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
+**Backend**: Supabase 3.2.6 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **Tests**: 736+ methods | **Status**: Production-ready
 
 ---
 
-## 1. Architecture Overview
+## 1. Modular Architecture Overview
 
 ```
-┌──────────────────────────────────────────────┐
-│  PRESENTATION LAYER (100% Compose)           │
-│  5 Screens | 12 Dialogs | 40+ Components    │
-│  Route Pattern | StateFlow | MVVM            │
-├──────────────────────────────────────────────┤
-│  BUSINESS LOGIC LAYER (biz/)                 │
-│  12 Subsystems | 113 files                   │
-│  Game | User | Auth | Sync | Secrets + etc   │
-├──────────────────────────────────────────────┤
-│  DEPENDENCY INJECTION (Koin 6 Modules)       │
-│  25+ singletons, interface-based             │
-├──────────────────────────────────────────────┤
-│  DATA LAYER                                  │
-│  Local (DataStore) | Remote (Supabase)       │
-├──────────────────────────────────────────────┤
-│  NATIVE SECURITY LAYER (NDK C++)             │
-│  XOR-obfuscated secrets | JNI bridge         │
-│  libaiquiz-secrets.so | CMake 4.1.2          │
-└──────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────┐
+│ APP MODULE (:app)                                   │
+│ ├─ LauncherActivity (entry point)                  │
+│ ├─ App.kt (Koin bootstrap, feature discovery)      │
+│ ├─ AppNavHost (master router)                      │
+│ └─ Notifications (WorkManager)                     │
+├─────────────────────────────────────────────────────┤
+│ FEATURE MODULES (Dynamic)                           │
+│ ├─ game/ (FSM, lifelines, dialogs)                 │
+│ ├─ menu/ (auth, navigation)                        │
+│ ├─ settings/ (preferences)                         │
+│ └─ leaderboard/ (rankings)                         │
+├─────────────────────────────────────────────────────┤
+│ CORE MODULE (:core)                                 │
+│ ├─ FeatureRegistry (DI discovery)                  │
+│ ├─ FeatureNavigationRegistry (route discovery)     │
+│ ├─ QzDispatchers (testable async)                  │
+│ └─ UseCase base classes                            │
+├─────────────────────────────────────────────────────┤
+│ DATA MODULE (:data)                                 │
+│ ├─ Repositories (question, leaderboard)            │
+│ └─ Supabase client + DataStore                     │
+├─────────────────────────────────────────────────────┤
+│ DOMAIN MODULE (:domain)                             │
+│ ├─ Managers (game, user, auth, sync)               │
+│ └─ LifelineHelper + AudioManager                   │
+├─────────────────────────────────────────────────────┤
+│ THEME MODULE (:theme)                               │
+│ └─ Material 3 design system                        │
+├─────────────────────────────────────────────────────┤
+│ UI COMPONENTS MODULE (:ui-components)               │
+│ └─ 40+ Qzds* reusable components                   │
+├─────────────────────────────────────────────────────┤
+│ NATIVE SECURITY (:secrets module - optional)        │
+│ └─ NDK C++ with XOR-obfuscated secrets              │
+└─────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. Layer Details
+## 2. Module Details
 
-### 2.1 Presentation Layer (ui/ - 113 Files, 12,835 LOC)
+### 2.1 App Module (:app - 15 files, 754 LOC)
 
-**Route Pattern**: NavController → ViewModel (Koin) → Screen composable
+**Responsibility**: Entry point, feature bootstrap, global routing
+
+**Route Pattern**: Route composable creates ViewModel via Koin, never as parameter
 
 ```kotlin
 @Composable
 fun GameRoute(navController: NavController) {
-    val gameViewModel: GameViewModel = koinViewModel()  // Koin DI inside Route
-    val gameState by gameViewModel.gameState.collectAsState()
-    GameScreen(gameState, onAnswerSelected = { gameViewModel.answerQuestion(it) })
+    val gameViewModel: GameViewModel = koinViewModel()
+    val uiState by gameViewModel.uiState.collectAsStateWithLifecycle()
+    GameScreen(uiState, onAnswerSelected = { gameViewModel.answerQuestion(it) })
 }
 ```
 
-**Key Rule**: ViewModel created INSIDE Route via `koinViewModel()`, never as parameter.
-
-**5 Screens**:
-- SplashRoute: Loading splash
-- MenuRoute: Quiz selection
-- GameRoute: Main quiz gameplay
-- LeaderboardRoute: Global rankings
-- SettingRoute: Preferences
+**5 Feature Screens**:
+- SplashRoute (app module): Loading, auth check
+- MenuRoute (menu feature): Quiz selection, Google OAuth
+- GameRoute (game feature): Main quiz gameplay, FSM
+- LeaderboardRoute (leaderboard feature): Rankings
+- SettingRoute (settings feature): Preferences, permissions
 
 **Dialog State (Phase 1-2: Sealed Interface + Mapper)** - Type-safe dialog management via `GameDialog` sealed interface:
 - `GameDialog.Hidden` - No dialog shown
@@ -83,58 +100,76 @@ when (val dialog = uiState.dialog) {
 }
 ```
 
-**40+ Qzds Components** (Quiz Design System):
-- Buttons, avatars, cards, timer, money counter, effects
-- All components prefixed with Qzds* located in ui/component/
+**Component Library** (:ui-components module):
+- 40+ Qzds* components: buttons, avatars, cards, effects, animations
+- Organized by category (button/, avatar/, card/, effect/, text/)
+- Shared across all feature modules
 
-### 2.2 Business Logic Layer (biz/ - 113 Files, 14,726 LOC, 11 Subsystems)
+### 2.2 Feature Modules (Dynamic Loading)
 
-| Subsystem | Files | Purpose | Key Classes |
-|-----------|-------|---------|-----------|
-| **Game Manager** | 15 | Core orchestration, Dual FSM, state coordination | GameManagerImpl (~560 LOC), AnswerProcessor (119 LOC), OverlayQueueManager (~130 LOC) |
-| **Game State** | 8 | FSM validation, session holder, money logic | GamePhaseTransitions, MoneyCalculator, CurrentGameSession |
-| **User Management** | 8 | Profiles, levels, ranks, XP | UserProfileManagerImpl, LevelConfig (~150 LOC, 100 levels), RankConfig (13 tiers) |
-| **Authentication** | 6 | Google OAuth, Supabase integration | AuthServiceSupabaseImpl, GoogleCredentialAuth |
-| **Sync Manager** | 4 | Local/remote data sync, conflict resolution | SyncManagerImpl, DataStoreManager (timestamp-based merge) |
-| **Use Case Layer** | 6 | Standardized business operations abstraction | UseCase<Input, Output>, FlowUseCase, 4 concrete (SignIn, SignOut, ObserveAuth, SyncProfile) |
-| **Lifeline System** | 5 | 50:50, Audience Poll, AI Assistant | LifelineHelper, DefaultLifelineHelper (direct question modification) |
-| **Question Repository** | 6 | Mock questions, random selection | QuestionRepository, DefaultQuestionRepository (difficulty-based) |
-| **Leaderboard** | 4 | Global rankings, time filters | LeaderboardManager, time-based aggregation (Today/Week/All-Time) |
-| **Audio System** | 4 | SFX + background music | AudioManagerImpl, SoundPool + MediaPlayer integration |
-| **Notification System** | 4 | Daily quiz reminders | DailyQuizWorker, DailyNotificationScheduler, WorkManager integration (8 PM, BigTextStyle) |
-| **Utilities & Dispatchers** | 2 | Async abstraction, timing, config | QzDispatchers, Timer, Config, DeviceId |
+| Feature | Module | Purpose |
+|---------|--------|---------|
+| **Game** | feature/game | FSM orchestration (GamePhase 5 states + UIOverlay 7), lifelines, 9 dialog types |
+| **Menu** | feature/menu | Quiz selection, Google OAuth, main navigation hub |
+| **Settings** | feature/settings | Preferences, permission handling (notifications, audio) |
+| **Leaderboard** | feature/leaderboard | Rankings, profile display, time-based filters |
 
-**Patterns**:
-- **Interface-based**: All managers have interface + impl for testability
-- **Constructor injection**: All dependencies via Koin (6 modules)
-- **Timber logging**: All biz layer functions logged for debugging
+**Common Patterns** (all features):
+- Implement `FeatureModuleInitializer` to provide Koin modules
+- Implement `FeatureNavigationProvider` to register routes
+- Route pattern: Create ViewModel inside route via `koinViewModel()`
+- StateFlow-based UI state management
 
-### 2.3 Dependency Injection (di/ - 6 Modules)
+### 2.2.1 Business Logic Distribution (across modules)
 
-**Koin configuration** (AppModule.kt):
-- **coreModule**: QzDispatchers, DataStoreManager, SupabaseClient, Timber
-- **appModule**: GameManager, UserManager, AudioManager, LeaderboardManager, SyncManager, AuthService, QuestionRepository (15+ singletons)
-- **domainModule**: Business logic abstractions (supports use case layer)
-- **useCaseModule**: UseCase implementations, FlowUseCase variants (SignIn, SignOut, ObserveAuth, SyncProfile)
-- **viewModelModule**: MenuViewModel, GameViewModel, LeaderboardViewModel, SettingViewModel (factories)
-- **notificationModule**: DailyQuizWorker, DailyNotificationScheduler (WorkManager integration)
+| Subsystem | Module | Key Classes |
+|-----------|--------|-----------|
+| **GameManager** | domain + feature/game | GameManagerImpl (~560 LOC), AnswerProcessor (119 LOC), dual FSM |
+| **UserProfileManager** | domain | Profiles, levels (100-level ladder), ranks (13-tier system) |
+| **AuthService** | domain | Google OAuth, Supabase integration |
+| **SyncManager** | domain | Local/remote sync, timestamp-based conflict resolution |
+| **LifelineHelper** | feature/game | 50:50, Audience Poll, AI Assistant logic |
+| **QuestionRepository** | data | Question fetching, difficulty-based selection |
+| **LeaderboardManager** | data | Rankings, time-based aggregation |
+| **AudioManager** | domain | SFX + background music |
+| **Notification** | app | WorkManager daily quizzes at 8 PM |
 
-**Key Pattern**: 25+ dependencies managed via Koin with clear module separation.
+### 2.3 Core Module (:core)
 
-### 2.4 Data Layer
+**Key Components**:
+- `FeatureRegistry`: Reflection-based discovery of feature DI initializers
+- `FeatureModuleInitializer`: Contract for feature modules to export Koin modules
+- `FeatureNavigationRegistry`: Discovers feature navigation providers
+- `Routes`: Serializable route data objects (MenuRoute, GameRoute, etc)
+- `QzDispatchers`: Testable coroutine dispatcher abstraction
+- `UseCase / FlowUseCase`: Base classes for business logic
 
-**Local (DataStore)**:
+### 2.4 Koin Multi-Module Composition
+
+**Bootstrap** (App.kt):
+```
+coreModule → dataModule → domainModule → viewModelModule
+→ notificationModule → Feature modules (discovered via FeatureRegistry)
+```
+
+**Feature Modules** (dynamic discovery):
+- Each feature's `FeatureModuleInitializer` provides its Koin modules
+- Loaded at app startup via reflection (graceful failure if missing)
+- Enables dynamic feature toggling and code splitting
+
+### 2.5 Data Layer (:data module)
+
+**Local** (DataStore - encrypted):
 - User profile (uid, email, level, xp, avatar)
-- Game session state
-- Preferences (sound, music toggles)
+- Game preferences (sound, music, notifications)
 - Device ID for sync tracking
 
-**Remote (Supabase)**:
-- PostgreSQL user profiles table
+**Remote** (Supabase):
+- PostgreSQL user profiles, rankings
 - OAuth session management
-- Leaderboard rankings
+- Leaderboard aggregation (time-based)
 
-### 2.5 Native Security Layer (NDK - New Jan 22)
+### 2.6 Native Security Layer (Optional - :secrets module)
 
 **Architecture**:
 ```

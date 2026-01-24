@@ -1,0 +1,206 @@
+================================================================================
+FEATURE MODULES ARCHITECTURE SCOUT - SUMMARY
+================================================================================
+
+Date: 2026-01-24
+Scanned: feature/game/, feature/menu/, feature/leaderboard/, feature/settings/
+Total Files: 83 Kotlin files
+Total LOC: ~6,857 lines
+
+================================================================================
+REPORTS GENERATED
+================================================================================
+
+1. scout-260124-1539-feature-modules-architecture.md (961 lines)
+   - Comprehensive feature module overview
+   - Architecture patterns and implementation details
+   - Route pattern, ViewModel state management, DI registration
+   - Package structures for each feature
+   - Unresolved questions and recommendations
+
+2. FEATURE_FILES_INDEX.md
+   - Quick reference file index
+   - Organized by feature and category
+   - Full absolute paths to all key files
+
+================================================================================
+KEY FINDINGS
+================================================================================
+
+ARCHITECTURE PATTERN
+- Route → ViewModel → StateFlow/SharedFlow → Composable
+- Route composable creates ViewModel via koinViewModel<T>() INSIDE route
+- Never pass ViewModels as route parameters
+
+FEATURES OVERVIEW
+- Game (49 files, ~3200 LOC): Complex state machine, 10 game phases
+- Menu (9 files, ~480 LOC): Navigation hub with auth
+- Settings (9 files, ~520 LOC): Preferences with permission handling  
+- Leaderboard (5 files, ~180 LOC): Under development, UI-only (no ViewModel)
+
+GAME FEATURE HIGHLIGHTS
+- GameManagerImpl: 450 LOC core orchestrator
+- 10 sealed GamePhase states (NotStarted→Loading→Playing→AnswerProcessing→etc)
+- Separate timerUiState for 60fps efficiency (no full recomposition)
+- Sealed interface GameDialog with 9 dialog types
+- Lifeline system (50:50, Audience Poll, AI Assistant)
+- Overlay queue management system
+
+MENU FEATURE HIGHLIGHTS
+- Navigation hub for all features
+- Auth integration (Google Sign-In)
+- Dialog state management (Auth, SignOutConfirm)
+- Combines 4 state sources: profile, auth, loading, dialog state
+
+SETTINGS FEATURE HIGHLIGHTS
+- Permission handling pattern for notifications (Android 13+)
+- Sound, music, notifications toggles
+- Integration with LocalDataManager (DataStore)
+- Request-result pattern for OS permissions
+
+NAVIGATION INTEGRATION
+- FeatureNavigationProvider interface implementation per feature
+- FeatureNavigationRegistrar pattern for composable registration
+- FeatureNavigationCallbacks for cross-feature navigation
+- Type-safe routing with @Serializable route data classes
+
+DI REGISTRATION
+- Each feature implements FeatureModuleInitializer
+- koinModules: List<Module> property
+- Core app loads all initializers dynamically
+- ViewModels created via viewModel DSL
+- Dependencies injected via get()
+
+STATE MANAGEMENT PATTERNS
+1. combine() multiple StateFlow/Flow sources
+2. map() to transform combined state
+3. stateIn() with WhileSubscribed(5_000) sharing strategy
+4. Separate SharedFlow for one-time events
+
+PERMISSION HANDLING (Settings)
+- Route handles OS interaction via launcher
+- ViewModel requests permission via SharedFlow event
+- Route returns result via onNotificationPermissionResult() callback
+- Supports Android 13+ with graceful fallback
+
+================================================================================
+CRITICAL ARCHITECTURAL PATTERNS
+================================================================================
+
+1. ROUTE PATTERN (Non-standard but effective)
+   - Routes are integration points, not just navigation targets
+   - Create ViewModel inside route via koinViewModel()
+   - Handle both state collection and navigation callbacks
+   - Separates concerns: Route=integration, Screen=UI
+
+2. TWO-PHASE GAME INITIALIZATION
+   Phase 1: MenuViewModel.startNewGame() → emit NavigateToGame
+   Phase 2: GameRoute LaunchedEffect → gameViewModel.startNewGame() (loads data)
+           → GameManagerImpl starts timer
+   Why: Ensures ViewModel scope lifecycle and proper Compose ordering
+
+3. NON-NULLABLE SESSION MODEL
+   - Use CurrentGameSession.empty() instead of nullable
+   - Check session.isInitialized() before use
+   - Prevents null safety issues and complex nullable unwrapping
+
+4. EFFICIENT TIMER UPDATES
+   - Separate timerUiState StateFlow from main gameScreenUiState
+   - 16ms timer ticks don't trigger full UI recomposition
+   - Uses distinctUntilChanged() to only emit value changes
+
+5. DIRECT LIFELINE MODIFICATION
+   - 50:50 lifeline modifies question.options directly
+   - No separate FilteredQuestion wrapper or state
+   - Direct state mutation for simplicity
+
+================================================================================
+FILE ORGANIZATION
+================================================================================
+
+Game Feature Structure:
+  screen/        - Route, UI, State, Mapper, Events
+  viewmodel/     - ViewModel, Interface, Events
+  domain/manage/ - GameManager, state models, phase, overlay control
+  domain/lifeline/ - Lifeline helpers
+  domain/util/   - GameTimer, GameConfig, MoneyCalculator
+  dialog/        - Dialog host, sealed interface, 9 dialog contents
+  popup/         - Popup dialogs (AI, audience, money ladder, etc)
+  navigation/    - FeatureNavigationProvider
+  di/            - Koin module setup
+  test/          - Unit tests
+
+Menu Feature Structure:
+  screen/        - Route, Screen, UiState, DialogState
+  viewmodel/     - ViewModel, Interface, Events
+  navigation/    - FeatureNavigationProvider
+  di/            - Koin module setup
+  test/          - Unit tests
+
+Settings Feature Structure:
+  screen/        - Route, Screen, UiState, Item, ItemSwitch
+  viewmodel/     - ViewModel
+  navigation/    - FeatureNavigationProvider
+  di/            - Koin module setup
+  SettingType.kt - Enum for setting types
+
+Leaderboard Feature Structure:
+  screen/        - Screen, List, UiState (sample data)
+  navigation/    - FeatureNavigationProvider
+  di/            - Empty, awaiting ViewModel
+
+================================================================================
+UNRESOLVED QUESTIONS
+================================================================================
+
+1. Feature Module Discovery
+   - How are FeatureModuleInitializer classes discovered/registered?
+   - ServiceLoader? Manual? Reflection?
+
+2. Deep Linking
+   - Are route data classes @Serializable for deep link support?
+   - How is deep linking handled at app level?
+
+3. Feature Modularity
+   - Is Game feature truly a dynamic feature module (loaded on-demand)?
+   - Or just organized to support that in future?
+
+4. Testing Coverage
+   - Game and Menu have tests, Settings/Leaderboard lack unit tests
+   - Integration tests for navigation providers?
+
+5. Dialog State Persistence
+   - Does dialog state survive configuration changes?
+   - ViewModel scope suggests yes, but confirmation needed
+
+================================================================================
+RECOMMENDATIONS
+================================================================================
+
+1. Implement Leaderboard ViewModel with real data fetching
+2. Generalize settings' permission pattern into reusable composable
+3. Add error state to all StateFlow models (not just loading)
+4. Add navigation tests for feature navigation providers
+5. Add KDoc to Route composables explaining pattern
+6. Consider splitting game feature dialogs into separate submodule
+7. Add integration tests for feature initialization flow
+
+================================================================================
+REPORT FILES
+================================================================================
+
+Main Report:
+  /Users/dan/Desktop/Development/Android-Kotlin/ai-quiz/plans/reports/
+  └── scout-260124-1539-feature-modules-architecture.md (961 lines)
+
+File Index:
+  /Users/dan/Desktop/Development/Android-Kotlin/ai-quiz/plans/reports/
+  └── FEATURE_FILES_INDEX.md (All file paths organized by feature/category)
+
+This Summary:
+  /Users/dan/Desktop/Development/Android-Kotlin/ai-quiz/plans/reports/
+  └── SCOUT_SUMMARY.txt
+
+================================================================================
+END OF SUMMARY
+================================================================================

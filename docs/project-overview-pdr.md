@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: January 22, 2026 (Beta Testing + NDK Secrets - Complete codebase with 231 files, 28K+ LOC)
-**Project Status**: 95% Complete - Beta Testing + NDK Secrets Security Layer
+**Date**: January 24, 2026 (Post-modularization)
+**Project Status**: 95% Complete - Production-Ready with Modular Architecture
 **Version**: 1.0.0-alpha
-**Target Audience**: Android users (Min API 26, Target/Compile API 36)
-**Current Branch**: master (stable, verified, NDK integration complete)
-**Codebase Metrics**: 231 total files (113 biz with 12 subsystems, 113 ui, 40 test, 2 C++, 1 Python) | 14,726 LOC biz | 12,835 LOC ui | 736+ test methods (11,922 LOC)
+**Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
+**Current Branch**: master (stable, modularized, verified)
+**Codebase Metrics**: 8 modules, 210 Kotlin files, 15,000+ LOC total | Feature modules: 4 | Components: 40+ | Test methods: 736+
 
 ---
 
@@ -26,20 +26,41 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 - **Geographic**: Asia-Pacific region (Vietnam focus), expanding globally
 - **Device**: Min API 26 (Android 8.0+), 55-60 fps Compose UI target
 
-### 1.4 Technical Highlights
+### 1.4 Technical Architecture
 
-- **10-State FSM**: Robust game state machine (NotStarted → Loaded → Playing → Victory/GameOver)
-- **Reactive Timer**: 16ms tick callback (60fps smooth countdown display)
-- **Lifeline Engine**: Direct question modification, difficulty-based audience predictions
-- **Smart Sync**: Timestamp-based conflict resolution for local/remote profile merge
-- **100% Compose UI**: 5 screens, 9 dialogs, 40+ Qzds* components, no XML layouts
-- **Comprehensive Logging**: Timber debug logs throughout business logic layer
+- **Modular Architecture**: 8 Gradle modules with clear separation of concerns
+- **Dynamic Feature Loading**: FeatureRegistry for runtime feature discovery
+- **Dual FSM**: GamePhase (logic) + UIOverlay (presentation) decoupling
+- **Route Pattern**: Integration layer for NavController-ViewModel-Screen coordination
+- **100% Compose UI**: 5 screens, 9 dialogs, 40+ Qzds* components
+- **Multi-Module DI**: Koin 4.1.1 with feature-scoped dependency injection
+- **Reactive Timer**: 16ms tick (60fps), StateFlow-based state management
+- **Cross-Module Navigation**: FeatureNavigationRegistry for decoupled routing
 
 ---
 
-## 2. Product Requirements Document (PDR)
+## 2. Architectural Overview
 
-### 2.1 Functional Requirements
+### 2.0 Module Breakdown
+
+| Module | Files | LOC | Responsibility |
+|--------|-------|-----|-----------------|
+| **app** | 15 | 754 | Entry point, DI bootstrap, feature discovery |
+| **core** | 14 | 263 | Infrastructure (DI, navigation, dispatchers) |
+| **data** | 33 | 1,466 | Repositories, Supabase client, DataStore |
+| **domain** | 12 | 226 | Business logic (managers, services) |
+| **theme** | 5 | 373 | Material 3 design system |
+| **ui-components** | 47 | 4,846 | 40+ Qzds* reusable components |
+| **feature/game** | 49 | 3,200 | Game FSM, lifelines, dialogs |
+| **feature/menu** | 9 | 480 | Menu, auth, navigation |
+| **feature/settings** | 9 | 520 | Settings, permissions |
+| **feature/leaderboard** | 5 | 180 | Rankings display |
+
+---
+
+## 3. Product Requirements Document (PDR)
+
+### 3.1 Functional Requirements
 
 #### FR-1: Quiz Game Engine (Status: ✅ Complete)
 - **Requirement**: Implement complete game flow with 10-state FSM
