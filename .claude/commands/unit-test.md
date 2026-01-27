@@ -1,53 +1,84 @@
 ---
 description: Generate or improve Kotlin unit tests for the specified business logic file
+argument-hint: [module|file-path] (e.g., domain, feature/game, path/to/MyClass.kt)
 auto: false
 ---
 
-Generate comprehensive Kotlin unit tests for the specified source file.
+Use the `unit-test-agent` subagent to write comprehensive Kotlin unit tests.
 
-**Target file**: $ARGUMENTS
+**Target**: $ARGUMENTS
 
-## Instructions
+## Workflow
 
-1. Read and analyze the source file
-2. Identify class dependencies and testable units
-3. Check for existing test file at mirror path in `app/src/test/`
-4. If exists: add missing tests for untested scenarios
-5. If not exists: create new test file with full coverage
-6. Follow project test patterns:
-   - JUnit 4 annotations (@Test, @Before, @After)
-   - MockK for mocking (relaxed = true, coEvery/coVerify)
-   - Turbine for Flow testing (.test { awaitItem() })
-   - runTest { } for coroutines
-   - Backtick descriptive test names
-   - AAA pattern (Arrange, Act, Assert)
-7. Cover: happy path, edge cases, error handling
-8. Run + fix loop (max 3 iterations):
-   - Run: `./gradlew test --tests "*{TestClassName}*"`
-   - If fails: analyze error, fix test, re-run
-   - Repeat until pass or max iterations reached
+### Step 1: Determine Scope
 
-## Scope
+**If no argument provided:**
+- Use `AskUserQuestion` to ask what to test (file path or module name)
 
-**Business logic only** - Focus on `biz/` layer files:
-- Managers, Repositories, Helpers, Services, Utilities
+**If argument is a module name** (e.g., `domain`, `feature/game`, `core`, `data`, `app`):
+1. Find all Kotlin source files in `{module}/src/main/kotlin/` (exclude interfaces, sealed classes, data classes with no logic)
+2. Find all existing test files in `{module}/src/test/kotlin/`
+3. Compare and identify **untested files** (source files without corresponding `*Test.kt`)
+4. Report to user: "Found [X] testable files, [Y] have tests, [Z] need tests"
+5. List untested files and ask user to confirm before generating
+6. For each untested file, invoke `unit-test-agent` subagent to generate tests
 
-## Test File Location
+**If argument is a file path:**
+1. Read the source file to understand its structure
+2. Invoke `unit-test-agent` subagent to generate tests for that file
 
+### Step 2: Generate Tests
+
+Invoke `unit-test-agent` subagent with Task tool:
 ```
-Source: app/src/main/java/com/creative/aiquiz/{path}/{Class}.kt
-Test:   app/src/test/java/com/creative/aiquiz/{path}/{Class}Test.kt
+Task(
+  subagent_type="unit-test-agent",
+  prompt="Generate comprehensive unit tests for [target file path].
+
+  Context:
+  - Project: Android Kotlin with multi-module architecture
+  - Test stack: JUnit4, MockK, Turbine, kotlinx-coroutines-test
+  - Naming: functionName_whenCondition_thenExpectedResult (backtick style)
+  - Coverage: happy path, edge cases, error handling
+  - Patterns: AAA (Arrange-Act-Assert), relaxed mocks, turbineScope for flows
+
+  Test file location: {module}/src/test/kotlin/{package}/{ClassName}Test.kt"
+)
 ```
+
+### Step 3: Verify Tests
+
+After generating tests:
+1. Run `./gradlew testDebugUnitTest --tests "*.{TestClassName}"` to verify
+2. If tests fail, fix and re-run (max 3 iterations)
+3. Report summary: "[N] tests generated, [M] passing"
+
+## Valid Modules
+
+| Module | Description | Test Path |
+|--------|-------------|-----------|
+| `app` | Main application | `app/src/test/kotlin/` |
+| `core` | Core utilities | `core/src/test/kotlin/` |
+| `data` | Data layer | `data/src/test/kotlin/` |
+| `domain` | Domain layer (use cases) | `domain/src/test/kotlin/` |
+| `feature/game` | Game feature | `feature/game/src/test/kotlin/` |
+| `feature/menu` | Menu feature | `feature/menu/src/test/kotlin/` |
+| `feature/settings` | Settings feature | `feature/settings/src/test/kotlin/` |
+| `secrets` | Secret management | `secrets/src/test/kotlin/` |
 
 ## Usage Examples
 
 ```bash
-# Generate tests for a Manager
-/unit-test app/src/main/java/com/creative/aiquiz/biz/repo/game/GameManagerImpl.kt
+# Generate tests for entire module (scans for untested files)
+/unit-test domain
+/unit-test feature/game
 
-# Generate tests for a Repository
-/unit-test app/src/main/java/com/creative/aiquiz/biz/repo/remote/RemoteDataRepositoryImpl.kt
-
-# Generate tests for a Service
-/unit-test app/src/main/java/com/creative/aiquiz/biz/service/sync/SyncManagerImpl.kt
+# Generate tests for specific file
+/unit-test domain/src/main/kotlin/com/creative/aiquiz/domain/usecase/MyUseCase.kt
 ```
+
+## Important
+
+- **Business logic focus**: Managers, Repositories, UseCases, Services, Helpers
+- **Skip**: Pure data classes, interfaces, sealed classes without logic, UI components
+- **Max 5 files per run**: If more than 5 untested files, ask user to prioritize

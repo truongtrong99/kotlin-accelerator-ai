@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.library)
 }
 
+// JaCoCo coverage
+apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
+
 android {
     namespace = "com.creative.aiquiz.domain"
     compileSdk = 36
@@ -13,6 +16,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

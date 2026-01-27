@@ -2,7 +2,9 @@ package com.creative.aiquiz.feature.game.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.creative.aiquiz.feature.game.domain.manage.AnswerRevealState
 import com.creative.aiquiz.feature.game.domain.manage.GameManager
+import com.creative.aiquiz.feature.game.domain.manage.GamePhase
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,6 +34,49 @@ class GameViewModel(
 
     companion object {
         private const val TAG = "GameViewModel"
+    }
+
+    // Track question index for sound triggers
+    private var lastQuestionIndex = -1
+
+    init {
+        // Observe question changes to trigger sounds
+        viewModelScope.launch {
+            gameManager.currentSession
+                .map { session ->
+                    if (session.isInitialized()) session.currentQuestionIndex else -1
+                }
+                .distinctUntilChanged()
+                .collect { questionIndex ->
+                    if (questionIndex >= 0) {
+                        // Play QuestionOpening for every new question display
+                        audioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening)
+
+                        // Play LevelUp when advancing (not on first question)
+                        if (lastQuestionIndex in 0..<questionIndex) {
+                            audioManager.playSoundEffect(AudioType.SoundEffect.LevelUp)
+                        }
+                        lastQuestionIndex = questionIndex
+                    }
+                }
+        }
+
+        // Observe answer reveal to play correct/wrong sounds
+        viewModelScope.launch {
+            gameManager.currentSession
+                .map { it.gamePhase }
+                .distinctUntilChanged()
+                .collect { phase ->
+                    if (phase is GamePhase.Answered && phase.revealState == AnswerRevealState.REVEALED) {
+                        val sound = if (phase.isCorrect) {
+                            AudioType.SoundEffect.AnswerCorrect
+                        } else {
+                            AudioType.SoundEffect.AnswerWrong
+                        }
+                        audioManager.playSoundEffect(sound)
+                    }
+                }
+        }
     }
 
     private val _isLoading = MutableStateFlow(false)

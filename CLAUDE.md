@@ -10,9 +10,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew test                       # Run unit tests
 ./gradlew testDebugUnitTest          # Run debug unit tests only
 ./gradlew test --tests "*.UserManagerImplTest"  # Run single test class
-./gradlew jacocoTestDebugUnitTestReport         # Coverage report
 ./gradlew clean build                # Clean rebuild
 ```
+
+## Coverage Commands
+
+```bash
+# Aggregated coverage (all modules)
+./gradlew jacocoTestReportAll        # Combined coverage report
+./gradlew jacocoReportAll            # Run all module reports + aggregated
+
+# Per-module coverage
+./gradlew :core:jacocoTestReport     # Core module coverage
+./gradlew :data:jacocoTestReport     # Data module coverage
+./gradlew :domain:jacocoTestReport   # Domain module coverage
+./gradlew :feature:game:jacocoTestReport    # Game feature coverage
+./gradlew :feature:menu:jacocoTestReport    # Menu feature coverage
+./gradlew :feature:settings:jacocoTestReport # Settings feature coverage
+
+# App-specific coverage
+./gradlew :app:jacocoTestReport      # App module coverage
+./gradlew :app:jacocoBizReport       # Business logic layer only
+./gradlew :app:jacocoVerification    # Enforce 65% minimum (app)
+```
+
+### Coverage Reports Location
+
+| Report | Path |
+|--------|------|
+| Aggregated HTML | `build/reports/jacoco/all/html/index.html` |
+| Aggregated XML | `build/reports/jacoco/all/jacocoTestReportAll.xml` |
+| Module HTML | `{module}/build/reports/jacoco/jacocoTestReport/html/` |
+| App biz/ layer | `app/build/reports/jacoco/jacocoBizReport/html/` |
 
 ## Architecture Overview
 

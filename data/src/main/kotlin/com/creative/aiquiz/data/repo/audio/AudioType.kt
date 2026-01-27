@@ -17,11 +17,17 @@ sealed class AudioType {
         // Timer Sounds
         data object TimerWarning : SoundEffect("timer_warning")
 
+        // Game Result Sounds
         data object Victory : SoundEffect("victory")
         data object GameOver : SoundEffect("game_over")
+
+        // Question Flow Sounds
+        data object QuestionOpening : SoundEffect("question_opening")
+        data object LevelUp : SoundEffect("level_up")
     }
 
     sealed class BackgroundMusic(val resourceName: String) : AudioType() {
+        data object MenuMusic : BackgroundMusic("home_theme")
         data object GameMusic : BackgroundMusic("background_music")
     }
 }

@@ -3,12 +3,21 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// JaCoCo coverage
+apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
+
 android {
     namespace = "com.creative.aiquiz.feature.game"
     compileSdk = 36
 
     defaultConfig {
         minSdk = 26
+    }
+
+    buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
     }
 
     compileOptions {

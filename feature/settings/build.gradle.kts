@@ -4,12 +4,21 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
 }
 
+// JaCoCo coverage
+apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
+
 android {
     namespace = "com.creative.aiquiz.feature.settings"
     compileSdk = 36
 
     defaultConfig {
         minSdk = 26
+    }
+
+    buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
     }
 
     compileOptions {

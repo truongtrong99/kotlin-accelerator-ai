@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
 }
 
+// JaCoCo coverage
+apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
+
 android {
     namespace = "com.creative.aiquiz.data"
     compileSdk = 36
@@ -14,6 +17,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -65,4 +71,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

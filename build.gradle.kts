@@ -5,3 +5,6 @@ plugins {
     alias(libs.plugins.android.dynamic.feature) apply false
     alias(libs.plugins.kotlin.compose) apply false
 }
+
+// JaCoCo aggregation for combined coverage report
+apply(from = file("gradle/jacoco-aggregation.gradle.kts"))

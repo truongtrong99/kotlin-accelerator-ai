@@ -255,6 +255,78 @@
 
 ## Recent Updates (December 2025 - January 2026)
 
+### January 25, 2026 - Kotlin Accelerator Course Complete (8 Modules)
+- ✅ **Module 04: Clean Architecture (4-Layer)** (COMPLETE - 9.5/10)
+  - Location: `.course-doc/04-clean-architecture/index.md` (522 lines)
+  - Learning objectives: Clean Architecture principles, 4-layer pattern, 11-module Gradle structure, interface-based design, Repository/UseCase patterns, dependency rule, testing
+  - 11 production codebase examples (settings.gradle.kts, GameManager, LeaderboardRepository, SignInUseCase, etc.)
+  - 2 Mermaid diagrams (architecture layers + module dependencies)
+  - 5 hands-on exercises + 5 reflection questions
+  - All 6 validation requirements met (100%)
+  - Status: Complete - Production-ready
+- ✅ **Module 03: MVVM Architecture Pattern** (COMPLETE - 9.5/10)
+  - Location: `.course-doc/03-mvvm-architecture/index.md` (525 lines)
+  - Learning objectives: MVVM separation, ViewModel basics, StateFlow/SharedFlow, Route pattern, UI state classes, event handling, testing
+  - 12 production codebase examples (GameViewModel, MenuViewModel, GameRoute, GameScreenUiState, etc.)
+  - Route pattern integration layer (ai-quiz specific pattern)
+  - 5 hands-on exercises + 5 reflection questions
+  - Mermaid diagram for architecture visualization
+  - Status: Complete - Production-ready
+- ✅ **Module 02: Android & Jetpack Compose Basics** (COMPLETE - 9.8/10)
+  - Location: `.course-doc/02-android-compose-basics/index.md` (539 lines)
+  - Learning objectives: Activity, @Composable, State, Material 3, Layouts, Theming, Navigation, Qzds components
+  - 20+ code examples, 7 verified production codebase files
+  - 6 hands-on exercises + 5 reflection questions
+  - Status: Complete - Production-ready
+- ✅ **Module 01: Kotlin Fundamentals** (COMPLETE - 9.7/10)
+  - Location: `.course-doc/01-kotlin-fundamentals/index.md` (478 lines)
+  - Learning objectives: Variables, Functions, Classes, Null Safety, Collections, Coroutines, Scope Functions
+  - 7 production codebase examples
+  - 5 hands-on exercises + reflection questions
+  - Status: Complete - Integrated
+- ✅ **Module 05: Dependency Injection with Koin** (COMPLETE - 9.5/10)
+  - Location: `.course-doc/05-dependency-injection/index.md` (500 lines)
+  - Learning objectives: DI principles, Koin DSL (single/factory/viewModel), 6-module setup, feature discovery, ViewModel injection, testing
+  - 12 production codebase examples (App.kt, CoreModule, GameFeatureModule, FeatureRegistry, etc.)
+  - Mermaid diagram (module loading order)
+  - Feature discovery pattern with FeatureModuleInitializer
+  - 5 hands-on exercises + 5 reflection questions
+  - All 6 validation requirements met (100%)
+  - Status: Complete - Production-ready
+- ✅ **Module 06: State Management (StateFlow/SharedFlow)** (COMPLETE - 9.0/10)
+  - Location: `.course-doc/06-state-management/index.md` (450 lines)
+  - Learning objectives: Reactive programming, StateFlow/SharedFlow, Dual FSM pattern, non-nullable state, state separation by frequency, lifecycle-aware collection
+  - Dual FSM pattern: GamePhase (6 states) + UIOverlay (8 states)
+  - Non-nullable state with empty() factory pattern
+  - State separation for 60fps timer optimization
+  - 12 production codebase examples (CurrentGameSession, GamePhase, UIOverlay, GameViewModel, etc.)
+  - 5 hands-on exercises + 5 reflection questions
+  - All 6 validation requirements met (100%)
+  - Status: Complete - Production-ready
+- ✅ **Module 07: Backend Integration (Supabase)** (COMPLETE - 9.5/10)
+  - Location: `.course-doc/07-backend-integration-supabase/index.md` (629 lines)
+  - Learning objectives: Supabase architecture, SupabaseClient setup, Google Sign-In with Credential Manager, Postgrest queries, local-first sync strategy, Result pattern error handling
+  - SupabaseClientFactory with Auth + Postgrest plugins
+  - Google OAuth with SHA-256 nonce security
+  - Local-first sync with conflict resolution (highest score wins)
+  - 12 production codebase examples (SupabaseClientFactory, AuthServiceSupabaseImpl, LeaderboardRepository, SyncManagerImpl, etc.)
+  - 2 Mermaid diagrams (architecture + sync flow sequence)
+  - 5 hands-on exercises + 5 reflection questions
+  - All 6 validation requirements met (100%)
+  - Status: Complete - Production-ready
+- ✅ **Module 08: Testing & Best Practices** (COMPLETE - 9.5/10)
+  - Location: `.course-doc/08-testing-best-practices/index.md` (775 lines)
+  - Learning objectives: Testing philosophy, JUnit 4, MockK mocking, coroutine testing with TestDispatcher, Flow testing with Turbine, ViewModel test patterns, JaCoCo coverage, best practices
+  - Constructor injection testing pattern (no Koin in tests)
+  - JaCoCo coverage: 65% enforced, 80% target, 90% goal
+  - 4 JaCoCo tasks (jacocoTestReport, jacocoBizReport, jacocoVerification, jacocoCoverageCheck)
+  - 15+ production test examples (MenuViewModelTest, NumberFormattingTest, jacoco.gradle.kts)
+  - 2 Mermaid diagrams (Test Pyramid, Coverage Metrics)
+  - 5 hands-on exercises + 5 reflection questions
+  - All 6 validation requirements met (100%)
+  - Status: Complete - Production-ready
+- ✅ **Course Structure** - 8-module course COMPLETE (100%), progression path: M01(Kotlin)→M02(Compose)→M03(MVVM)→M04(Clean)→M05(DI)→M06(State)→M07(Backend)→M08(Testing)
+
 ### January 22, 2026 - NDK Security Integration & Documentation Update
 - ✅ **NDK Secret Management** - Native C++ library with XOR-obfuscated secrets (COMPLETE)
   - secrets.cpp with JNI exports (getSupabaseUrl, getSupabaseKey, getGoogleClientId)

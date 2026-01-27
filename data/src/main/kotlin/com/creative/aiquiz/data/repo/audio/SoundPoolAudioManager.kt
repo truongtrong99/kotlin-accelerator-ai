@@ -35,6 +35,9 @@ class SoundPoolAudioManager(
     // ========== MediaPlayer Setup ==========
 
     private var backgroundMusicPlayer: MediaPlayer? = null
+    private var currentMusicType: AudioType.BackgroundMusic? = null
+    // Track the desired music type even when stopped (for re-enabling settings)
+    private var desiredMusicType: AudioType.BackgroundMusic? = null
     private var isMusicPaused = false
 
     // ========== Initialization ==========
@@ -66,7 +69,9 @@ class SoundPoolAudioManager(
             AudioType.SoundEffect.LifelineUsed,
             AudioType.SoundEffect.TimerWarning,
             AudioType.SoundEffect.Victory,
-            AudioType.SoundEffect.GameOver
+            AudioType.SoundEffect.GameOver,
+            AudioType.SoundEffect.QuestionOpening,
+            AudioType.SoundEffect.LevelUp
         ).forEach { soundEffect ->
             val resourceId = getResourceId(soundEffect.resourceName)
             if (resourceId != 0) {
@@ -96,19 +101,28 @@ class SoundPoolAudioManager(
 
     // ========== Background Music Control ==========
 
-    override suspend fun startBackgroundMusic() {
+    override suspend fun startBackgroundMusic(music: AudioType.BackgroundMusic) {
+        // Always track desired music type for settings re-enable
+        desiredMusicType = music
+
         if (!isMusicEnabled.first()) return
 
-        if (backgroundMusicPlayer != null) {
-            // Already initialized
-            if (!backgroundMusicPlayer!!.isPlaying) {
+        // If same track already playing or paused, just resume if needed
+        if (currentMusicType == music && backgroundMusicPlayer != null) {
+            if (!backgroundMusicPlayer!!.isPlaying && isMusicPaused) {
                 backgroundMusicPlayer?.start()
+                isMusicPaused = false
             }
             return
         }
 
-        // Initialize MediaPlayer
-        val resourceId = getResourceId("background_music")
+        // Different track requested - stop current and start new
+        if (currentMusicType != null && currentMusicType != music) {
+            stopBackgroundMusic()
+        }
+
+        // Initialize MediaPlayer with requested track
+        val resourceId = getResourceId(music.resourceName)
         if (resourceId == 0) return
 
         try {
@@ -117,6 +131,7 @@ class SoundPoolAudioManager(
                 setVolume(0.5f, 0.5f) // 50% volume for background music
                 start()
             }
+            currentMusicType = music
             isMusicPaused = false
         } catch (e: Exception) {
             e.printStackTrace()
@@ -132,6 +147,7 @@ class SoundPoolAudioManager(
             release()
         }
         backgroundMusicPlayer = null
+        currentMusicType = null
         isMusicPaused = false
     }
 
@@ -166,10 +182,12 @@ class SoundPoolAudioManager(
             currentSettings.copy(musicEnabled = enabled)
         )
 
-        if (enabled) {
-            startBackgroundMusic()
-        } else {
-            stopBackgroundMusic()
+        if (enabled && desiredMusicType != null) {
+            // Re-enable music with the last desired track
+            startBackgroundMusic(desiredMusicType!!)
+        } else if (!enabled) {
+            // Pause instead of stop to preserve position
+            pauseBackgroundMusic()
         }
     }
 

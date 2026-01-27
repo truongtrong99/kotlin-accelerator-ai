@@ -12,7 +12,12 @@ interface AudioManager {
 
     suspend fun playSoundEffect(soundEffect: AudioType.SoundEffect)
 
-    suspend fun startBackgroundMusic()
+    /**
+     * Start or switch to specified background music track.
+     * If same track is already playing, does nothing.
+     * If different track, stops current and starts new one.
+     */
+    suspend fun startBackgroundMusic(music: AudioType.BackgroundMusic = AudioType.BackgroundMusic.GameMusic)
 
     suspend fun stopBackgroundMusic()
 

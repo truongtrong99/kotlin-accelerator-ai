@@ -55,6 +55,23 @@ jobs:
       - name: 🧪 Run Unit Tests
         run: ./gradlew testDebugUnitTest --stacktrace --build-cache
 
+      - name: 📈 Generate Coverage Report
+        run: ./gradlew jacocoTestReportAll --build-cache
+
+      - name: ✅ Verify Coverage Threshold (80%)
+        run: ./gradlew jacocoReportAll --build-cache
+        continue-on-error: false
+
+      - name: 📤 Upload Coverage Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-reports
+          path: |
+            build/reports/jacoco/all/
+            **/build/reports/jacoco/jacocoTestReport/
+          retention-days: 14
+
       - name: 📊 Publish Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2
         if: always()

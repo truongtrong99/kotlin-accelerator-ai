@@ -447,4 +447,77 @@ class GameViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    // ========== Question Sound Trigger Tests ==========
+
+    @Test
+    fun `when first question displays then plays QuestionOpening sound`() = runTest(testDispatcher) {
+        // Given - create session with questions
+        val sessionWithQuestion = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0
+        )
+
+        // When - create viewModel then emit session with question
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = sessionWithQuestion
+        advanceUntilIdle()
+
+        // Then
+        coVerify(atLeast = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening) }
+    }
+
+    @Test
+    fun `when advancing to next question then plays LevelUp sound`() = runTest(testDispatcher) {
+        // Given - start with question at index 0
+        val firstQuestion = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true), mockk(relaxed = true)),
+            currentQuestionIndex = 0
+        )
+        val secondQuestion = firstQuestion.copy(currentQuestionIndex = 1)
+
+        viewModel = createViewModel()
+        sessionFlow.value = firstQuestion
+        advanceUntilIdle()
+
+        // When - advance to next question
+        sessionFlow.value = secondQuestion
+        advanceUntilIdle()
+
+        // Then - LevelUp should be called for advancement
+        coVerify(atLeast = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LevelUp) }
+    }
+
+    @Test
+    fun `on first question does not play LevelUp sound`() = runTest(testDispatcher) {
+        // Given
+        val sessionWithQuestion = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0
+        )
+
+        // When
+        viewModel = createViewModel()
+        sessionFlow.value = sessionWithQuestion
+        advanceUntilIdle()
+
+        // Then - LevelUp should NOT be called on first question
+        coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LevelUp) }
+    }
+
+    @Test
+    fun `when session not initialized then no sounds play`() = runTest(testDispatcher) {
+        // Given - empty session
+        sessionFlow.value = CurrentGameSession.empty()
+
+        // When
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        // Then - no question sounds should play
+        coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening) }
+        coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LevelUp) }
+    }
 }
