@@ -116,8 +116,8 @@ A fully-featured quiz game demonstrating production patterns:
 
 ```bash
 # Clone the repository
-git clone https://github.com/dan-tech-academy/kotlin-accelerator-ai-quiz.git
-cd kotlin-accelerator-ai-quiz
+git clone https://github.com/dan-tech-academy/kotlin-accelerator-ai.git
+cd kotlin-accelerator-ai
 
 # Configure Supabase credentials
 cat > local.properties << EOF
