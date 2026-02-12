@@ -20,6 +20,7 @@ fun Modifier.progressBorder(
     strokeWidth: Dp = SpaceXS,
     cornerRadius: Dp = RadiusFull
 ): Modifier = this.drawBehind {
+    // Only draw if progress is greater than 0
     if (progress > 0f) {
         val solidBrush = Brush.linearGradient(
             colors = colors,
@@ -32,24 +33,28 @@ fun Modifier.progressBorder(
             cap = StrokeCap.Round
         )
 
+        // Calculate the rounded rectangle path parameters with stroke offset
         val halfStroke = strokeWidth.toPx() / 2
         val width = size.width - strokeWidth.toPx()
         val height = size.height - strokeWidth.toPx()
         val radius = (cornerRadius.toPx() - halfStroke).coerceAtMost(height / 2)
 
+        // Perimeter calculation for rounded rectangle
         val straightWidth = (width - 2 * radius).coerceAtLeast(0f)
         val straightHeight = (height - 2 * radius).coerceAtLeast(0f)
         val cornerCircumference = PI.toFloat() * radius / 2
         val totalPerimeter = 2 * straightWidth + 2 * straightHeight + 4 * cornerCircumference
         val progressLength = totalPerimeter * progress.coerceIn(0f, 1f)
 
+        // Draw the progress border
         val path = Path().apply {
-            val traveled = 0f
+            var traveled = 0f
 
             val topCenterX = size.width / 2f
+            val topY = halfStroke
             val halfTopEdgeLength = straightWidth / 2f
 
-            moveTo(topCenterX, halfStroke)
+            moveTo(topCenterX, topY)
 
             fun consumeSegment(
                 length: Float,
@@ -60,12 +65,14 @@ fun Modifier.progressBorder(
                 return when {
                     progressLength > traveled + length -> {
                         onFull()
+                        traveled += length
                         false
                     }
 
                     progressLength > traveled -> {
                         val drawLength = progressLength - traveled
                         onPartial(drawLength)
+                        traveled = progressLength
                         true
                     }
 
@@ -78,9 +85,9 @@ fun Modifier.progressBorder(
 
             if (consumeSegment(
                     halfTopEdgeLength,
-                    onFull = { lineTo(topRightStartX, halfStroke) },
+                    onFull = { lineTo(topRightStartX, topY) },
                     onPartial = { drawLength ->
-                        lineTo((topCenterX + drawLength).coerceAtMost(topRightStartX), halfStroke)
+                        lineTo((topCenterX + drawLength).coerceAtMost(topRightStartX), topY)
                     }
                 )
             ) return@apply
@@ -249,12 +256,12 @@ fun Modifier.progressBorder(
             ) return@apply
 
             if (consumeSegment(
-                halfTopEdgeLength,
-                onFull = { lineTo(topCenterX, halfStroke) },
-                onPartial = { drawLength ->
-                    lineTo((topLeftEndX + drawLength).coerceAtMost(topCenterX), halfStroke)
-                }
-            )
+                    halfTopEdgeLength,
+                    onFull = { lineTo(topCenterX, topY) },
+                    onPartial = { drawLength ->
+                        lineTo((topLeftEndX + drawLength).coerceAtMost(topCenterX), topY)
+                    }
+                )
             ) return@apply
         }
 

@@ -5,7 +5,7 @@ data class GameCountDownTimerUiState(
     val remainingTime: Long,
 ) {
     val progress: Float
-        get() = if (totalTime == 0L) 0f else remainingTime.toFloat() / totalTime.toFloat()
+        get() = if (totalTime == 0L) 0f else (remainingTime.toFloat() / totalTime.toFloat())
 
     val formattedTime: String
         get() {
