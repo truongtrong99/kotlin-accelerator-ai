@@ -26,13 +26,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [SoundPoolAudioManager].
- * Verifies audio state management and settings control.
- *
- * Note: Full SoundPool and MediaPlayer testing requires instrumented tests.
- * These tests focus on state management and flow-based enable/disable logic.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class SoundPoolAudioManagerTest {
@@ -358,5 +351,5 @@ class SoundPoolAudioManagerTest {
 
     // Note: Full SoundPool and MediaPlayer testing requires instrumented tests
     // with real Android Context and audio resources. Unit testing audio playback
-    // without instrumentation is limited due to Android framework dependencies.
+
 }

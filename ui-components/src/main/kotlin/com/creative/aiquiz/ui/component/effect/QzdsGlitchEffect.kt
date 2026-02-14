@@ -187,7 +187,6 @@ private fun QzdsGlitchEffectPreview() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Preview with box (complex content)
         Box(
             modifier = Modifier
                 .fillMaxWidth()

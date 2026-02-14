@@ -13,10 +13,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [MockQuestionRepository].
- * Verifies question retrieval by difficulty and exclusion logic.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class MockQuestionRepositoryTest {
@@ -293,5 +289,4 @@ class MockQuestionRepositoryTest {
         }
     }
 
-    // endregion
 }

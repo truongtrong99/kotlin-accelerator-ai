@@ -17,9 +17,8 @@ import org.koin.dsl.module
 internal val gameFeatureModule = module {
     // Game utilities
     factory { GameTimer(get()) }
-    single<LifelineHelper> { DefaultLifelineHelper(get()) }
+    single<LifelineHelper> { DefaultLifelineHelper(get(), get()) }
 
-    // Game state management components
     factory { AnswerProcessor() }
     factory { OverlayQueueManager() }
     factory { OverlayController(get()) }
@@ -39,7 +38,8 @@ internal val gameFeatureModule = module {
         GameViewModel(
             gameManager = get(),
             textContentRepository = get(),
-            audioManager = get()
+            audioManager = get(),
+            analyticsManager = get()
         )
     }
 }

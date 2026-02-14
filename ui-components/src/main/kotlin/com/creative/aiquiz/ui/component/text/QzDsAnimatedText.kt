@@ -114,7 +114,6 @@ fun QzDsAnimatedText(
         }
     }
 
-    // Pre-compute animation duration to avoid recreation in transitionSpec
     val animationDuration = remember(rollDurationMillis) { (rollDurationMillis * 0.9).toInt() }
 
     Row(

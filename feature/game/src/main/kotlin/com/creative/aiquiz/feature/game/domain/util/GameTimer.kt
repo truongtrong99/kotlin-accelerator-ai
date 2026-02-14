@@ -13,7 +13,7 @@ class GameTimer(private val scope: CoroutineScope) {
     companion object {
         private const val TAG = "GameTimer"
         private const val TICK_INTERVAL_MS = 16L // 60 FPS
-        private const val PAUSE_CHECK_INTERVAL_MS = 50L // Snappy resume response
+        private const val PAUSE_CHECK_INTERVAL_MS = 50L
         private const val MAX_CONSECUTIVE_ERRORS = 3
     }
 

@@ -8,10 +8,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [SyncUserProfileUseCase].
- * Verifies profile sync delegation to SyncManager.
- */
 class SyncUserProfileUseCaseTest {
 
     private lateinit var syncManager: SyncManager

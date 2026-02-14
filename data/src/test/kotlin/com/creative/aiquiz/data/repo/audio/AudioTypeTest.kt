@@ -5,10 +5,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [AudioType] sealed class.
- * Verifies resource name mappings for sound effects and background music.
- */
 @RunWith(JUnit4::class)
 class AudioTypeTest {
 
@@ -75,8 +71,6 @@ class AudioTypeTest {
     fun `GameMusic has correct resource name`() {
         assertEquals("background_music", AudioType.BackgroundMusic.GameMusic.resourceName)
     }
-
-    // ========== Sealed Class Structure Tests ==========
 
     @Test
     fun `SoundEffect sealed class has 10 types`() {

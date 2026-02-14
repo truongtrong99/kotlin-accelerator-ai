@@ -26,7 +26,6 @@ fun AppContent() {
         audioManager.startBackgroundMusic(AudioType.BackgroundMusic.MenuMusic)
     }
 
-    // Listen to navigation changes to switch music tracks
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
             val isGameScreen = destination.route?.contains(GameRouteData::class.qualifiedName ?: "GameRouteData") == true

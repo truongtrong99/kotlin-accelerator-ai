@@ -21,7 +21,6 @@ sealed class AudioType {
         data object Victory : SoundEffect("victory")
         data object GameOver : SoundEffect("game_over")
 
-        // Question Flow Sounds
         data object QuestionOpening : SoundEffect("question_opening")
         data object LevelUp : SoundEffect("level_up")
     }

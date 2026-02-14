@@ -8,13 +8,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [LocalDataStoreManagerImpl].
- * Verifies DataStore manager instantiation and interface compliance.
- *
- * Note: Full DataStore testing requires instrumented tests due to Android framework dependencies.
- * These tests verify the class can be instantiated and implements the correct interface.
- */
 @RunWith(JUnit4::class)
 class LocalDataStoreManagerImplTest {
 
@@ -49,5 +42,5 @@ class LocalDataStoreManagerImplTest {
 
     // Note: DataStore operations (saveUserProfile, addGameStats, etc.) require
     // instrumented tests with actual Context. Unit testing DataStore without
-    // instrumentation is complex due to Android framework dependencies.
+
 }

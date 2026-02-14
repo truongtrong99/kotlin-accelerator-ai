@@ -93,7 +93,6 @@ fun MenuRoute(
         onDismiss = { viewModel.dismissAuthDialog() }
     )
 
-    // Sign Out Confirmation Dialog
     QzdsSignOutConfirmDialog(
         uiState = signOutDialogUiState,
         hazeState = hazeState,

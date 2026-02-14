@@ -10,7 +10,7 @@ enum class MenuAuthStatus {
 data class MenuUiState(
     val isLoading: Boolean,
     val userProfile: UserProfile,
-    // Auth status for button state rendering (sign in vs signed in)
+
     val authStatus: MenuAuthStatus = MenuAuthStatus.GUEST,
 
     val dialogState: MenuDialogState = MenuDialogState.None

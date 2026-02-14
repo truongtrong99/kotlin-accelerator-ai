@@ -1,7 +1,7 @@
 package com.creative.aiquiz.feature.game.domain.manage
 
 data class TimerData(
-    val timeRemaining: Long, // in milliseconds
+    val timeRemaining: Long,
     val totalTime: Long
 ) {
     companion object {

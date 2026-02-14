@@ -21,7 +21,6 @@ fun AppNavHost(
     // Discover navigation providers from dynamic feature modules
     val navigationRegistrars = remember { FeatureNavigationRegistry.discoverFeatureNavigationProviders() }
 
-    // Create callbacks that features can use for navigation
     val navigationCallbacks = remember(navController) {
         object : FeatureNavigationCallbacks {
             override fun navigateToMenu() {

@@ -701,7 +701,8 @@ class GameManagerImplTest {
             assertTrue(session.availableLifelines.find { it.type == LifelineType.AI_ASSISTANT }?.isUsed == true)
 
             coVerify { mockLifelineHelper.generateAIAssistant(any()) }
-            verify { mockOverlayController.showAIAssistantHint(any(), "A", "Think about the definition", 85) }
+            verify { mockOverlayController.showAIAssistantLoading(any()) }
+            verify { mockOverlayController.updateAIAssistantHint("A", "Think about the definition", 85) }
 
             sessionFlow.cancelAndIgnoreRemainingEvents()
         }
@@ -1816,5 +1817,5 @@ class GameManagerImplTest {
             sessionFlow.cancelAndIgnoreRemainingEvents()
         }
     }
-    // endregion
+
 }

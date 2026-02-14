@@ -118,7 +118,6 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
 //                        radius = 8.dp,
 //                        spread = 2.dp,
 //                        color = White.copy(alpha = 0.4F),
-//                    )
 
                 .border(
                     width = 2.dp,

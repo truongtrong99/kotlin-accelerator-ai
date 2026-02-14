@@ -27,7 +27,7 @@ class SyncManagerImpl(
 
     override suspend fun syncUserProfile() = withContext(dispatchers.io) {
         if (_syncState.value == SyncState.Syncing) {
-            // Prevent concurrent syncs
+
             return@withContext
         }
         val currentAuthState = authService.authState.first()

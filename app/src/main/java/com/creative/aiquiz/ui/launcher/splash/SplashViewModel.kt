@@ -3,6 +3,7 @@ package com.creative.aiquiz.ui.launcher.splash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.aiquiz.data.repo.audio.AudioManager
+import com.creative.aiquiz.data.service.config.RemoteConfigManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,7 +21,8 @@ interface ISplashViewModel {
 }
 
 class SplashViewModel(
-    private val audioManager: AudioManager
+    private val audioManager: AudioManager,
+    private val remoteConfigManager: RemoteConfigManager
 ) : ViewModel(), ISplashViewModel {
 
     private val _loadingProgress = MutableStateFlow(0.0f)
@@ -34,6 +36,11 @@ class SplashViewModel(
     }
 
     private fun startLoading() {
+        // Non-blocking remote config fetch — app works with defaults if this fails
+        viewModelScope.launch(Dispatchers.IO) {
+            remoteConfigManager.fetchAndActivate()
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             _loadingProgress.value = 0.0f
 
@@ -62,7 +69,6 @@ class SplashViewModel(
             // Brief pause to show 100% completion
             delay(100)
 
-            // Start background music (will respect music setting)
             audioManager.startBackgroundMusic()
 
             _navigationEvent.emit(SplashNavigationEvent.NavigateToMenu)

@@ -4,10 +4,6 @@ import com.creative.aiquiz.domain.level.Rank
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * Unit tests for [UserProfile] data class.
- * Verifies default factory and data integrity.
- */
 class UserProfileTest {
 
     @Test

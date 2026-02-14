@@ -442,5 +442,4 @@ class AnswerProcessorTest {
         assertTrue(result)
     }
 
-    // endregion
 }

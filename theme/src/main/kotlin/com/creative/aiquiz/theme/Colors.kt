@@ -116,7 +116,6 @@ val Yellow200 = Color(0xFFFFE082)
 val Yellow100 = Color(0xFFFFF9C4)
 val Yellow50 = Color(0xFFFFFDE7)
 
-// PURPLE
 val Purple = Color(0xFF745CFF)
 val Purple900 = Color(0xFF2509C4)
 val Purple800 = Color(0xFF3F25D7)

@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: January 25, 2026 (Post-modularization + Course Documentation)
-**Project Status**: 95% Complete - Production-Ready with Modular Architecture + Developer Learning Path
-**Version**: 1.0.0-alpha
+**Date**: February 14, 2026 (Gemini Integration + Audio System Complete)
+**Project Status**: 97% Complete - Production-Ready with Gemini AI, 10 Audio Files, Dispatcher Injection
+**Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: master (stable, modularized, verified)
-**Codebase Metrics**: 8 modules, 210 Kotlin files, 15,000+ LOC total | Feature modules: 4 | Components: 40+ | Test methods: 736+
+**Current Branch**: feature-gemini-integration (active development, tests: 41 files, 644 methods)
+**Codebase Metrics**: 11 modules, 261 Kotlin files, 27,166 LOC source | Feature modules: 4 | Components: 40+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### 1.1 Project Purpose
 
-AI Quiz is a mobile trivia game for Android devices inspired by the television format "Ai là triệu phú" (Who Wants to Be a Millionaire?). Players answer progressively difficult questions, win virtual currency, use strategic lifelines (50:50, Audience Poll, AI Assistant), navigate a 15-level money ladder, and compete on a global leaderboard. Built with Kotlin 2.3.0, Jetpack Compose 2025.12.01, Koin 4.1.1 DI, and Supabase 3.2.6 backend.
+AI Quiz is a mobile trivia game for Android devices inspired by the television format "Ai là triệu phú" (Who Wants to Be a Millionaire?). Players answer progressively difficult questions, win virtual currency, use strategic lifelines (50:50, Audience Poll, AI Assistant), navigate a 15-level money ladder, and compete on a global leaderboard. Built with Kotlin 2.3.0, Jetpack Compose 2026.01.00, Koin 4.1.1 DI, and Supabase 3.3.0 backend.
 
 ### 1.2 Vision Statement
 
@@ -28,7 +28,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 ### 1.4 Technical Architecture
 
-- **Modular Architecture**: 8 Gradle modules with clear separation of concerns
+- **Modular Architecture**: 11 Gradle modules with clear separation of concerns
 - **Dynamic Feature Loading**: FeatureRegistry for runtime feature discovery
 - **Dual FSM**: GamePhase (logic) + UIOverlay (presentation) decoupling
 - **Route Pattern**: Integration layer for NavController-ViewModel-Screen coordination
@@ -36,6 +36,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 - **Multi-Module DI**: Koin 4.1.1 with feature-scoped dependency injection
 - **Reactive Timer**: 16ms tick (60fps), StateFlow-based state management
 - **Cross-Module Navigation**: FeatureNavigationRegistry for decoupled routing
+- **Remote Config-Driven AI**: Firebase Remote Config dynamically configures Gemini parameters (model, temperature, tokens, base_url)
 
 ---
 
@@ -45,16 +46,16 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 | Module | Files | LOC | Responsibility |
 |--------|-------|-----|-----------------|
-| **app** | 15 | 754 | Entry point, DI bootstrap, feature discovery |
-| **core** | 14 | 263 | Infrastructure (DI, navigation, dispatchers) |
-| **data** | 33 | 1,466 | Repositories, Supabase client, DataStore |
-| **domain** | 12 | 226 | Business logic (managers, services) |
-| **theme** | 5 | 373 | Material 3 design system |
-| **ui-components** | 47 | 4,846 | 40+ Qzds* reusable components |
-| **feature/game** | 49 | 3,200 | Game FSM, lifelines, dialogs |
-| **feature/menu** | 9 | 480 | Menu, auth, navigation |
-| **feature/settings** | 9 | 520 | Settings, permissions |
-| **feature/leaderboard** | 5 | 180 | Rankings display |
+| **app** | 15 | 825 | Entry point, DI bootstrap, feature discovery |
+| **core** | 16 | 736 | Infrastructure (DI, navigation, dispatchers) |
+| **data** | 66 | 4,513 | Repositories, Supabase client, DataStore, Firebase services (Analytics, Remote Config) |
+| **domain** | 20 | 1,043 | Business logic (managers, services) |
+| **theme** | 5 | 371 | Material 3 design system |
+| **ui-components** | 47 | 4,845 | 40+ Qzds* reusable components |
+| **feature/game** | 68 | 12,836 | Game FSM, lifelines, dialogs, tests |
+| **feature/menu** | 10 | 1,056 | Menu, auth, navigation |
+| **feature/settings** | 9 | 638 | Settings, permissions |
+| **feature/leaderboard** | 5 | 303 | Rankings display |
 
 ---
 
@@ -116,14 +117,15 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - Timestamp tracking accurate
   - Offline play supported with sync on reconnect
 
-#### FR-6: Audio System
+#### FR-6: Audio System (Status: ✅ Complete, Feb 2026)
 - **Requirement**: Sound effects and background music
-- **Acceptance Criteria**:
-  - 9 audio assets loaded and playable
-  - Sound toggle disables effects
-  - Music toggle disables background music
-  - No audio playback errors
-  - Low-latency playback (< 50ms SoundPool)
+- **Implementation**: SoundPool + MediaPlayer with 10 production MP3 files (1.8MB)
+- **Acceptance Criteria** (Met):
+  - ✅ 10 production audio files loaded and playable
+  - ✅ Sound toggle disables effects
+  - ✅ Music toggle disables background music
+  - ✅ No audio playback errors in testing
+  - ✅ Low-latency playback (< 50ms SoundPool)
 
 #### FR-7: Settings & Preferences
 - **Requirement**: User preferences management
@@ -167,7 +169,19 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Consistent error handling pattern
   - ✅ 100+ test cases for use case coverage
 
-#### FR-11: Level & Rank System (Status: ✅ Complete, Jan 7)
+#### FR-11: Firebase Remote Config Integration (Status: ✅ Complete, Feb 6)
+- **Requirement**: Externalize Gemini and game configuration to Firebase Remote Config for server-side tuning
+- **Implementation**: `RemoteConfigManager` interface, `FirebaseRemoteConfigManager`, 13 config keys, `remote_config_defaults.xml`
+- **Acceptance Criteria** (Met):
+  - ✅ Remote Config keys defined for feature flags (3), game config (3), Gemini config (6), app config (2)
+  - ✅ GeminiHintProvider fetches configuration from Remote Config at runtime
+  - ✅ Gemini parameters: base_url, max_retries, model, temperature, max_output_tokens, top_p
+  - ✅ Default values in XML provide graceful degradation without Remote Config
+  - ✅ AnalyticsManager for event tracking (game_started, game_completed, answer_submitted, etc.)
+  - ✅ Comprehensive unit tests (14 test cases, 93% coverage)
+  - ✅ Dynamic configuration without app update (A/B testing, kill switches, regional tuning)
+
+#### FR-12: Level & Rank System (Status: ✅ Complete, Jan 7)
 - **Requirement**: 100-level progression with 13-tier rank system and milestone-based XP multipliers
 - **Implementation**: `LevelConfig.kt` (XP formula, 30K base + 5K/level), `RankConfig.kt` (13 tiers), `BadgeType` enum (NORMAL, MINOR, MAJOR, ULTIMATE)
 - **Acceptance Criteria** (Met):
@@ -241,7 +255,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 |-----------|-------|-----------|
 | **Min API Level** | 26 (Android 8.0) | 99% market coverage |
 | **Target API Level** | 36 (Android 15) | Latest Material Design 3 |
-| **Compose BOM** | 2025.12.01 | Latest stable release |
+| **Compose BOM** | 2026.01.00 | Latest stable release |
 | **Kotlin Version** | 2.3.0 | Full coroutine support |
 | **Supabase SDK** | 3.2.6 | Production-ready backend |
 | **CMake** | 4.1.2 (NDK r26) | Native library compilation |
@@ -334,32 +348,37 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 | **Level & Rank System** | Completed | 100% | 100 levels, 13 tiers, milestone multipliers (1.5-5.0×) |
 | **Daily Quiz Notifications** | Completed | 100% | WorkManager, BigTextStyle, permission handling (Jan 8-13) |
 | **AndroidX SplashScreen API** | Completed | 100% | Cold start optimization, pre-Android 12 support (Jan 11-12) |
-| **Audio System** | Partial | 50% | SoundPool + MediaPlayer working, placeholder audio needs replacement |
-| **Unit Tests** | Completed | 100% | 40 files, 736+ methods, 11,922 LOC, 53.56% baseline (biz/ layer, Jan 20) |
+| **Audio System** | Completed | 100% | SoundPool + MediaPlayer, 10 production MP3 files (1.8MB), tested & working |
+| **Unit Tests** | Completed | 100% | 41 files, 644 methods, 11,662 LOC, comprehensive coverage (Feb 14) |
 | **Dependency Injection** | Completed | 100% | 6 Koin modules (core, app, domain, useCase, viewModel, notification) |
-| **Documentation** | Updated | 95% | 9 comprehensive files, all ≤800 LOC |
+| **Firebase Analytics** | Completed | 100% | AnalyticsManager interface, FirebaseAnalyticsManager implementation, AnalyticsEvent enum |
+| **Firebase Remote Config** | Completed | 100% | RemoteConfigManager interface, FirebaseRemoteConfigManager, RemoteConfigKey constants, 13 config keys (Feb 6) |
+| **Remote Config - Gemini Integration** | Completed | 100% | GeminiHintProvider fetches AI config from Remote Config, dynamic parameter tuning (Feb 6) |
+| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC + new remote-config-parameters.md guide |
 
 ### 4.2 Known Limitations
 
 - **Mock Questions**: Using placeholder question data; needs real Vietnamese questions
-- **Audio Files**: 4-byte placeholder MP3 files; needs replacement with real audio
-- **Testing Coverage**: MVP-first approach; comprehensive tests planned post-launch
+- **Testing Coverage**: MVP-first approach; comprehensive tests implemented, focus on biz layer coverage
 - **i18n**: Infrastructure ready but only English currently implemented
+- **Instrumented Tests**: Unit tests comprehensive; UI automation tests planned for Phase 2
 
 ### 4.3 Dependencies
 
 | Dependency | Version | Purpose |
 |-----------|---------|---------|
-| **Jetpack Compose BOM** | 2025.12.01 | 100% UI framework |
+| **Jetpack Compose BOM** | 2026.01.00 | 100% UI framework |
 | **Kotlin** | 2.3.0 | Language foundation |
-| **Koin** | 4.1.1 | Dependency injection (4 modules) |
-| **Supabase SDK** | 3.2.6 | Auth (OAuth) + Postgrest (Database) |
+| **Koin** | 4.1.1 | Dependency injection (6 modules) |
+| **Supabase SDK** | 3.3.0 | Auth (OAuth) + Postgrest (Database) |
 | **Google Credential Manager** | 1.5.0 | Secure OAuth credential handling |
 | **Android DataStore** | 1.2.0 | Local persistence (JWT, profiles) |
 | **Kotlin Coroutines** | 1.10.2 | Async operations |
 | **Timber** | 5.0.1 | Debug/error logging |
 | **Haze** | 1.7.1 | Glassmorphism effects |
 | **Coil 3** | 3.3.0 | Image loading |
+| **Firebase Analytics** | Latest | Event tracking, user properties, screen view logging |
+| **Firebase Remote Config** | Latest | Feature flags, dynamic configuration, A/B testing |
 
 ---
 

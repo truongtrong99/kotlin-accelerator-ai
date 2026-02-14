@@ -17,11 +17,13 @@ This course teaches modern Android development through a real-world project — 
 | **Architecture** | MVVM + Clean Architecture, 5-layer separation, modular design |
 | **Jetpack Compose** | 100% Compose UI, 40+ reusable components, Material 3, animations |
 | **State Management** | StateFlow/SharedFlow, Dual FSM pattern, reactive programming |
-| **Dependency Injection** | Koin 4.1.1, multi-module DI, dynamic feature modules |
-| **Backend Integration** | Supabase (Auth + Postgrest), Google OAuth, data sync |
-| **Testing** | JUnit 4, MockK, Turbine, 700+ test methods, CI/CD integration |
-| **Security** | NDK native secrets, XOR obfuscation, JNI bridge |
+| **Dependency Injection** | Koin 4.1.1, multi-module DI, dynamic feature modules, dispatcher injection |
+| **Backend Integration** | Supabase (Auth + Postgrest), Google OAuth, data sync, Firebase Remote Config |
+| **AI Integration** | Gemini 2.0 Flash API, Ktor REST client, provider pattern, token counting |
+| **Testing** | JUnit 4, MockK, Turbine, 644 test methods, 41 test files, 11,662 test LOC |
+| **Security** | NDK native secrets, XOR obfuscation, JNI bridge, Remote Config-driven secrets |
 | **Navigation** | Compose Navigation 2.9.6, type-safe routes, deep linking |
+| **Audio** | 10 production MP3 files (1.8MB), SoundPool + MediaPlayer, low-latency playback |
 
 ---
 
@@ -52,12 +54,14 @@ This course teaches modern Android development through a real-world project — 
 
 A fully-featured quiz game demonstrating production patterns:
 
-- **10-state FSM** game engine with progressive difficulty
-- **3 lifelines**: 50:50, Audience Poll, AI Assistant
-- **User system**: Google OAuth, profiles (L1-100), 13-tier ranks
+- **Dual FSM** game engine: 5 logic states (GamePhase) + 7 presentation states (UIOverlay)
+- **3 lifelines**: 50:50, Audience Poll, AI Assistant (Gemini 2.0 Flash powered)
+- **AI Integration**: Gemini API with provider pattern, fallback hints, token counting
+- **User system**: Google OAuth, profiles (L1-100), 13-tier ranks, XP milestones
 - **Leaderboard**: Global rankings with time-based filters
-- **Audio**: Low-latency SFX, background music, DataStore settings
-- **Notifications**: WorkManager scheduling, BigTextStyle formatting
+- **Audio**: 10 production MP3 files (1.8MB), low-latency SFX, background music
+- **Notifications**: WorkManager scheduling, BigTextStyle with question preview
+- **Remote Config**: Firebase-driven Gemini parameters (model, temperature, tokens, retry logic)
 
 ---
 
@@ -65,11 +69,12 @@ A fully-featured quiz game demonstrating production patterns:
 
 | Category | Technologies |
 |----------|--------------|
-| **Core** | Kotlin 2.3.0, Jetpack Compose 2025.12.01 (BOM), Coroutines 1.10.2 |
+| **Core** | Kotlin 2.3.0, Jetpack Compose 2026.01.00 (BOM), Coroutines 1.10.2 |
 | **Architecture** | MVVM + Clean, Dynamic Feature Modules, Koin 4.1.1 |
-| **Backend** | Supabase 3.2.6, Ktor, Credential Manager 1.5.0 |
+| **Backend** | Supabase 3.3.0, Ktor 3.4.0, Firebase BOM 34.8.0, Credential Manager 1.5.0, AGP 9.0.0 |
+| **AI** | Gemini 2.0 Flash, Ktor MockEngine for testing |
 | **UI** | Material 3, Coil 3.3.0, Haze 1.7.1, Navigation 2.9.6 |
-| **Testing** | JUnit 4, MockK 1.14.7, Turbine 1.2.1, JaCoCo |
+| **Testing** | JUnit 4, MockK 1.14.7, Turbine 1.2.1, JaCoCo 0.8.12, Kotlinx Serialization 1.10.0 |
 | **Build** | Gradle 8.13.2, AGP 9.0.0, CMake 4.1.2 (NDK) |
 
 **SDK**: Min 26 (Android 8.0) | Target/Compile 36 (Android 15) | JVM 17
@@ -96,10 +101,11 @@ A fully-featured quiz game demonstrating production patterns:
 ```
 
 **Key Metrics**:
-- **8 Gradle modules** | **210 Kotlin files** | **15,000+ LOC**
+- **11 Gradle modules** | **261 Kotlin files** | **27,166 LOC source**
 - **4 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
+- **41 test files** | **644 test methods** | **11,662 test LOC**
+- **10 audio files** (1.8MB) | **40+ Compose components** | **Gemini integration complete**
 - **40+ Qzds components** in ui-components module
-- **736+ test methods** across 12+ test files
 
 ---
 
@@ -194,13 +200,13 @@ python3 scripts/encode-secrets.py
 
 | Category | Count |
 |----------|-------|
-| **Gradle Modules** | 8 |
-| **Kotlin Files** | ~210 |
-| **Total LOC** | 15,000+ |
-| **Test Methods** | 736+ |
+| **Gradle Modules** | 11 |
+| **Kotlin Files** | 261 |
+| **Total LOC** | 27,166 |
+| **Test Methods** | 644 |
 | **Compose Components** | 40+ |
 | **Feature Modules** | 4 (with FeatureModuleInitializer pattern) |
-| **Feature Files** | 72+ across game, menu, settings, leaderboard |
+| **Test Files** | 41 |
 
 ---
 
@@ -219,5 +225,5 @@ This project is for educational purposes. See individual documentation files for
 
 ---
 
-**Kotlin Accelerator** | Dan Tech Academy | Jan 24, 2026 (Post-Modularization)
-Kotlin 2.3.0 • Compose 2025.12.01 • Koin 4.1.1 • Supabase 3.2.6 • 8-Module Architecture
+**Kotlin Accelerator** | Dan Tech Academy | February 14, 2026 (Gemini + Audio + Dispatcher)
+Kotlin 2.3.0 • Compose 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • AGP 9.0.0 • 11-Module Architecture

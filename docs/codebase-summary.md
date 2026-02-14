@@ -1,9 +1,9 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: January 24, 2026 | **Modularization Complete**: 8 modules, 210 Kotlin files
-**Metrics**: 8 Gradle modules | ~210 Kotlin files | 15,000+ LOC combined
+**Last Updated**: February 14, 2026 | **Status**: Gemini Integration Complete, 11 modules, 261 files
+**Metrics**: 11 Gradle modules | 261 Kotlin files | 27,166 LOC source + 11,662 LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose 2025.12.01 | Koin 4.1.1 | Supabase 3.2.6
+**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0
 **Status**: Post-modularization complete - Feature modules with DI composition, cross-module navigation via FeatureNavigationRegistry
 
 ---
@@ -26,7 +26,7 @@ app/ (Entry point, bootstraps all modules)
       └─ leaderboard/
 ```
 
-### 1.2 Core Module (:core - 14 files, 263 LOC)
+### 1.2 Core Module (:core - 16 files, 736 LOC)
 
 **Responsibility**: Cross-cutting infrastructure, reusable across all modules
 
@@ -41,18 +41,22 @@ app/ (Entry point, bootstraps all modules)
 | **UseCase / FlowUseCase** | Base classes for business logic |
 | **Utilities** | DeviceIdProvider, NumberFormatting, BadgeType |
 
-### 1.3 Data Module (:data - 33 files, 1,466 LOC)
+### 1.3 Data Module (:data - 66 files, 4,513 LOC)
 
-**Responsibility**: Remote (Supabase) and local (DataStore) data access
+**Responsibility**: Remote (Supabase) and local (DataStore) data access, Firebase services, AI hints
 
 | Component | Purpose |
 |-----------|---------|
-| **Repositories** | Question, Leaderboard, Audio repositories |
-| **Supabase Client** | API client configuration |
+| **Repositories** | Question, Leaderboard, Audio, AI Hint repositories |
+| **Supabase Client** | API client configuration, REST endpoints |
 | **DataStore Manager** | Local encrypted preferences |
-| **Models** | Data transfer objects |
+| **Models** | Data transfer objects, API responses |
+| **Analytics Service** | AnalyticsManager, FirebaseAnalyticsManager, AnalyticsEvent enum |
+| **Remote Config Service** | RemoteConfigManager, FirebaseRemoteConfigManager, RemoteConfigKey constants |
+| **AI Hint Service** | AIHintServiceImpl, GeminiHintProvider (Ktor REST), LocalHintProvider fallback |
+| **AI Models** | GeminiHintRequest, GeminiHintResponse with token counting & usage metadata |
 
-### 1.4 Domain Module (:domain - 12 files, 226 LOC)
+### 1.4 Domain Module (:domain - 20 files, 1,043 LOC)
 
 **Responsibility**: Business logic, state machines, managers
 
@@ -75,7 +79,7 @@ app/ (Entry point, bootstraps all modules)
 | **Dimens** | Spacing, padding, sizes |
 | **Compose Theme** | Application theme setup |
 
-### 1.6 UI Components Module (:ui-components - 47 files, 4,846 LOC)
+### 1.6 UI Components Module (:ui-components - 47 files, 4,845 LOC)
 
 **Responsibility**: 40+ reusable Qzds* components used by all features
 
@@ -94,10 +98,10 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 
 | Feature | Files | LOC | Key Responsibility |
 |---------|-------|-----|-------------------|
-| **game** | 49 | ~3,200 | Game orchestration, FSM (GamePhase 5 states + UIOverlay 7 states), 9 dialogs |
-| **menu** | 9 | ~480 | Quiz selection, Google OAuth, main navigation hub |
-| **settings** | 9 | ~520 | Preferences, permissions, audio/notification toggles |
-| **leaderboard** | 5 | ~180 | Rankings display, profile cards |
+| **game** | 68 | 12,836 | Game orchestration, FSM (GamePhase 5 states + UIOverlay 7 states), AI assistant dialog, 10+ dialogs, tests |
+| **menu** | 10 | 1,056 | Quiz selection, Google OAuth, main navigation hub |
+| **settings** | 9 | 638 | Preferences, permissions, audio/notification toggles |
+| **leaderboard** | 5 | 303 | Rankings display, profile cards |
 
 **Feature Module Pattern**:
 - `FeatureModuleInitializer`: Provides Koin modules for feature dependencies
@@ -106,7 +110,7 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 - `ViewModel` classes: StateFlow-based state management
 - `Screen` composables: Pure UI rendering (no business logic)
 
-### 1.8 App Module (:app - 15 files, 754 LOC)
+### 1.8 App Module (:app - 15 files, 825 LOC)
 
 **Responsibility**: Application entry point, bootstrap, global routing
 
@@ -267,30 +271,44 @@ if (!session.isInitialized()) return  // Check instead of null
 | MenuViewModelTest | UI state, navigation | 42+ |
 | SyncManagerImplTest | Data sync, conflicts | 38+ |
 | UserProfileManagerImplTest | Level calc, XP, ranks | 28+ |
-| **Total** | Comprehensive coverage | **736+** |
+| **Total** | Comprehensive coverage | **644** |
 
 ---
 
-## 6. Metrics (Post-Modularization)
+## 6. Metrics (Feb 14, 2026)
 
 | Metric | Value |
 |--------|-------|
-| **Gradle Modules** | 8 (app, core, data, domain, theme, ui-components, feature/*) |
-| **Kotlin Files** | ~210 across all modules |
-| **Total LOC** | 15,000+ |
+| **Gradle Modules** | 11 (app, core, data, domain, theme, ui-components, feature/*, secrets) |
+| **Kotlin Files** | 261 across all modules |
+| **Total LOC** | 27,166 source + 11,662 test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
 | **Qzds Components** | 40+ |
-| **Test Files** | 12+ with 736+ test methods |
-| **Test LOC** | ~2,000+ |
+| **Test Files** | 41 files with 644 test methods |
+| **Audio Files** | 10 production files (1.8 MB) |
+| **Compile Target** | Android 36, Min SDK 26, JVM 17 |
 
 ---
 
-## 7. Known Limitations
+## 7. AI & Notification Features
 
-- Mock Vietnamese questions (needs real data)
-- Placeholder audio files (4-byte stubs)
+### AI Hint System
+- **Gemini Integration**: Primary provider via Ktor REST client with 1 retry, model=gemini-2.0-flash
+- **Fallback**: LocalHintProvider with pre-defined hints if Gemini fails
+- **Config**: Remote Config drive (api key, model, confidence ranges, retry logic, prompt template)
+- **Metadata**: Token counting (prompt/candidate/total), usage tracking
+- **UI**: AIAssistantDialog with loading state, confidence badge, error handling
+- **Dispatcher**: Injectable coroutine dispatcher for testability
+
+### Notifications
+- **WorkManager**: Daily quiz reminders, daily restart, reschedule on boot
+- **Format**: BigTextStyle with question preview, tap to open
+- **Settings**: Toggle in Settings screen, respects user preference
+
+## 8. Known Limitations
+
+- Mock Vietnamese questions (needs real data from Supabase)
 - Feature modules not yet fully dynamic (always compiled in)
-- Analytics not integrated
 - i18n infrastructure ready (English only)
 
 ---

@@ -97,7 +97,6 @@ internal fun MenuScreenContent(
                 )
             }
 
-            // Profile is single source of truth - already contains correct name/avatar
             MenuUserPanel(
                 Modifier.align(Alignment.Center)
                     .padding(horizontal = SpaceLarge)

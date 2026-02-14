@@ -1,6 +1,6 @@
 # Audio System Documentation
 
-**Last Updated**: January 20, 2026 | **Status**: Implementation Complete, Audio Files Pending (placeholder MP3s to be replaced)
+**Last Updated**: February 12, 2026 | **Status**: Implementation Complete, All Audio Files Production-Ready
 
 ## Overview
 This project uses a low-latency audio system optimized for game audio with ~10-50ms playback delay.
@@ -11,38 +11,39 @@ This project uses a low-latency audio system optimized for game audio with ~10-5
 - **AudioManager Interface**: SOLID principle-based abstraction
 - **Koin DI Integration**: Automatic dependency injection
 
-## Audio Files Required
+## Production Audio Files (10 total, 1.8 MB)
 
-### Sound Effects (SoundPool)
-Replace the placeholder `.mp3` files with actual audio:
+All audio files are production-ready in `app/src/main/res/raw/`:
 
-| File Name | Purpose | Recommended Duration | Trigger |
-|-----------|---------|---------------------|---------|
-| `button_click.mp3` | UI button click | < 0.5s | Menu buttons, general UI |
-| `answer_selected.mp3` | Answer option selected | < 1s | When user taps answer |
-| `answer_correct.mp3` | Correct answer celebration | 1-3s | Correct answer state |
-| `answer_wrong.mp3` | Wrong answer sound | 1-3s | Wrong answer state |
-| `lifeline_used.mp3` | Lifeline activation | < 2s | 50:50, Audience, AI assist |
-| `timer_warning.mp3` | Timer warning | < 1s | Last 10 seconds countdown |
-| `victory.mp3` | Game victory fanfare | 2-5s | Winning the game |
-| `game_over.mp3` | Game over sound | 2-5s | Losing the game |
+### Sound Effects (SoundPool) - 8 files
+| File Name | Size | Purpose | Trigger |
+|-----------|------|---------|---------|
+| `button_click.mp3` | 24 KB | UI button click | Menu buttons, general UI |
+| `answer_selected.mp3` | 24 KB | Answer option selected | When user taps answer |
+| `answer_correct.mp3` | 34 KB | Correct answer celebration | Correct answer state |
+| `answer_wrong.mp3` | 27 KB | Wrong answer sound | Wrong answer state |
+| `lifeline_used.mp3` | 34 KB | Lifeline activation | 50:50, Audience, AI assist |
+| `timer_warning.mp3` | 131 KB | Timer warning | Last 10 seconds countdown |
+| `victory.mp3` | 73 KB | Game victory fanfare | Winning the game |
+| `game_over.mp3` | 39 KB | Game over sound | Losing the game |
 
-### Background Music (MediaPlayer)
-| File Name | Purpose | Duration | Behavior |
-|-----------|---------|----------|----------|
-| `background_music.mp3` | Continuous game music | Any | Loops continuously throughout app |
+### Background Music (MediaPlayer) - 2 files
+| File Name | Size | Purpose | Behavior |
+|-----------|------|---------|----------|
+| `background_music.mp3` | 453 KB | Main game music | Loops during gameplay |
+| `home_theme.mp3` | 453 KB | Home/menu music | Loops on splash/menu |
 
-## File Format Requirements
-- **Format**: MP3 or OGG (MP3 recommended for broad compatibility)
-- **Bitrate**: 128-192 kbps (good quality/size balance)
-- **Sample Rate**: 44.1 kHz
-- **Naming**: Lowercase with underscores only (Android resource convention)
+### Utility Sound
+| File Name | Size | Purpose | Trigger |
+|-----------|------|---------|---------|
+| `level_up.mp3` | 38 KB | Achievement/progression | Quiz level advancement |
+| `question_opening.mp3` | 67 KB | Question reveal | Question display animation |
 
-## How to Replace Audio Files
-1. Prepare your audio files in MP3 format
-2. Rename them to match the required filenames (lowercase, underscores)
-3. Replace the placeholder files in `app/src/main/res/raw/`
-4. Rebuild the project
+## File Format (Production)
+- **Format**: MP3 (128-192 kbps, 44.1 kHz)
+- **Total Size**: ~1.8 MB for all 10 files
+- **Location**: `app/src/main/res/raw/`
+- **Naming**: Lowercase with underscores (Android convention)
 
 ## Testing Audio
 - Enable/disable sound via Settings → Sound toggle
@@ -64,7 +65,9 @@ Replace the placeholder `.mp3` files with actual audio:
 - Max 5 simultaneous sounds (SoundPool limit)
 - Audio respects user settings (sound/music toggles)
 
-## Known Limitations
-- Placeholder files are minimal MP3 headers only (4 bytes each)
-- Background music will fail to play with placeholder file
-- Replace with actual audio files for full functionality
+## Audio System Features
+- All sound effects preloaded during splash screen for instant playback
+- Background music uses MediaPlayer for memory efficiency
+- Max 5 simultaneous sounds (SoundPool limit)
+- Audio respects user Settings toggles (Sound/Music)
+- ~10-50ms playback latency for responsive game feel

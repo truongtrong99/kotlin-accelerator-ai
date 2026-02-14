@@ -615,5 +615,4 @@ class GamePhaseTransitionsTest {
         assertFalse(result)
     }
 
-    // endregion
 }

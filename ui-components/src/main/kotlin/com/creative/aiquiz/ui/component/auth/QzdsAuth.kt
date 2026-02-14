@@ -192,7 +192,7 @@ fun QzdsAuth(
                                 modifier = Modifier.size(48.dp)
                             )
                         } else {
-                            // Sign In button (primary action)
+
                             QzdsGameButton(
                                 Modifier
                                     .fillMaxWidth()

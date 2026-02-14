@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <!-- Feature flags -->
+    <entry><key>feature_ai_hints</key><value>true</value></entry>
+    <entry><key>feature_leaderboard</key><value>true</value></entry>
+    <entry><key>feature_audio</key><value>true</value></entry>
+
+    <!-- Game config (JSON object) -->
+    <entry><key>game_config</key><value>{"timer_duration_seconds":30,"max_questions_per_game":15,"watch_ad_count":1}</value></entry>
+
+    <!-- App config -->
+    <entry><key>minimum_app_version</key><value>1</value></entry>
+    <entry><key>force_update_message</key><value>Please update to the latest version.</value></entry>
+</defaultsMap>

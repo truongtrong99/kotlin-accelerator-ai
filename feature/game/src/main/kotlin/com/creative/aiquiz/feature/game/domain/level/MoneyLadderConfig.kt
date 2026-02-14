@@ -19,7 +19,6 @@ object MoneyLadderConfig {
         MoneyLadderLevel(9, 250_000L, false, QuestionDifficulty.MEDIUM),
         MoneyLadderLevel(10, 400_000L, true, QuestionDifficulty.MEDIUM), // Safe Haven 2
 
-        // Tier 3: Hard - big rewards
         MoneyLadderLevel(11, 500_000L, false, QuestionDifficulty.HARD),
         MoneyLadderLevel(12, 600_000L, false, QuestionDifficulty.HARD),
         MoneyLadderLevel(13, 750_000L, false, QuestionDifficulty.HARD),

@@ -72,7 +72,7 @@ class AuthServiceSupabaseImpl(
                 request = request,
                 context = context,
             )
-            // Parse Google ID token
+
             val googleIdToken = GoogleIdTokenCredential.createFrom(result.credential.data).idToken
 
             supabaseClient.auth.signInWith(IDToken) {

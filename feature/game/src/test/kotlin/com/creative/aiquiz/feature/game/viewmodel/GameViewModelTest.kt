@@ -8,6 +8,7 @@ import com.creative.aiquiz.feature.game.domain.manage.TimerData
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
+import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
 import io.mockk.clearAllMocks
 import io.mockk.coVerify
@@ -35,6 +36,7 @@ class GameViewModelTest {
     private lateinit var mockGameManager: GameManager
     private lateinit var mockTextContentRepository: TextContentRepository
     private lateinit var mockAudioManager: AudioManager
+    private lateinit var mockAnalyticsManager: AnalyticsManager
     private lateinit var viewModel: GameViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -48,6 +50,7 @@ class GameViewModelTest {
         mockGameManager = mockk(relaxed = true)
         mockTextContentRepository = mockk(relaxed = true)
         mockAudioManager = mockk(relaxed = true)
+        mockAnalyticsManager = mockk(relaxed = true)
 
         // Setup default flows for GameManager
         every { mockGameManager.currentSession } returns sessionFlow
@@ -64,7 +67,8 @@ class GameViewModelTest {
         return GameViewModel(
             gameManager = mockGameManager,
             textContentRepository = mockTextContentRepository,
-            audioManager = mockAudioManager
+            audioManager = mockAudioManager,
+            analyticsManager = mockAnalyticsManager
         )
     }
 
@@ -516,7 +520,6 @@ class GameViewModelTest {
         viewModel = createViewModel()
         advanceUntilIdle()
 
-        // Then - no question sounds should play
         coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening) }
         coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LevelUp) }
     }

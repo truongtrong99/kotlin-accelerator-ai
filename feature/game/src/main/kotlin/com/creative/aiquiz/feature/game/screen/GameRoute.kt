@@ -33,7 +33,7 @@ fun GameRoute(
     val timerUiState by gameViewModel.timerUiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val hazeState = rememberHazeState()
-    // Prevent back button during active game
+
     BackHandler {
 
     }

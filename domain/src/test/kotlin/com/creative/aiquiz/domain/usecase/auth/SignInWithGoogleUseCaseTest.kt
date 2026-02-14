@@ -15,10 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [SignInWithGoogleUseCase].
- * Verifies Google sign-in retrieves client ID from secrets and delegates to auth service.
- */
 class SignInWithGoogleUseCaseTest {
 
     private lateinit var authService: AuthService

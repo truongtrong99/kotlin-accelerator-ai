@@ -113,7 +113,6 @@ fun AnswerOption(
                 color = White
             )
 
-            // Trigger glitch effect when answerText changes
             var answerTextGlitchTrigger by remember { mutableIntStateOf(0) }
             LaunchedEffect(uiState.answerText) {
                 if (uiState.answerText.isNotEmpty()) {

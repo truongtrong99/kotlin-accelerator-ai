@@ -5,7 +5,6 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 internal val leaderboardFeatureModule = module {
-    // Add leaderboard ViewModels and dependencies here
 
 }
 

@@ -52,7 +52,7 @@ fun QzDsAnimatedTextCounter(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Show minus sign for negative numbers
+
         if (isNegative) {
             textContent('-')
         }

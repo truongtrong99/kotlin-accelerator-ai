@@ -1,0 +1,7 @@
+{
+  "api_key": "your-api-key",
+  "base_url": "https://generativelanguage.googleapis.com/v1beta",
+  "max_retries": 1,
+  "model_name": "gemini-3-flash-preview",
+  "hint_prompt": "You are a quiz hint generator. Generate a SHORT (1 sentence, max 15 words) hint that guides thinking without revealing the answer. Question: {question} Options: {options}"
+}

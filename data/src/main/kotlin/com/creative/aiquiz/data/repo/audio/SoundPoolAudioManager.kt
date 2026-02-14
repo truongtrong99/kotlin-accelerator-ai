@@ -191,8 +191,6 @@ class SoundPoolAudioManager(
         }
     }
 
-    // ========== Resource Management ==========
-
     override suspend fun release() {
         soundPool?.release()
         soundPool = null

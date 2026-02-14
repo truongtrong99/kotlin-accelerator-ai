@@ -25,10 +25,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [SyncManagerImpl].
- * Verifies sync state flow and profile merge logic.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class SyncManagerImplTest {
@@ -323,5 +319,4 @@ class SyncManagerImplTest {
         assertEquals(0L, result.totalMoneyWon)
     }
 
-    // endregion
 }

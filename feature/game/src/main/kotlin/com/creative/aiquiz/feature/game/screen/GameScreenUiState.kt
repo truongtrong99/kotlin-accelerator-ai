@@ -17,7 +17,6 @@ data class GameScreenUiState(
     val answerOptions: ImmutableList<AnswerOptionUiState>,
     val gameFeatureButtons: ImmutableList<GameFeatureButtonUiState>,
 
-    // Single dialog slot - sealed interface for type-safe dialog state
     val dialog: GameDialog = GameDialog.Hidden,
 
     val isLoading: Boolean = false

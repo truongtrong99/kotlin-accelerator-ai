@@ -1031,5 +1031,5 @@ class CurrentGameSessionTest {
         // Then
         assertTrue(result)
     }
-    // endregion
+
 }

@@ -159,8 +159,6 @@ fun QzDsAnimatedMoneyCounter(
     }
 }
 
-// region Previews
-
 @Preview(showBackground = true)
 @Composable
 private fun QzDsAnimatedMoneyCounterDefaultPreview() {

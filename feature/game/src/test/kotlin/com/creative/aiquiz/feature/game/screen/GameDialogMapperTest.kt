@@ -187,7 +187,6 @@ class GameDialogMapperTest {
         )
         val uiState = session.toGameScreenUiState(mockTextRepo)
 
-        // UIOverlay.MoneyLadder should win
         assertTrue(uiState.dialog is GameDialog.MoneyLadder)
     }
 

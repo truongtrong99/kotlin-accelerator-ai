@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: January 24, 2026 (Post-modularization complete)
-**Architecture**: Modular MVVM + Clean Architecture (8 Gradle modules, dynamic feature loading)
-**UI**: 100% Jetpack Compose 2025.12.01 (40+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.2.6 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **Tests**: 736+ methods | **Status**: Production-ready
+**Date**: February 14, 2026 (Gemini Integration Complete)
+**Architecture**: Modular MVVM + Clean Architecture (11 Gradle modules, dynamic feature loading)
+**UI**: 100% Jetpack Compose 2026.01.00 (40+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
+**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Tests**: 644 methods | **Status**: Production-ready
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 2. Module Details
 
-### 2.1 App Module (:app - 15 files, 754 LOC)
+### 2.1 App Module (:app - 15 files, 825 LOC)
 
 **Responsibility**: Entry point, feature bootstrap, global routing
 
@@ -133,6 +133,75 @@ when (val dialog = uiState.dialog) {
 | **LeaderboardManager** | data | Rankings, time-based aggregation |
 | **AudioManager** | domain | SFX + background music |
 | **Notification** | app | WorkManager daily quizzes at 8 PM |
+| **AIHintService** | data | AI-powered hint generation with provider abstraction |
+
+### 2.2.2 AI Hint Service Architecture (Feb 2026)
+
+**Provider Strategy Pattern** - Flexible hint generation with fallback support:
+
+```
+AIHintService (interface, data module)
+  ├─ Implementation: AIHintServiceImpl
+  │   ├─ Primary Provider (Gemini API with Remote Config)
+  │   └─ Fallback Provider (Local mock)
+  │
+  ├─ AIHintProvider (strategy interface)
+  │   ├─ GeminiHintProvider (API calls with Remote Config-driven parameters)
+  │   └─ LocalHintProvider (hardcoded hints)
+  │
+  └─ PromptRepository (abstraction)
+      └─ LocalPromptRepository (templates)
+```
+
+**DI Bindings** (DataModule.kt):
+```kotlin
+single<PromptRepository> { LocalPromptRepository() }
+single<AIHintProvider>(named("gemini")) {
+    GeminiHintProvider(get(named("geminiClient")), get(), get())  // Added RemoteConfigManager
+}
+single<AIHintProvider>(named("local")) { LocalHintProvider() }
+single<AIHintService> {
+    AIHintServiceImpl(
+        promptRepository = get(),
+        primaryProvider = get(named("gemini")),
+        fallbackProvider = get(named("local"))
+    )
+}
+```
+
+**Remote Config Integration** (Feb 6, 2026):
+- **GeminiHintProvider** now fetches Gemini configuration from Firebase Remote Config:
+  - `GEMINI_BASE_URL`: API endpoint (default: "https://generativelanguage.googleapis.com/v1beta/models")
+  - `GEMINI_MAX_RETRIES`: Retry count on transient failures (default: 3)
+  - `GEMINI_MODEL`: Model identifier (default: "gemini-2.0-flash")
+  - `GEMINI_TEMPERATURE`: Sampling temperature 0.0-1.0 (default: 0.7)
+  - `GEMINI_MAX_OUTPUT_TOKENS`: Token limit for responses (default: 150)
+  - `GEMINI_TOP_P`: Nucleus sampling parameter (default: 0.95)
+- Parameters override hardcoded defaults, enabling server-side tuning without app updates
+
+**Flow** (DefaultLifelineHelper → AI Assistant lifeline):
+```
+User taps AI Assistant lifeline
+  ↓
+DefaultLifelineHelper.getAIAssistantHint(question, options, correctAnswer)
+  ↓
+AIHintServiceImpl.generateHint(question, options, correctAnswer, fallback)
+  ↓
+GeminiHintProvider fetches config from RemoteConfigManager
+  ↓
+Build config from Remote Config values (fallback to defaults if missing)
+  ↓
+Try primary provider (Gemini with Remote Config) → Fall back to local provider on failure
+  ↓
+Return hint string for UI display
+```
+
+**Benefits**:
+- **Decoupled**: Providers can be swapped (Gemini → OpenAI → Claude)
+- **Testable**: LocalHintProvider enables offline testing, mock tests
+- **Resilient**: Automatic fallback if Gemini API fails or key missing
+- **Dynamic Configuration**: Adjust Gemini parameters via Firebase Remote Config without app update
+- **Server-Driven**: Enable/disable AI hints, tune model behavior, adjust timeouts per region
 
 ### 2.3 Core Module (:core)
 
@@ -168,6 +237,15 @@ coreModule → dataModule → domainModule → viewModelModule
 - PostgreSQL user profiles, rankings
 - OAuth session management
 - Leaderboard aggregation (time-based)
+
+**Firebase Services** (Feb 6, 2026):
+- **Analytics** (AnalyticsManager interface, FirebaseAnalyticsManager): Event tracking, user properties, screen view logging
+- **Remote Config** (RemoteConfigManager interface, FirebaseRemoteConfigManager):
+  - Feature flags: `FEATURE_AI_HINTS`, `FEATURE_LEADERBOARD`, `FEATURE_AUDIO`
+  - Game config: `TIMER_DURATION_SECONDS`, `MAX_QUESTIONS_PER_GAME`, `WATCH_AD_COUNT`
+  - Gemini config: `GEMINI_BASE_URL`, `GEMINI_MAX_RETRIES`, `GEMINI_MODEL`, `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS`, `GEMINI_TOP_P`
+  - App config: `MINIMUM_APP_VERSION`, `FORCE_UPDATE_MESSAGE`
+  - Defaults in `remote_config_defaults.xml` (data module resources)
 
 ### 2.6 Native Security Layer (Optional - :secrets module)
 
@@ -379,10 +457,35 @@ User proceeds → Next question loaded → cycle repeats
 
 ### 5.2 Lifeline Flow
 
+**Common Pattern** (all lifeline types):
 ```
-User taps lifeline → GameViewModel.useSixtyFifty()
+User taps lifeline → GameViewModel.useLifeline(type)
     ↓
-GameOrchestrator updates uiOverlay → LifelineActive(50_50)
+GameOrchestrator updates uiOverlay → LifelineActive(type)
+    ↓
+DefaultLifelineHelper executes lifeline logic
+    ↓
+UI observes state change → Renders lifeline UI
+```
+
+**Specific Example: AI Assistant Lifeline**
+```
+User taps AI Assistant → GameViewModel.useAIAssistant()
+    ↓
+DefaultLifelineHelper.getAIAssistantHint(question, options, correctAnswer)
+    ↓
+AIHintService.generateHint() → Primary: Gemini API, Fallback: Local mock
+    ↓
+Display hint dialog via GameDialog.AIAssistant state
+    ↓
+User reads hint, answers question normally
+```
+
+**50:50 Lifeline** (direct question modification):
+```
+User taps 50:50 → GameViewModel.useSixtyFifty()
+    ↓
+DefaultLifelineHelper removes 2 incorrect options
     ↓
 LifelineHelper modifies question.options directly
     ↓
@@ -449,7 +552,7 @@ suspend fun loadNewGame(): Result<GameState> = try {
 ## 8. Testing Architecture
 
 **Test Pyramid**:
-- Unit tests: 40 files, 736+ test methods, 11,922 LOC
+- Unit tests: 41 files, 644 test methods, 11,662 LOC
 - Integration tests: SyncManager, AuthService, OverlayQueueManager tests
 - UI tests: Manual, leveraged Compose preview, GameViewModel lifecycle tests
 
@@ -543,42 +646,39 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ---
 
-## 11. Recent Improvements (Jan 11-13, 2026)
+## 11. Recent Improvements (Jan 11 - Feb 14, 2026)
 
-**Walk-Away Button** (Commit 3d959e7):
-- Restored walk-away button using mutable list pattern
-- Options state now properly manages button visibility/state
+**Gemini AI Integration** (Feb 2-12, 2026):
+- GeminiHintProvider with Ktor REST client, 1 retry, model=gemini-2.0-flash
+- API key migrated from JNI secrets to Firebase Remote Config
+- Token counting & usage metadata (prompt/candidate/total token tracking)
+- AIAssistantDialog with loading state, confidence badge, error handling
+- Dispatcher injection for testability, comprehensive 21 test cases
+- Template validation with {question} & {options} placeholders
+- Confidence range 75-95% (primary), 50-70% (fallback)
 
-**Overlay Dismissal** (Commit 27a8028):
-- Wrapped overlay dismissal with transition handler
-- Smooth state transitions without jarring dismissals
-- Improved UX during overlay-to-dialog transitions
+**Audio System Completion** (Feb 2026):
+- 10 production audio files (1.8 MB total)
+- Real MP3s: answer_correct (34KB), answer_wrong (27KB), timer_warning (131KB), victory (73KB), game_over (39KB), lifeline_used (34KB), button_click (24KB), answer_selected (24KB), background_music (453KB), home_theme (453KB), level_up (38KB), question_opening (67KB)
+- SoundPool + MediaPlayer architecture proven production-ready
 
-**ViewModel Testing** (Commit 36eda7d):
-- Added comprehensive GameViewModel unit tests (450+ LOC)
-- Covers ViewModel lifecycle, timer cleanup, state reset
-- Timer properly stopped in onCleared() block
-- All state flows properly disposed
+**Dispatcher Injection Pattern** (Feb 6, 2026):
+- QzDispatchers abstraction now injectable to all coroutine-based services
+- Enables deterministic test execution without TestDispatchers
+- Applied to AI service, Gemini provider, game timers
 
-**Timer API Migration** (Commit dc89691):
-- Standardized timer APIs across codebase
-- Simplified scope management (commit c99e66e)
-- Consistent delay() usage with coroutine cancellation
-
-**Daily Notifications** (Commits 85d3c84, 7f8055e - Jan 8-13):
+**Daily Notifications** (Jan 8-13, 2026):
 - Full WorkManager integration with DailyQuizWorker
 - 8 PM scheduling with debug 5-second override
 - Question content in BigTextStyle notification body
 - Runtime permission handling for API 33+
 
-**SplashScreen API** (Commits 723e80c, e866f07, 1f07c0f - Jan 11-12):
+**SplashScreen API** (Jan 11-12, 2026):
 - AndroidX SplashScreen cold start optimization
 - Pre-Android 12 centered icon support
-- Transparent preview window fix
 
 ## 12. Future Improvements
 
-- Analytics integration (Firebase)
 - Instrumented UI tests
 - Performance profiling (battery, memory)
 - Accessibility audit (WCAG AA)

@@ -179,7 +179,7 @@ fun QzdsSignOutConfirm(
                                 modifier = Modifier.size(48.dp)
                             )
                         } else {
-                            // Confirm button (Sign Out - destructive action)
+
                             QzdsGameButton(
                                 Modifier
                                     .fillMaxWidth()

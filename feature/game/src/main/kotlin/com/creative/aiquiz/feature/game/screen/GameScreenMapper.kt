@@ -62,7 +62,8 @@ private suspend fun CurrentGameSession.buildGameDialog(
                 content = AIAssistantContent(
                     selectedAnswer = overlay.selectedAnswer,
                     confidencePercentage = overlay.confidence,
-                    explanation = overlay.hint
+                    explanation = overlay.hint,
+                    isLoading = overlay.isLoading
                 )
             )
         }
@@ -230,7 +231,7 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
             isEnable = canUseLifeline(LifelineType.AUDIENCE_POLL),
             type = GameFeatureButtonType.LIFELINE_AUDIENCE_POLL
         ),
-        // AI Assistant
+
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_sparkle,
             gradientColors = if (canUseLifeline(LifelineType.AI_ASSISTANT)) {

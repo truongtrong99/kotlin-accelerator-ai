@@ -8,6 +8,8 @@ import com.creative.aiquiz.feature.game.domain.manage.GamePhase
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
+import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
+import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
 import com.creative.aiquiz.feature.game.screen.GameScreenUiState
@@ -30,6 +32,7 @@ class GameViewModel(
     private val gameManager: GameManager,
     private val textContentRepository: TextContentRepository,
     private val audioManager: AudioManager,
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel(), IGameViewModel {
 
     companion object {
@@ -94,7 +97,6 @@ class GameViewModel(
         initialValue = GameScreenUiState.empty
     )
 
-    // Separate timer flow for 60fps updates without triggering full screen recomposition
     override val timerUiState: StateFlow<GameCountDownTimerUiState?> = gameManager.timerData
         .map { timerData ->
             if (timerData.isInitialized()) {
@@ -124,6 +126,7 @@ class GameViewModel(
         Timber.tag(TAG).d("startNewGame()")
         viewModelScope.launch {
             gameManager.startGame()
+            analyticsManager.logEvent(AnalyticsEvent.GAME_STARTED)
         }
     }
 
@@ -132,6 +135,7 @@ class GameViewModel(
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.AnswerSelected)
             gameManager.submitAnswer(answer)
+            analyticsManager.logEvent(AnalyticsEvent.ANSWER_SUBMITTED)
         }
     }
 
@@ -140,6 +144,10 @@ class GameViewModel(
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
             gameManager.useFiftyFifty()
+            analyticsManager.logEvent(
+                AnalyticsEvent.LIFELINE_USED,
+                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "fifty_fifty")
+            )
         }
     }
 
@@ -148,6 +156,10 @@ class GameViewModel(
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
             gameManager.useAudiencePoll()
+            analyticsManager.logEvent(
+                AnalyticsEvent.LIFELINE_USED,
+                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "audience_poll")
+            )
         }
     }
 
@@ -156,6 +168,10 @@ class GameViewModel(
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
             gameManager.useAIAssistant()
+            analyticsManager.logEvent(
+                AnalyticsEvent.LIFELINE_USED,
+                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "ai_assistant")
+            )
         }
     }
 
@@ -202,6 +218,7 @@ class GameViewModel(
         Timber.tag(TAG).d("onBackToMenu()")
         viewModelScope.launch {
             gameManager.recordGameEnded()
+            analyticsManager.logEvent(AnalyticsEvent.GAME_COMPLETED)
             _gameEvents.emit(GameEvent.NavigateToMenu)
         }
     }
@@ -210,6 +227,7 @@ class GameViewModel(
         Timber.tag(TAG).d("onPlayAgain()")
         viewModelScope.launch {
             gameManager.recordGameEnded()
+            analyticsManager.logEvent(AnalyticsEvent.GAME_COMPLETED)
             gameManager.startGame()
         }
     }

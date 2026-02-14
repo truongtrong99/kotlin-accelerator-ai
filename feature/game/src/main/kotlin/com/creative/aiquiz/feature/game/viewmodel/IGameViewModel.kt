@@ -15,7 +15,6 @@ interface IGameViewModel : GameDialogListener {
     fun startNewGame()
     fun submitAnswer(answer: String)
 
-    // Dialog control
     fun toggleMoneyLadder(show: Boolean)
 
     fun handleGameFeatureClick(type: GameFeatureButtonType)

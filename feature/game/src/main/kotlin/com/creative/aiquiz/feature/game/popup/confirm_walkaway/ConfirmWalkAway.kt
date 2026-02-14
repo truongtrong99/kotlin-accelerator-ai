@@ -225,7 +225,6 @@ internal fun ConfirmWalkAwayPopupContent(
                         )
                     }
 
-                    // Slide to confirm
                     Column(
                         Modifier
                             .fillMaxWidth()

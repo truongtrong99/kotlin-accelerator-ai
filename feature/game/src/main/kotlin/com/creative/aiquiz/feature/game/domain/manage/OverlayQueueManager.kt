@@ -44,6 +44,16 @@ class OverlayQueueManager {
         Timber.tag(TAG).d("clear: removed %d overlays", size)
     }
 
+    fun replaceCurrentIfLoading(newOverlay: UIOverlay) = lock.withLock {
+        val current = queue.peek()?.overlay
+        if (current is UIOverlay.AIAssistantHint && current.isLoading) {
+            queue.poll()
+            queue.offerFirst(QueuedOverlay(overlay = newOverlay))
+            Timber.tag(TAG).d("replaceCurrentIfLoading: replaced loading with %s", newOverlay::class.simpleName)
+            publishCurrent()
+        }
+    }
+
     fun peek(): QueuedOverlay? = lock.withLock { queue.peek() }
 
     fun isEmpty(): Boolean = lock.withLock { queue.isEmpty() }

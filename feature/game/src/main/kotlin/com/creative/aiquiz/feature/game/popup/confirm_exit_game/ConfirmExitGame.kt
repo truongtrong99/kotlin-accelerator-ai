@@ -231,7 +231,7 @@ internal fun ConfirmExitGamePopupContent(
                             .padding(SpaceMedium),
                         verticalArrangement = Arrangement.spacedBy(SpaceSmall)
                     ) {
-                        // Confirm button (Exit)
+
                         QzdsGameButton(
                             Modifier
                                 .fillMaxWidth()

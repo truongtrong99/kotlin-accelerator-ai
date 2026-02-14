@@ -1,5 +1,6 @@
 package com.creative.aiquiz.data.di
 
+import com.creative.aiquiz.data.BuildConfig
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.local.LocalDataStoreManagerImpl
 import com.creative.aiquiz.data.repo.audio.AudioManager
@@ -10,29 +11,90 @@ import com.creative.aiquiz.data.repo.message.LocalTextContentRepositoryImpl
 import com.creative.aiquiz.data.repo.message.TextContentRepository
 import com.creative.aiquiz.data.repo.question.MockQuestionRepository
 import com.creative.aiquiz.data.repo.question.QuestionRepository
+import com.creative.aiquiz.data.service.ai.AIHintService
+import com.creative.aiquiz.data.service.ai.AIHintServiceImpl
+import com.creative.aiquiz.data.service.ai.provider.AIHintProvider
+import com.creative.aiquiz.data.service.ai.provider.GeminiHintProvider
+import com.creative.aiquiz.data.service.ai.provider.LocalHintProvider
 import com.creative.aiquiz.data.service.auth.AuthService
 import com.creative.aiquiz.data.service.auth.AuthServiceSupabaseImpl
 import com.creative.aiquiz.data.service.sync.SyncManager
 import com.creative.aiquiz.data.service.sync.SyncManagerImpl
 import com.creative.aiquiz.data.service.user.UserService
 import com.creative.aiquiz.data.service.user.UserServiceSupabaseImpl
+import com.creative.aiquiz.data.service.analytics.AnalyticsManager
+import com.creative.aiquiz.data.service.analytics.FirebaseAnalyticsManager
+import com.creative.aiquiz.data.service.config.FirebaseRemoteConfigManager
+import com.creative.aiquiz.data.service.config.RemoteConfigManager
 import com.creative.aiquiz.data.supabase.SupabaseClientFactory
 import com.creative.aiquiz.secrets.SecretManager
 import com.creative.aiquiz.secrets.SecretManagerImpl
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.remoteConfigSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.serialization.kotlinx.json.json
+import timber.log.Timber
+import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidApplication
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val dataModule = module {
+    // Shared Json instance
+    single { Json { ignoreUnknownKeys = true } }
+
     // Secret management (must be defined before Supabase)
     single<SecretManager> { SecretManagerImpl() }
 
     // Supabase client
     single { SupabaseClientFactory.create(get()) }
 
+    // HTTP client
+    single {
+        HttpClient(Android) {
+            install(ContentNegotiation) {
+                json(get<Json>())
+            }
+            install(HttpTimeout) {
+                requestTimeoutMillis = 10_000
+                connectTimeoutMillis = 5_000
+            }
+            if (BuildConfig.IS_DEBUG) {
+                install(Logging) {
+                    logger = object : Logger {
+                        override fun log(message: String) {
+                            Timber.tag("KtorHttpClient").d(message)
+                        }
+                    }
+                    level = LogLevel.BODY
+                }
+            }
+        }
+    }
+
+    // AI Hint Service
+    single<AIHintProvider>(AIHintProviderType.GEMINI) {
+        GeminiHintProvider(get(), get(), get())
+    }
+    single<AIHintProvider>(AIHintProviderType.LOCAL) { LocalHintProvider() }
+    single<AIHintService> {
+        AIHintServiceImpl(
+            remoteConfigManager = get(),
+            primaryProvider = get(AIHintProviderType.GEMINI),
+            fallbackProvider = get(AIHintProviderType.LOCAL)
+        )
+    }
+
     // Local data storage
     single<LocalDataManager> { LocalDataStoreManagerImpl(androidApplication()) }
 
-    // Repositories
     single<QuestionRepository> { MockQuestionRepository(get()) }
     single<TextContentRepository> { LocalTextContentRepositoryImpl(get()) }
     single<LeaderboardRepository> { LeaderboardRepositoryImpl(get(), get()) }
@@ -41,4 +103,21 @@ val dataModule = module {
     single<AuthService> { AuthServiceSupabaseImpl(get(), get()) }
     single<UserService> { UserServiceSupabaseImpl(get(), get()) }
     single<SyncManager> { SyncManagerImpl(get(), get(), get(), get()) }
+
+    // Firebase Analytics
+    single { FirebaseAnalytics.getInstance(androidContext()) }
+    single<AnalyticsManager> { FirebaseAnalyticsManager(get()) }
+
+    // Firebase Remote Config
+    single {
+        FirebaseRemoteConfig.getInstance().apply {
+            setDefaultsAsync(com.creative.aiquiz.data.R.xml.remote_config_defaults)
+            setConfigSettingsAsync(
+                remoteConfigSettings {
+                    minimumFetchIntervalInSeconds = if (BuildConfig.IS_DEBUG) 0 else 3600
+                }
+            )
+        }
+    }
+    single<RemoteConfigManager> { FirebaseRemoteConfigManager(get(), get(), get()) }
 }

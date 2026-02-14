@@ -42,7 +42,7 @@ class DailyNotificationScheduler(private val context: Context) : NotificationSch
     }
 
     private fun calculateDelayToTargetTime(): Long {
-        // Use BuildConfig delay for debug testing (30s), 0 means use production logic
+
         if (BuildConfig.NOTIFICATION_INITIAL_DELAY_MS > 0) {
             Timber.tag(TAG).d("Using debug delay: ${BuildConfig.NOTIFICATION_INITIAL_DELAY_MS} ms")
             return BuildConfig.NOTIFICATION_INITIAL_DELAY_MS

@@ -32,7 +32,7 @@ class App : Application() {
             // Enable Koin WorkManager factory for DI in Workers
             workManagerFactory()
             modules(
-                // Base modules (loaded directly)
+
                 coreModule,
                 dataModule,
                 domainModule,

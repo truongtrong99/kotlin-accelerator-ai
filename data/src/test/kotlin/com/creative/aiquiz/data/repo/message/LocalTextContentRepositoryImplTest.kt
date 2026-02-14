@@ -14,10 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [LocalTextContentRepositoryImpl].
- * Verifies text content retrieval for affirmations and dialog messages.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class LocalTextContentRepositoryImplTest {
@@ -235,5 +231,4 @@ class LocalTextContentRepositoryImplTest {
         assertTrue(gameEnded.subtitle.isNotEmpty())
     }
 
-    // endregion
 }

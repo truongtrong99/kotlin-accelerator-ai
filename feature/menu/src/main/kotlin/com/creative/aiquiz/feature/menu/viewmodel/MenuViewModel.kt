@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
+import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
+import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.data.service.auth.AuthState
 import com.creative.aiquiz.domain.usecase.auth.SignInWithGoogleUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignOutUseCase
@@ -31,7 +33,8 @@ class MenuViewModel(
     observeUserProfileUseCase: ObserveUserProfileUseCase,
     observeAuthStateUseCase: ObserveAuthStateUseCase,
     private val syncUserProfileUseCase: SyncUserProfileUseCase,
-    private val audioManager: AudioManager
+    private val audioManager: AudioManager,
+    private val analyticsManager: AnalyticsManager
 ) : ViewModel(), IMenuViewModel {
 
     companion object {
@@ -88,6 +91,10 @@ class MenuViewModel(
         signInWithGoogleUseCase(context).fold(
             {
                 Timber.tag(TAG).d("signIn: Successfully signed in and synced profile")
+                analyticsManager.logEvent(
+                    AnalyticsEvent.SIGN_IN,
+                    mapOf(AnalyticsEvent.Param.AUTH_PROVIDER to "google")
+                )
                 dismissDialog()
                 _menuUiEvents.emit(MenuUiEvent.Message("Signed in successfully"))
             },
@@ -108,6 +115,7 @@ class MenuViewModel(
         }.fold(
             {
                 Timber.tag(TAG).d("signOut: Successfully signed out and reset profile")
+                analyticsManager.logEvent(AnalyticsEvent.SIGN_OUT)
                 _menuUiEvents.emit(MenuUiEvent.Message("Signed out successfully"))
                 dismissDialog()
             },

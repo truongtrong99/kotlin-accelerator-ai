@@ -24,7 +24,7 @@ object GamePhaseTransitions {
             GamePhase.Victory::class     // Won or walked away
         ),
         GamePhase.GameOver::class to setOf(
-            GamePhase.NotStarted::class  // Restart
+            GamePhase.NotStarted::class
         ),
         GamePhase.Victory::class to setOf(
             GamePhase.NotStarted::class

@@ -49,6 +49,9 @@ jobs:
           echo "supabase.anon.key=PLACEHOLDER_SUPABASE_ANON_KEY" >> local.properties
           echo "google.server.clientId=PLACEHOLDER_GOOGLE_CLIENT_ID" >> local.properties
 
+      - name: 🔐 Decode google-services.json
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > app/google-services.json
+
       - name: 🔑 Grant execute permission
         run: chmod +x gradlew
 

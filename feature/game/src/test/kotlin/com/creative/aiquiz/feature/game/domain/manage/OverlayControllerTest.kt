@@ -340,7 +340,7 @@ class OverlayControllerTest {
 
     // region showAIAssistantHint Tests
     @Test
-    fun `showAIAssistantHint when Playing then enqueues overlay and returns NONE`() {
+    fun `showAIAssistantHint when Playing then enqueues overlay and returns PAUSE`() {
         // Given
         val playingPhase = GamePhase.Playing
         val selectedAnswer = "B"
@@ -361,7 +361,7 @@ class OverlayControllerTest {
                 }
             )
         }
-        assertEquals(OverlayController.TimerAction.NONE, result?.timerAction)
+        assertEquals(OverlayController.TimerAction.PAUSE, result?.timerAction)
     }
 
     @Test
@@ -393,7 +393,7 @@ class OverlayControllerTest {
 
         // Then
         verify { mockQueueManager.enqueue(match { it is UIOverlay.AIAssistantHint && it.confidence == 25 }) }
-        assertEquals(OverlayController.TimerAction.NONE, result?.timerAction)
+        assertEquals(OverlayController.TimerAction.PAUSE, result?.timerAction)
     }
 
     @Test
@@ -409,7 +409,7 @@ class OverlayControllerTest {
 
         // Then
         verify { mockQueueManager.enqueue(match { it is UIOverlay.AIAssistantHint && it.hint.isEmpty() }) }
-        assertEquals(OverlayController.TimerAction.NONE, result?.timerAction)
+        assertEquals(OverlayController.TimerAction.PAUSE, result?.timerAction)
     }
     // endregion
 
@@ -501,5 +501,5 @@ class OverlayControllerTest {
         // Then
         assertEquals(UIOverlay.WatchAdPrompt, sut.currentOverlay.value)
     }
-    // endregion
+
 }

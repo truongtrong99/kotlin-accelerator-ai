@@ -14,13 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [SupabaseClientFactory].
- * Verifies Supabase client creation with secrets.
- *
- * Note: Full client testing requires network connectivity.
- * These tests verify factory interface compliance and secret retrieval.
- */
 @RunWith(JUnit4::class)
 class SupabaseClientFactoryTest {
 
@@ -175,5 +168,5 @@ class SupabaseClientFactoryTest {
     // - Valid Supabase project credentials
     // - Network connectivity
     // - Integration/instrumented tests
-    // These unit tests verify the factory pattern and secret retrieval logic.
+
 }

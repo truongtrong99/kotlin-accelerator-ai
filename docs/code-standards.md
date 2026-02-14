@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: January 24, 2026 | **Status**: Post-modularization
-**Scope**: 8 Gradle modules, ~210 Kotlin files | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1
+**Last Updated**: February 14, 2026 | **Status**: Gemini Integration Complete
+**Scope**: 11 Gradle modules, 261 Kotlin files, 27,166 LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0
 
 ---
 
@@ -403,6 +403,205 @@ fun `UIOverlay takes precedence over GamePhase`() = runTest {
 
 ---
 
+## 8.5 Firebase Remote Config Patterns (Feb 2026)
+
+### 8.5.1 Remote Config Key Definition
+
+**Pattern**: Centralized key constants with descriptive naming:
+
+```kotlin
+// data/service/config/RemoteConfigKey.kt
+object RemoteConfigKey {
+    // Feature flags
+    const val FEATURE_AI_HINTS = "feature_ai_hints"
+    const val FEATURE_LEADERBOARD = "feature_leaderboard"
+
+    // Game config
+    const val TIMER_DURATION_SECONDS = "timer_duration_seconds"
+    const val MAX_QUESTIONS_PER_GAME = "max_questions_per_game"
+
+    // Gemini AI config (Feb 6, 2026)
+    const val GEMINI_BASE_URL = "gemini_base_url"
+    const val GEMINI_MAX_RETRIES = "gemini_max_retries"
+    const val GEMINI_MODEL = "gemini_model"
+    const val GEMINI_TEMPERATURE = "gemini_temperature"
+    const val GEMINI_MAX_OUTPUT_TOKENS = "gemini_max_output_tokens"
+    const val GEMINI_TOP_P = "gemini_top_p"
+}
+```
+
+### 8.5.2 Remote Config Manager Usage
+
+**Service Interface** (RemoteConfigManager.kt):
+```kotlin
+interface RemoteConfigManager {
+    suspend fun getString(key: String, defaultValue: String = ""): String
+    suspend fun getInt(key: String, defaultValue: Int = 0): Int
+    suspend fun getDouble(key: String, defaultValue: Double = 0.0): Double
+    suspend fun getBoolean(key: String, defaultValue: Boolean = false): Boolean
+    suspend fun refresh(): Result<Unit>
+}
+```
+
+**Implementation** (FirebaseRemoteConfigManager.kt):
+```kotlin
+class FirebaseRemoteConfigManager(
+    private val remoteConfig: FirebaseRemoteConfig
+) : RemoteConfigManager {
+    override suspend fun getString(key: String, defaultValue: String): String =
+        remoteConfig.getString(key).takeIf { it.isNotBlank() } ?: defaultValue
+
+    override suspend fun getInt(key: String, defaultValue: Int): Int =
+        remoteConfig.getLong(key, defaultValue.toLong()).toInt()
+
+    // ... other methods
+}
+```
+
+### 8.5.3 Usage in Business Logic
+
+**Example: GeminiHintProvider with Remote Config**:
+
+```kotlin
+class GeminiHintProvider(
+    private val geminiClient: GeminiClient,
+    private val remoteConfigManager: RemoteConfigManager
+) : AIHintProvider {
+    override suspend fun generateHint(
+        question: String,
+        options: List<String>,
+        correctAnswer: String
+    ): String = try {
+        // Fetch config from Remote Config (with defaults)
+        val baseUrl = remoteConfigManager.getString(
+            RemoteConfigKey.GEMINI_BASE_URL,
+            "https://generativelanguage.googleapis.com/v1beta/models"
+        )
+        val model = remoteConfigManager.getString(
+            RemoteConfigKey.GEMINI_MODEL,
+            "gemini-2.0-flash"
+        )
+        val temperature = remoteConfigManager.getDouble(
+            RemoteConfigKey.GEMINI_TEMPERATURE,
+            0.7
+        )
+        val maxTokens = remoteConfigManager.getInt(
+            RemoteConfigKey.GEMINI_MAX_OUTPUT_TOKENS,
+            150
+        )
+
+        // Build config from Remote Config values
+        val config = GeminiConfig(
+            baseUrl = baseUrl,
+            model = model,
+            temperature = temperature,
+            maxOutputTokens = maxTokens
+        )
+
+        // Call Gemini API with configured parameters
+        geminiClient.generateHint(question, options, correctAnswer, config)
+    } catch (e: Exception) {
+        Timber.e(e, "Gemini hint generation failed")
+        throw e  // Caller handles fallback
+    }
+}
+```
+
+### 8.5.4 DI Integration
+
+**Koin Binding** (DataModule.kt):
+```kotlin
+single<RemoteConfigManager> {
+    FirebaseRemoteConfigManager(get()).apply {
+        // Initialize with defaults on first load
+        launch {
+            refresh()
+        }
+    }
+}
+
+single<AIHintProvider>(named("gemini")) {
+    GeminiHintProvider(
+        get(named("geminiClient")),
+        get()  // RemoteConfigManager
+    )
+}
+```
+
+### 8.5.5 Default Values (XML Configuration)
+
+**File**: `data/src/main/res/xml/remote_config_defaults.xml`
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <!-- Feature flags -->
+    <entry>
+        <key>feature_ai_hints</key>
+        <value>true</value>
+    </entry>
+
+    <!-- Gemini config (Feb 6, 2026) -->
+    <entry>
+        <key>gemini_base_url</key>
+        <value>https://generativelanguage.googleapis.com/v1beta/models</value>
+    </entry>
+    <entry>
+        <key>gemini_max_retries</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>gemini_model</key>
+        <value>gemini-2.0-flash</value>
+    </entry>
+    <entry>
+        <key>gemini_temperature</key>
+        <value>0.7</value>
+    </entry>
+    <entry>
+        <key>gemini_max_output_tokens</key>
+        <value>150</value>
+    </entry>
+    <entry>
+        <key>gemini_top_p</key>
+        <value>0.95</value>
+    </entry>
+</defaultsMap>
+```
+
+### 8.5.6 Testing Pattern
+
+```kotlin
+@Test
+fun `generateHint uses Remote Config values`() = runTest {
+    val mockRemoteConfig = mockk<RemoteConfigManager> {
+        coEvery { getString(RemoteConfigKey.GEMINI_MODEL, any()) } returns "test-model-v1"
+        coEvery { getDouble(RemoteConfigKey.GEMINI_TEMPERATURE, any()) } returns 0.5
+    }
+
+    val provider = GeminiHintProvider(mockGeminiClient, mockRemoteConfig)
+    provider.generateHint("What is 2+2?", options, "4")
+
+    // Verify Gemini was called with Remote Config values
+    verify {
+        mockGeminiClient.generateHint(
+            any(), any(), any(),
+            match { config -> config.model == "test-model-v1" && config.temperature == 0.5 }
+        )
+    }
+}
+```
+
+### 8.5.7 Key Benefits
+
+- **Dynamic Configuration**: Adjust AI parameters without deploying new app version
+- **A/B Testing**: Test different model configurations on subset of users
+- **Kill Switches**: Disable features server-side if issues detected
+- **Regional Configuration**: Different settings per region/locale
+- **Graceful Degradation**: Built-in defaults allow functionality without Remote Config
+
+---
+
 ## 9. Background Tasks & Notifications (WorkManager)
 
 ### 9.1 WorkManager Integration Pattern
@@ -455,7 +654,7 @@ fun hasNotificationPermission(context: Context): Boolean {
 
 ---
 
-## 10. Dependency Injection (Koin 6 Modules)
+## 10. Dependency Injection (Koin 6+ Modules)
 
 ### 10.1 Module Organization (AppModule.kt)
 
@@ -499,105 +698,9 @@ Timber.tag("DailyQuizWorker").d("showNotification() called")  // Worker-tagged
 
 ---
 
-## 12. JNI & NDK Integration Patterns
+## 12. JNI & NDK Integration
 
-### 12.1 JNI Bridge Design (NativeSecretBridge)
-
-**Kotlin Interface Pattern**:
-```kotlin
-// 1. Define NativeSecretProvider interface (abstraction)
-interface NativeSecretProvider {
-    fun getSupabaseUrl(): String
-    fun getSupabaseKey(): String
-    fun getGoogleClientId(): String
-}
-
-// 2. Create object singleton for JNI
-object NativeSecretBridge : NativeSecretProvider {
-    init {
-        System.loadLibrary("aiquiz-secrets")  // Load .so file
-    }
-
-    external override fun getSupabaseUrl(): String   // Kotlin keyword
-    external override fun getSupabaseKey(): String
-    external override fun getGoogleClientId(): String
-}
-
-// 3. Use in business logic (via interface)
-class SecretManagerImpl(provider: NativeSecretProvider) : SecretManager {
-    override fun getStaticSecret(key: StaticSecretKey) =
-        when (key) {
-            StaticSecretKey.SUPABASE_URL -> provider.getSupabaseUrl()
-            StaticSecretKey.SUPABASE_KEY -> provider.getSupabaseKey()
-            // ...
-        }
-}
-```
-
-**Key Rules**:
-- Use `external` keyword for JNI functions (not `native`)
-- Always wrap in `try-catch` for library load failures
-- Provide interface abstraction for testability
-- Fallback to static secrets if bridge fails
-
-### 12.2 C++ Implementation Pattern
-
-**secrets.cpp structure**:
-```cpp
-#include <jni.h>
-#include <string>
-
-// XOR decoding utility
-std::string decode_xor(const char* encoded, int key) {
-    // Decode XOR-encoded string at runtime
-}
-
-// JNI methods matching Kotlin external functions
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_creative_aiquiz_biz_service_secret_NativeSecretBridge_getSupabaseUrl(
-    JNIEnv *env, jobject obj) {
-
-    std::string decoded = decode_xor(SUPABASE_URL_XOR, XOR_KEY);
-    return env->NewStringUTF(decoded.c_str());
-}
-```
-
-**Naming Convention**: `Java_{PackageName}_{ClassName}_{MethodName}`
-
-### 12.3 XOR Obfuscation Pattern
-
-**encode-secrets.py**:
-```python
-def encode_xor(plaintext, key):
-    return bytes(ord(c) ^ key for c in plaintext)
-```
-
-**Output**: C++ constants with encoded bytes
-```cpp
-const char* SUPABASE_URL_XOR = "\x1a\x2b\x3c...";  // XOR-encoded
-const int XOR_KEY = 0x42;  // 66
-```
-
-**Runtime**: Decode via XOR again to retrieve plaintext
-
-### 12.4 CMakeLists.txt Configuration
-
-**Minimum setup**:
-```cmake
-cmake_minimum_required(VERSION 4.1.2)
-project("aiquiz-secrets")
-
-add_library(aiquiz-secrets SHARED secrets.cpp)
-
-target_link_libraries(aiquiz-secrets
-    android  # Android NDK
-    log      # Logging support
-)
-```
-
-**Gradle integration**: No manual configuration needed (CMake plugin autodetects)
-
-### 12.5 Error Handling & Fallback
+Use interface abstraction (NativeSecretProvider) with `external` functions for JNI. Implement C++ via encode-secrets.py (XOR obfuscation). CMakeLists.txt minimal setup (4.1.2+). Fallback to static secrets if library load fails.
 
 ```kotlin
 class SecretManagerImpl(
@@ -670,24 +773,4 @@ Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
 
 ## 14. Code Review Checklist
 
-Before PR submission, verify:
-
-- [ ] All files use PascalCase naming
-- [ ] All packages use lowercase, domain-first structure
-- [ ] Qzds components have Qzds prefix
-- [ ] No hardcoded magic numbers
-- [ ] Error handling with try-catch or require()
-- [ ] Timber logging in all biz functions
-- [ ] StateFlow updates use atomic `.update { }`
-- [ ] ViewModels created only inside Routes (koinViewModel())
-- [ ] Sealed classes for FSM states (GamePhase, UIOverlay, GameDialog)
-- [ ] Dialog state via GameDialog sealed interface (not multiple fields)
-- [ ] Walk-away button uses mutable list pattern (not var reassignment)
-- [ ] Overlay dismissal wrapped with transition handler
-- [ ] Tests follow [Function]_[Condition]_[Expected] pattern
-- [ ] GameViewModel lifecycle tests included for new ViewModels
-- [ ] Timer cleanup handled in onCleared() block
-- [ ] WorkManager workers use CoroutineWorker + Koin workerOf() binding
-- [ ] Notification permission checked before posting (API 33+)
-- [ ] Background tasks handle graceful degradation (silent no-op if denied)
-- [ ] New biz/ layer code has test coverage (target: 90%+)
+Before PR submission verify: naming conventions (PascalCase/camelCase), error handling (try-catch/require), Timber logging in biz layer, StateFlow atomic updates, ViewModels created only inside Routes, FSM states via sealed classes, test coverage (target 90%+), lifecycle cleanup in onCleared(), WorkManager with CoroutineWorker.

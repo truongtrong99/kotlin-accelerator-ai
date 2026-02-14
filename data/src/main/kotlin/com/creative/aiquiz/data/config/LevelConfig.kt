@@ -19,7 +19,7 @@ object LevelConfig {
         60L to 3.0,   // → Sage (MAJOR)
         70L to 2.0,   // → Oracle
         80L to 2.0,   // → Luminary
-        90L to 4.0,   // → Legend (MAJOR)
+        90L to 4.0,
         100L to 5.0
     )
 

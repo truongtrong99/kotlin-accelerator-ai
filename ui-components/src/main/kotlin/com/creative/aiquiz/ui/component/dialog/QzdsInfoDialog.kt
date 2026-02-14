@@ -200,7 +200,7 @@ fun QzdsInfoDialogBody(
                         .padding(top = SpaceMedium)
                         .padding(horizontal = SpaceMedium)
                 ) {
-                    // Message text
+
                     Text(
                         content.message,
                         modifier = Modifier

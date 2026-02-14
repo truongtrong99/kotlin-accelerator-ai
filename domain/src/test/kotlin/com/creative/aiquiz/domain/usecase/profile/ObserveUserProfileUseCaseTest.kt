@@ -13,10 +13,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [ObserveUserProfileUseCase].
- * Verifies user profile observation flow from UserProfileManager.
- */
 class ObserveUserProfileUseCaseTest {
 
     private lateinit var userProfileManager: UserProfileManager

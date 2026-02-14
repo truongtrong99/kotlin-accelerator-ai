@@ -1,5 +1,9 @@
 package com.creative.aiquiz.feature.game.popup.ai_assistant
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,6 +46,7 @@ import com.creative.aiquiz.theme.Black
 import com.creative.aiquiz.theme.Blue400
 import com.creative.aiquiz.theme.Blue500
 import com.creative.aiquiz.theme.Green200
+import com.creative.aiquiz.theme.Grey500
 import com.creative.aiquiz.theme.Green400
 import com.creative.aiquiz.theme.IconSizeSmallPlus
 import com.creative.aiquiz.theme.IconSizeXXL
@@ -169,60 +175,91 @@ internal fun AIAssistantPopupContent(
                         .padding(top = SpaceMedium)
                         .padding(horizontal = SpaceMedium)
                 ) {
-                    Text(
-                        content.selectedAnswer,
-                        Modifier
-                            .fillMaxWidth()
-                            .background(
-                                color = Green200.copy(alpha = 0.3F),
-                                shape = RoundedCornerShape(RadiusFull)
-                            )
-                            .padding(vertical = SpaceSmall, horizontal = SpaceLarge),
-                        color = Green400,
-                        style = typographyBody2Bold,
-                        textAlign = TextAlign.Center
-                    )
+                    AnimatedContent(
+                        targetState = content.isLoading,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "ai_assistant_loading"
+                    ) { isLoading ->
+                        if (isLoading) {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = SpaceLarge),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(SpaceXXL),
+                                    color = Purple500
+                                )
+                                Spacer(Modifier.height(SpaceMedium))
+                                Text(
+                                    stringResource(R.string.ai_is_thinking),
+                                    color = Black.copy(alpha = 0.6F),
+                                    style = typographyCaption1
+                                )
+                            }
+                        } else {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(
+                                    content.selectedAnswer,
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(
+                                            color = Green200.copy(alpha = 0.3F),
+                                            shape = RoundedCornerShape(RadiusFull)
+                                        )
+                                        .padding(vertical = SpaceSmall, horizontal = SpaceLarge),
+                                    color = Green400,
+                                    style = typographyBody2Bold,
+                                    textAlign = TextAlign.Center
+                                )
 
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = SpaceSmall),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            Modifier
-                                .weight(0.3F)
-                                .height(SpaceXXS)
-                                .background(color = Black.copy(alpha = 0.35F), shape = RoundedCornerShape(RadiusFull))
-                        )
-                        Text(
-                            "${content.confidencePercentage}%",
-                            Modifier.weight(0.3F),
-                            color = Blue400,
-                            style = typographyH3,
-                            textAlign = TextAlign.Center,
-                        )
-                        Box(
-                            Modifier
-                                .weight(0.3F)
-                                .height(SpaceXXS)
-                                .background(color = Black.copy(alpha = 0.35F), shape = RoundedCornerShape(RadiusFull))
-                        )
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = SpaceSmall),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        Modifier
+                                            .weight(0.3F)
+                                            .height(SpaceXXS)
+                                            .background(color = Black.copy(alpha = 0.35F), shape = RoundedCornerShape(RadiusFull))
+                                    )
+                                    Text(
+                                        "${content.confidencePercentage}%",
+                                        Modifier.weight(0.3F),
+                                        color = Blue400,
+                                        style = typographyH3,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Box(
+                                        Modifier
+                                            .weight(0.3F)
+                                            .height(SpaceXXS)
+                                            .background(color = Black.copy(alpha = 0.35F), shape = RoundedCornerShape(RadiusFull))
+                                    )
+                                }
+                                Text(
+                                    content.explanation,
+                                    Modifier.padding(vertical = SpaceXS),
+                                    color = Black,
+                                    style = typographyCaption1
+                                )
+                            }
+                        }
                     }
-                    Text(
-                        content.explanation,
-                        Modifier.padding(vertical = SpaceXS),
-                        color = Black,
-                        style = typographyCaption1
-                    )
                     QzdsGameButton(
                         Modifier
                             .padding(SpaceMedium)
                             .fillMaxWidth()
                             .height(IconSizeXXL), QzdsGameButtonUiState(
-                            text = stringResource(R.string.understand).uppercase(), iconUrl = null,
-                            iconRes = null, color = Purple500
+                            text = stringResource(R.string.understand).uppercase(),
+                            iconUrl = null,
+                            iconRes = null,
+                            color = if (content.isLoading) Grey500 else Purple500,
+                            isEnable = !content.isLoading
                         )
                     ) { onUnderstandClick() }
                 }

@@ -22,7 +22,8 @@ import org.koin.dsl.module
 val viewModelModule = module {
     viewModel {
         SplashViewModel(
-            audioManager = get()
+            audioManager = get(),
+            remoteConfigManager = get()
         )
     }
     // GameViewModel moved to gameFeatureModule in :feature:game
@@ -33,7 +34,6 @@ val viewModelModule = module {
 val notificationModule = module {
     workerOf(::DailyQuizWorker)
 
-    // Provide DailyNotificationScheduler as NotificationScheduler interface
     single<NotificationScheduler> { DailyNotificationScheduler(androidContext()) }
 
     single<NotificationPermissionChecker> {

@@ -14,10 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [UserProfileManagerImpl].
- * Verifies profile transformation, stats update, and reset functionality.
- */
 class UserProfileManagerImplTest {
 
     private lateinit var localDataManager: LocalDataManager
@@ -107,8 +103,6 @@ class UserProfileManagerImplTest {
 
         coVerify { localDataManager.addGameStats(5000, 15) }
     }
-
-    // ==================== resetToGuestDefaults Tests ====================
 
     @Test
     fun `resetToGuestDefaults delegates to dataStore clearUserProfile`() = runTest {

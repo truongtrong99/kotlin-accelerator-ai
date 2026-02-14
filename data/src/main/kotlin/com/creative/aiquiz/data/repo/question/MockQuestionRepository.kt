@@ -97,7 +97,6 @@ private val sampleQuestions = listOf(
         difficulty = QuestionDifficulty.EASY
     ),
 
-    // Medium questions (6-10)
     QuizData(
         id = 6,
         question = "Who wrote 'Romeo and Juliet'?",

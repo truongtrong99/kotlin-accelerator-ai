@@ -106,7 +106,7 @@ class SettingViewModel(
 
     fun onNotificationPermissionResult(granted: Boolean) {
         if (granted) {
-            // Permission granted - enable notifications and schedule
+
             notificationScheduler.scheduleDaily()
             persistNotificationSetting(true)
             Timber.d("Notification permission granted - scheduled daily notification")

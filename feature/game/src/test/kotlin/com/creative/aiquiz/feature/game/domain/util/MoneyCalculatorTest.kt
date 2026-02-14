@@ -371,5 +371,5 @@ class MoneyCalculatorTest {
         // Then
         assertEquals(0L, result)
     }
-    // endregion
+
 }

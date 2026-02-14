@@ -17,7 +17,6 @@ val domainModule = module {
     factory { SignInWithGoogleUseCase(get(), get()) }
     factory { SignOutUseCase(get(), get()) }
 
-    // Profile UseCases
     factory { ObserveUserProfileUseCase(get()) }
     factory { SyncUserProfileUseCase(get()) }
 

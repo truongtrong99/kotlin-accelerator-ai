@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.creative.aiquiz.domain.level.Rank
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
+import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.domain.manage.user.UserProfile
 import com.creative.aiquiz.data.service.auth.AuthState
 import com.creative.aiquiz.data.service.auth.AuthUser
@@ -43,6 +44,7 @@ class MenuViewModelTest {
     private lateinit var mockObserveAuthStateUseCase: ObserveAuthStateUseCase
     private lateinit var mockSyncUserProfileUseCase: SyncUserProfileUseCase
     private lateinit var mockAudioManager: AudioManager
+    private lateinit var mockAnalyticsManager: AnalyticsManager
     private lateinit var mockContext: Context
     private lateinit var viewModel: MenuViewModel
 
@@ -77,6 +79,7 @@ class MenuViewModelTest {
         mockObserveAuthStateUseCase = mockk(relaxed = true)
         mockSyncUserProfileUseCase = mockk(relaxed = true)
         mockAudioManager = mockk(relaxed = true)
+        mockAnalyticsManager = mockk(relaxed = true)
         mockContext = mockk(relaxed = true)
 
         // Default stubs
@@ -97,7 +100,8 @@ class MenuViewModelTest {
             observeUserProfileUseCase = mockObserveUserProfileUseCase,
             observeAuthStateUseCase = mockObserveAuthStateUseCase,
             syncUserProfileUseCase = mockSyncUserProfileUseCase,
-            audioManager = mockAudioManager
+            audioManager = mockAudioManager,
+            analyticsManager = mockAnalyticsManager
         )
     }
 
@@ -465,7 +469,7 @@ class MenuViewModelTest {
 
     @Test
     fun `MenuUiEvent Message equality should work correctly`() {
-        // Arrange
+
         val event1 = MenuUiEvent.Message("Test")
         val event2 = MenuUiEvent.Message("Test")
 

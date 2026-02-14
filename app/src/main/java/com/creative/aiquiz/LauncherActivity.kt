@@ -67,16 +67,11 @@ class LauncherActivity : ComponentActivity() {
         super.onDestroy()
         Timber.d("onDestroy: LauncherActivity destroyed")
 
-        // Release audio resources
         lifecycleScope.launch {
             audioManager.release()
         }
     }
 
-    /**
-     * Called by navigation to switch music track based on current screen.
-     * Menu/Settings/Leaderboard -> MenuMusic, Game -> GameMusic
-     */
     fun setGameScreen(inGame: Boolean) {
         if (isInGameScreen == inGame) return
         isInGameScreen = inGame

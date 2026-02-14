@@ -22,6 +22,7 @@ sealed class UIOverlay {
     data class AIAssistantHint(
         val selectedAnswer: String,
         val hint: String,
-        val confidence: Int
+        val confidence: Int,
+        val isLoading: Boolean = false
     ) : UIOverlay()
 }

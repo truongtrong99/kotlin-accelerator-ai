@@ -20,7 +20,7 @@ fun MenuTopCompose(
     onSettingsClick: () -> Unit = {}
 ) {
     Box(modifier) {
-        // Left: Leaderboard button
+
         QzdsActionButton(
             Modifier.size(IconSizeXL),
             iconRes = R.drawable.ic_trophy

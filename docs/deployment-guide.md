@@ -1,10 +1,10 @@
 # Millionaire AI Quiz - Deployment Guide
 
-**Last Updated**: January 22, 2026
-**Version**: 1.0.0-alpha
-**Status**: 95% Complete - Beta Testing with NDK Secrets (231 files, 28,483 LOC, 40 test files, 2 C++)
+**Last Updated**: February 14, 2026
+**Version**: 1.0.0-beta
+**Status**: 97% Complete - Gemini Integration, Audio Production-Ready (261 files, 27K+ LOC, 41 test files)
 **Target Platforms**: Google Play Store
-**Build System**: Gradle 8.13.2 + Android Gradle Plugin 8.13.2 + CMake 4.1.2 (NDK)
+**Build System**: Gradle 8.13.2 + Android Gradle Plugin 9.0.0 + CMake 4.1.2 (NDK)
 
 ---
 
@@ -66,27 +66,30 @@ chmod 600 .claude/secrets/production.env
 echo ".claude/secrets/" >> .gitignore
 ```
 
-### 1.3 Critical Pre-Launch Tasks (95% Complete)
+### 1.3 Critical Pre-Launch Tasks (97% Complete)
 
-Beta Testing Checklist:
+Beta Testing Checklist (Feb 12, 2026):
 - [x] Architecture (MVVM + Clean) complete
-- [x] Core game engine (10-state FSM) complete
+- [x] Dual FSM (GamePhase + UIOverlay) complete
 - [x] All 3 lifeline types implemented
+- [x] Gemini 2.0 Flash AI integration complete with token counting
 - [x] Google OAuth via Credential Manager complete
 - [x] User profile sync complete
-- [x] 5 screens + 12+ dialogs complete
+- [x] 5 screens + 10+ dialogs complete (including AIAssistantDialog)
 - [x] 40+ reusable components complete
-- [ ] Replace 4-byte audio placeholder files with real MP3s
+- [x] 10 production audio files (1.8MB) verified working
+- [x] Dispatcher injection pattern validated across services
+- [x] Firebase Remote Config for Gemini parameters verified
 - [ ] Verify all question categories with real Vietnamese data
 - [ ] Test authentication flow end-to-end (production Supabase)
 - [ ] Verify session persistence across app restarts
 - [ ] Test on minimum SDK device (Android 8.0 / API 26)
 - [ ] Test on maximum SDK device (Android 15 / API 36)
-- [ ] Verify all audio files play without issues
 - [ ] Test leaderboard with multiple user profiles (100+ players)
 - [ ] Confirm Timber logging captures all errors correctly
-- [ ] Run JaCoCo coverage report and verify core coverage >= 80%
+- [ ] Run JaCoCo coverage report and verify app module >= 65% threshold
 - [ ] Final performance profiling (memory, CPU, battery)
+- [ ] Verify Gemini API usage and token counting accuracy
 
 ---
 
@@ -663,6 +666,6 @@ If critical issues discovered post-deployment:
 
 ---
 
-**Last Updated**: January 20, 2026
-**Status**: Ready for Phase 1 Release (pending audio file replacement)
-**Next Review**: January 25, 2026 (Before production launch)
+**Last Updated**: February 14, 2026
+**Status**: Ready for Phase 1 Release (Gemini + Audio Complete, Dispatcher Injection Validated)
+**Next Review**: February 28, 2026 (Production Launch Readiness)

@@ -11,13 +11,6 @@ import org.junit.Before
 import org.junit.Test
 import timber.log.Timber
 
-/**
- * Unit tests for [FeatureNavigationRegistry].
- * Verifies reflection-based provider discovery, error handling, and fallback behavior.
- *
- * Note: These tests verify actual behavior without mocking Class.forName()
- * to avoid StackOverflowError issues with MockK static mocking.
- */
 class FeatureNavigationRegistryTest {
 
     private lateinit var mockTimberTree: Timber.Tree
@@ -251,5 +244,4 @@ class FeatureNavigationRegistryTest {
         assertEquals("Should be non-null empty list in test environment", 0, result.size)
     }
 
-    // endregion
 }

@@ -181,7 +181,7 @@ private fun SettingsCard(
                         .padding(horizontal = SpaceMedium)
                         .padding(bottom = SpaceSmall)
                 ) {
-                    // Settings items
+
                     uiState.listSettingItems.forEach { item ->
                         if (item is SettingItem.SettingItemSwitchUiState) {
                             SettingItemSwitch(

@@ -1,15 +1,24 @@
 package com.creative.aiquiz.feature.game.domain.lifeline
 
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
+import com.creative.aiquiz.data.service.ai.AIHintResponse
+import com.creative.aiquiz.data.service.ai.AIHintService
 import com.creative.aiquiz.feature.game.domain.manage.AIAssistantData
 import com.creative.aiquiz.data.repo.question.QuestionDifficulty
 import com.creative.aiquiz.data.repo.question.QuizData
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import kotlin.random.Random
 
 class DefaultLifelineHelper(
-    private val dispatchers: QzDispatchers
+    private val dispatchers: QzDispatchers,
+    private val aiHintService: AIHintService
 ) : LifelineHelper {
+
+    companion object {
+        private const val TAG = "DefaultLifelineHelper"
+        private const val DEFAULT_CONFIDENCE = 85
+    }
 
     override suspend fun applyFiftyFifty(
         currentQuestion: QuizData,
@@ -48,7 +57,6 @@ class DefaultLifelineHelper(
             remainingPercentage = 1.0f - correctAnswerPercentage
         )
 
-        // Build result map with pre-calculated values
         val result = currentQuestion.options.associateWith { option ->
             if (option == correctAnswer) correctAnswerPercentage
             else wrongAnswerPercentages[option] ?: 0.0f
@@ -79,10 +87,23 @@ class DefaultLifelineHelper(
     }
 
     override suspend fun generateAIAssistant(currentQuestion: QuizData): AIAssistantData = withContext(dispatchers.io) {
-        AIAssistantData(
-            selectedAnswer = currentQuestion.correctOption,
-            hint = currentQuestion.explanation.aiHintMessage,
-            confidence = Random.nextInt(69, 100)
+        aiHintService.generateHint(currentQuestion).fold(
+            onSuccess = { aiHintResponse ->
+                Timber.tag(TAG).d("AI hint generated successfully")
+                AIAssistantData(
+                    selectedAnswer = currentQuestion.correctOption,
+                    hint = aiHintResponse.hint,
+                    confidence = aiHintResponse.confidence
+                )
+            },
+            onFailure = { error ->
+                Timber.tag(TAG).w(error, "AI hint failed, using local fallback")
+                AIAssistantData(
+                    selectedAnswer = currentQuestion.correctOption,
+                    hint = currentQuestion.explanation.aiHintMessage,
+                    confidence = DEFAULT_CONFIDENCE
+                )
+            }
         )
     }
 }

@@ -604,5 +604,5 @@ class GameTimerTest {
 
         sut.stop()
     }
-    // endregion
+
 }

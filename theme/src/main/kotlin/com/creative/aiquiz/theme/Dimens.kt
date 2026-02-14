@@ -12,7 +12,6 @@ val RadiusXXL = 32.dp
 val RadiusXXXL = 50.dp
 val RadiusFull = 999.dp
 
-// Spacing
 val SpaceXXXS = 1.dp
 val SpaceXXS = 2.dp
 val SpaceXS = 4.dp

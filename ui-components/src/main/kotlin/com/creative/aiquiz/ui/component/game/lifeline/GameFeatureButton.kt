@@ -53,7 +53,7 @@ fun GameFeatureButton(
             .let {
                 when {
                     uiState.gradientColors != null -> {
-                        // Apply animated gradient for enabled state
+
                         it.drawBehind {
                             val angleInRadians = Math.toRadians(gradientRotation.toDouble())
                             val startOffset = Offset(

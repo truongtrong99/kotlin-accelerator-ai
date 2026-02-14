@@ -4,6 +4,10 @@ import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.creative.aiquiz.data.repo.question.QuestionDifficulty
 import com.creative.aiquiz.data.repo.question.QuestionExplanation
 import com.creative.aiquiz.data.repo.question.QuizData
+import com.creative.aiquiz.data.service.ai.AIHintResponse
+import com.creative.aiquiz.data.service.ai.AIHintService
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,6 +29,7 @@ class DefaultLifelineHelperTest {
     // region Setup
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var mockDispatchers: QzDispatchers
+    private lateinit var mockAIHintService: AIHintService
     private lateinit var sut: DefaultLifelineHelper
 
     @Before
@@ -36,7 +41,13 @@ class DefaultLifelineHelperTest {
             override val main: CoroutineDispatcher = testDispatcher
         }
 
-        sut = DefaultLifelineHelper(mockDispatchers)
+        mockAIHintService = mockk()
+        // Default: AI service returns success with a generic hint and confidence
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } returns Result.success(AIHintResponse(hint = "Think about the context of this question.", confidence = 80))
+
+        sut = DefaultLifelineHelper(mockDispatchers, mockAIHintService)
     }
 
     @After
@@ -368,14 +379,40 @@ class DefaultLifelineHelperTest {
     }
 
     @Test
-    fun `generateAIAssistant when called then returns hint from question explanation`() = runTest {
+    fun `generateAIAssistant when Gemini succeeds then returns Gemini hint with provider confidence`() = runTest {
         // Given
-        val expectedHint = "This is a custom hint"
+        val geminiHint = "Think about the scientific method."
+        val geminiConfidence = 92
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } returns Result.success(AIHintResponse(hint = geminiHint, confidence = geminiConfidence))
+
+        val question = createMockQuestion(correctOption = "B")
+
+        // When
+        val result = sut.generateAIAssistant(question)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        assertEquals("B", result.selectedAnswer)
+        assertEquals(geminiHint, result.hint)
+        assertEquals(geminiConfidence, result.confidence)
+        assertEquals(false, result.isLoading)
+    }
+
+    @Test
+    fun `generateAIAssistant when Gemini fails then returns local fallback hint`() = runTest {
+        // Given
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } returns Result.failure(Exception("API error"))
+
+        val localHint = "This is a custom hint"
         val question = createMockQuestion().copy(
             explanation = QuestionExplanation(
                 explainForTrueAnswer = "Correct!",
                 explainForWrongAnswers = emptyMap(),
-                aiHintMessage = expectedHint
+                aiHintMessage = localHint
             )
         )
 
@@ -384,12 +421,18 @@ class DefaultLifelineHelperTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
-        assertEquals("AI should return hint from explanation", expectedHint, result.hint)
+        assertEquals(localHint, result.hint)
+        assertEquals(false, result.isLoading)
+        assertEquals(null, result.errorMessage)
     }
 
     @Test
-    fun `generateAIAssistant when called then confidence is between 69 and 99`() = runTest {
+    fun `generateAIAssistant when Gemini succeeds then uses provider confidence`() = runTest {
         // Given
+        val providerConfidence = 78
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } returns Result.success(AIHintResponse(hint = "hint", confidence = providerConfidence))
         val question = createMockQuestion()
 
         // When
@@ -397,25 +440,23 @@ class DefaultLifelineHelperTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         // Then
-        assertTrue("Confidence should be >= 69", result.confidence >= 69)
-        assertTrue("Confidence should be < 100", result.confidence < 100)
+        assertEquals("Confidence should come from provider", providerConfidence, result.confidence)
     }
 
     @Test
-    fun `generateAIAssistant when called multiple times then produces varying confidence`() = runTest {
+    fun `generateAIAssistant when Gemini fails then uses default confidence 85`() = runTest {
         // Given
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } returns Result.failure(Exception("API error"))
         val question = createMockQuestion()
-        val confidenceLevels = mutableSetOf<Int>()
 
-        // When - call multiple times
-        repeat(20) {
-            val result = sut.generateAIAssistant(question)
-            testDispatcher.scheduler.advanceUntilIdle()
-            confidenceLevels.add(result.confidence)
-        }
+        // When
+        val result = sut.generateAIAssistant(question)
+        testDispatcher.scheduler.advanceUntilIdle()
 
-        // Then - should have variation (statistical test)
-        assertTrue("Confidence should vary across calls", confidenceLevels.size > 1)
+        // Then
+        assertEquals("Fallback should use default confidence 85", 85, result.confidence)
     }
 
     @Test
@@ -450,5 +491,30 @@ class DefaultLifelineHelperTest {
         assertTrue("hint should not be empty", result.hint.isNotEmpty())
         assertTrue("confidence should be positive", result.confidence > 0)
     }
-    // endregion
+
+    @Test
+    fun `generateAIAssistant when called then passes QuizData to service`() = runTest {
+        // Given
+        val question = createMockQuestion(
+            correctOption = "C",
+            options = listOf("A", "B", "C", "D")
+        )
+
+        var capturedQuizData: QuizData? = null
+
+        coEvery {
+            mockAIHintService.generateHint(any())
+        } answers {
+            capturedQuizData = firstArg()
+            Result.success(AIHintResponse(hint = "Hint", confidence = 80))
+        }
+
+        // When
+        sut.generateAIAssistant(question)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        assertEquals(question, capturedQuizData)
+    }
+
 }

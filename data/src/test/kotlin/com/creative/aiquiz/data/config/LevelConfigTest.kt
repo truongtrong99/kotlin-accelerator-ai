@@ -7,10 +7,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [LevelConfig].
- * Verifies EXP calculations, milestone levels, and cumulative experience.
- */
 @RunWith(JUnit4::class)
 class LevelConfigTest {
 
@@ -233,5 +229,4 @@ class LevelConfigTest {
         assertTrue(result < Long.MAX_VALUE)
     }
 
-    // endregion
 }

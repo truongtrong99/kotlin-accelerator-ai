@@ -84,7 +84,6 @@ fun SettingItemSwitch(
             )
         }
 
-        // Setting label
         Text(
             uiState.text,
             Modifier.weight(1F),

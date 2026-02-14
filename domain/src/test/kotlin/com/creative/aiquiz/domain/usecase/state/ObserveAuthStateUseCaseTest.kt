@@ -14,10 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [ObserveAuthStateUseCase].
- * Verifies auth state observation flow from AuthService.
- */
 class ObserveAuthStateUseCaseTest {
 
     private lateinit var authService: AuthService
@@ -113,7 +109,6 @@ class ObserveAuthStateUseCaseTest {
             awaitComplete()
         }
 
-        // Collect again
         flow.test {
             assertEquals(AuthState.Guest, awaitItem())
             awaitComplete()

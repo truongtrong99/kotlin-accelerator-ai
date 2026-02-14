@@ -14,7 +14,8 @@ internal val menuFeatureModule = module {
             observeUserProfileUseCase = get(),
             observeAuthStateUseCase = get(),
             syncUserProfileUseCase = get(),
-            audioManager = get()
+            audioManager = get(),
+            analyticsManager = get()
         )
     }
 }

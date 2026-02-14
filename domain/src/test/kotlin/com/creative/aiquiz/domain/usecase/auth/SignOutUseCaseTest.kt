@@ -10,10 +10,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Unit tests for [SignOutUseCase].
- * Verifies sign-out clears auth and resets user profile.
- */
 class SignOutUseCaseTest {
 
     private lateinit var authService: AuthService

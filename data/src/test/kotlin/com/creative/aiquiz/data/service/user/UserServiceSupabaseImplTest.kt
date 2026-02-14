@@ -12,18 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [UserServiceSupabaseImpl].
- * Verifies interface compliance for user service.
- *
- * Note: Full Supabase Postgrest testing requires:
- * - Real Supabase client with network connectivity
- * - Actual database with schema
- * - Integration tests with test data
- *
- * These tests verify the class can be instantiated and implements the correct interface.
- * Full CRUD operation testing should be done through integration tests.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class UserServiceSupabaseImplTest {
@@ -72,5 +60,5 @@ class UserServiceSupabaseImplTest {
     // Recommended testing approach:
     // - Unit tests: Interface compliance (this file)
     // - Integration tests: Real database operations with test data
-    // - E2E tests: Full user sync flow with authentication
+
 }

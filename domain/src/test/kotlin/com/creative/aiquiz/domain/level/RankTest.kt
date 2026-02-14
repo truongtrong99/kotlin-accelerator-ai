@@ -4,10 +4,6 @@ import com.creative.aiquiz.core.ui.BadgeType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * Unit tests for [Rank] enum class.
- * Tests rank determination from level and badge type mapping.
- */
 class RankTest {
 
     // ==================== fromLevel Tests ====================
@@ -140,8 +136,6 @@ class RankTest {
         assertEquals(BadgeType.NORMAL, Rank.ORACLE.badgeType)
         assertEquals(BadgeType.NORMAL, Rank.LUMINARY.badgeType)
     }
-
-    // ==================== Rank Properties Tests ====================
 
     @Test
     fun `all ranks have valid display names`() {

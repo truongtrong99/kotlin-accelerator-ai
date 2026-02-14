@@ -1,9 +1,9 @@
 # AI Quiz - Documentation Index
 
-**Last Updated**: January 22, 2026 (231 files, 28K+ LOC, NDK secrets + 736+ test methods)
-**Documentation Status**: Comprehensive (95% Complete + NDK, consolidated under 800 LOC limits per file)
-**Total Files**: 10 documentation files + README.md
-**Latest Branch**: master (Complete codebase with 113 biz/12 subsystems + 113 ui + 40 test + 2 C++ + 1 Python)
+**Last Updated**: February 14, 2026 (261 files, 27K+ LOC, Gemini + Audio + Dispatcher Injection)
+**Documentation Status**: Comprehensive (97% Complete, Gemini integration documented, consolidated under 800 LOC limits per file)
+**Total Files**: 11 documentation files + README.md
+**Latest Branch**: feature-gemini-integration (261 Kotlin files, 41 test files, 10 audio files, Gemini 2.0 Flash API)
 
 ---
 
@@ -30,12 +30,11 @@
 #### 2. **[Codebase Summary](codebase-summary.md)** (11 KB, ≤800 LOC)
 **Purpose**: Project structure and file organization reference
 - Complete project structure (5 layers: UI + Business Logic + Infrastructure + NDK Security)
-- 231 total files breakdown (NEW Jan 22):
-  - 113 presentation files (5 screens, 12 dialogs, 40+ components)
-  - 113 business logic files (12 subsystems, Dual FSM pattern)
-  - 40 test files (736+ test cases, 11,922 LOC)
-  - 2 C++ files (NDK secrets.cpp, CMakeLists.txt)
-  - 1 Python script (encode-secrets.py)
+- 261 total Kotlin files + 41 test files + supporting files breakdown (Feb 14):
+  - UI layer: Compose screens, dialogs, components
+  - Business logic: 11 subsystems (Game, User, Auth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard)
+  - Test files: 41 test files with 644 test methods, 11,662 LOC
+  - Supporting: 2 C++ files (NDK secrets.cpp, CMakeLists.txt), 1 Python script (encode-secrets.py)
 - **NDK Security Layer** (NEW Jan 22): XOR-obfuscated secrets, JNI bridge, CMake integration
 - GameManagerImpl (560 LOC) + AnswerProcessor (119 LOC) overview
 - Dual FSM architecture (GamePhase + UIOverlay)
@@ -216,28 +215,29 @@
 
 ---
 
-## Key Statistics (Updated Jan 22, 2026)
+## Key Statistics (Updated Feb 14, 2026)
 
 | Metric | Value |
 |--------|-------|
-| Total Documentation Files | 10 files |
+| Total Documentation Files | 11 files |
 | Total Documentation Pages | 170+ pages |
-| Total Lines of Documentation | 5,200+ lines (consolidated, all ≤800 LOC) |
-| Kotlin Files Analyzed | 226 files (113 biz, 113 ui, 40 test) |
+| Total Lines of Documentation | 4,760 lines (consolidated, all ≤800 LOC) |
+| Kotlin Files | 261 files (source code) |
+| Test Files | 41 files |
 | C++ Files | 2 files (secrets.cpp, CMakeLists.txt) |
 | Python Scripts | 1 file (encode-secrets.py) |
-| **Total Project Files** | **231 files** |
-| Business Logic LOC | 14,726 LOC across 113 files |
-| UI Layer LOC | 12,835 LOC across 113 files |
-| Test LOC | 11,922 LOC across 40 files |
+| **Total Project Files** | **305+ files** |
+| Source LOC | 27,166 LOC |
+| Test LOC | 11,662 LOC |
 | Components Documented | 40+ UI components (Qzds prefix) |
-| Subsystems Documented | 12 subsystems (includes new Secret Management) |
-| DI Modules | 6 Koin modules with 25+ dependencies |
-| Test Coverage | 736+ test cases, 11,922 LOC |
+| Subsystems Documented | 11 subsystems (Game, User, Auth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard) |
+| DI Modules | 6+ Koin modules with 25+ dependencies |
+| Test Methods | 644 test cases |
 | Dual FSM States | 5 GamePhase + 7 UIOverlay = 12 total |
 | Level/Rank System | 100 levels, 13 tiers, milestone-based XP |
 | Notification System | WorkManager (8 PM), BigTextStyle, permission handling |
-| **NDK Security** (NEW) | **XOR obfuscation, JNI bridge, CMake 4.1.2** |
+| Audio Files | 10 production MP3 files (1.8MB total) |
+| **NDK Security** | **XOR obfuscation, JNI bridge, CMake 4.1.2** |
 
 ---
 
@@ -478,8 +478,8 @@ For documentation issues or questions:
 4. Ask in team Slack or create GitHub issue
 
 **Documentation Maintainer**: Dan Tech & Documentation Scout
-**Last Review Date**: January 22, 2026 (NDK Security Integration, Complete Update)
-**Next Review Date**: January 29, 2026 (Post-Beta Testing Review)
+**Last Review Date**: February 14, 2026 (Metrics Update, Accurate File/LOC Counts, Gemini + Audio Complete)
+**Next Review Date**: February 28, 2026 (Production Launch Readiness Check)
 
 ---
 

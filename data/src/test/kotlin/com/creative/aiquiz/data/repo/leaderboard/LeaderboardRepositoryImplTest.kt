@@ -12,18 +12,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.JUnit4
 
-/**
- * Unit tests for [LeaderboardRepositoryImpl].
- * Verifies interface compliance for leaderboard repository.
- *
- * Note: Full Supabase Postgrest testing requires:
- * - Real Supabase client with network connectivity
- * - Actual database with leaderboard view/table
- * - Integration tests with test data
- *
- * These tests verify the class can be instantiated and implements the correct interface.
- * Full query operation testing should be done through integration tests.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(JUnit4::class)
 class LeaderboardRepositoryImplTest {
@@ -72,5 +60,5 @@ class LeaderboardRepositoryImplTest {
     // Recommended testing approach:
     // - Unit tests: Interface compliance (this file)
     // - Integration tests: Real database queries with test leaderboard data
-    // - E2E tests: Full leaderboard display flow with rankings
+
 }

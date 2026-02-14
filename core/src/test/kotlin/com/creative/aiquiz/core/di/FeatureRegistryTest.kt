@@ -11,14 +11,6 @@ import org.junit.Test
 import org.koin.core.module.Module
 import timber.log.Timber
 
-/**
- * Unit tests for [FeatureRegistry].
- * Verifies feature module discovery via reflection and error handling.
- *
- * NOTE: These tests verify the resilience of the registry when feature modules
- * may or may not be present on the classpath. The registry should never throw
- * exceptions regardless of module availability.
- */
 class FeatureRegistryTest {
 
     private lateinit var mockTimberTree: Timber.Tree
@@ -228,7 +220,6 @@ class FeatureRegistryTest {
             emptyList()
         }
 
-        // Then: Should return valid result
         assertNotNull(result)
         assertTrue("Result should be a list", result is List<Module>)
     }

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.google.services)
 }
 
 // Apply JaCoCo configuration from separate file
@@ -133,6 +134,11 @@ dependencies {
 
     // SplashScreen API for cold start
     implementation(libs.androidx.splashscreen)
+
+    // Firebase (using BOM)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.config)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

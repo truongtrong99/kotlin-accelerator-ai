@@ -120,7 +120,36 @@ class OverlayController(
         }
         queueManager.enqueue(UIOverlay.AIAssistantHint(selectedAnswer, hint, confidence))
         return OverlayTransitionResult(
-            timerAction = TimerAction.NONE
+            timerAction = TimerAction.PAUSE
+        )
+    }
+
+    fun showAIAssistantLoading(currentPhase: GamePhase): OverlayTransitionResult? {
+        if (currentPhase !is GamePhase.Playing) return null
+        queueManager.enqueue(
+            UIOverlay.AIAssistantHint(
+                selectedAnswer = "",
+                hint = "",
+                confidence = 0,
+                isLoading = true
+            )
+        )
+        return OverlayTransitionResult(TimerAction.PAUSE)
+    }
+
+    fun updateAIAssistantHint(
+        selectedAnswer: String,
+        hint: String,
+        confidence: Int
+    ) {
+
+        queueManager.replaceCurrentIfLoading(
+            UIOverlay.AIAssistantHint(
+                selectedAnswer = selectedAnswer,
+                hint = hint,
+                confidence = confidence,
+                isLoading = false
+            )
         )
     }
 

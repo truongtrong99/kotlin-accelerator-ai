@@ -87,7 +87,7 @@ fun GameCountDownTimerPreview() {
             modifier = Modifier.wrapContentSize(),
             uiState = GameCountDownTimerUiState(
                 totalTime = 30000L,
-                remainingTime = 22500L // 75% remaining
+                remainingTime = 22500L
             ), hazeState
         )
         GameCountDownTimer(

@@ -90,7 +90,7 @@ fun QzdsAvatar(
                 fullAvatarSize = it.size.width * 1F
                 gradientBorder = (fullAvatarSize * 0.08F).coerceAtLeast(5F).coerceAtMost(12F)
             }
-            // Background track border (unfilled portion)
+
             .border(
                 BorderStroke(gradientBorder.pxToDp(density.density), Brush.verticalGradient(tierColors.map { it.copy(alpha = 0.25F) })),
                 CircleShape

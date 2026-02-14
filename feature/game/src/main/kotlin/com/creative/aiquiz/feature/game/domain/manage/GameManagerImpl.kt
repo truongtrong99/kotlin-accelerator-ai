@@ -246,10 +246,18 @@ class GameManagerImpl(
             return@withContext
         }
 
-        val aiData = lifelineHelper.generateAIAssistant(session.currentQuestion)
+        // Mark lifeline as used immediately
         _sessionData.update { it.withLifelineUsed(LifelineType.AI_ASSISTANT) }
-        overlayController.showAIAssistantHint(
-            _gamePhase.value,
+
+        // Phase 1: Show loading state and pause timer
+        overlayController.showAIAssistantLoading(_gamePhase.value)?.let {
+            handleOverlayTransition(it)
+        }
+
+        // Phase 2: Get AI hint (suspends while API call happens)
+        val aiData = lifelineHelper.generateAIAssistant(session.currentQuestion)
+
+        overlayController.updateAIAssistantHint(
             aiData.selectedAnswer,
             aiData.hint,
             aiData.confidence
