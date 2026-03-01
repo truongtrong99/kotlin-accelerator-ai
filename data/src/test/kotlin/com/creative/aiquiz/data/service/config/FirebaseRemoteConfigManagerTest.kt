@@ -5,6 +5,8 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -24,7 +26,8 @@ class FirebaseRemoteConfigManagerTest {
         override val main: CoroutineDispatcher = testDispatcher
     }
     private val json = Json { ignoreUnknownKeys = true }
-    private val sut = FirebaseRemoteConfigManager(remoteConfig, dispatchers, json)
+    private val testScope = CoroutineScope(SupervisorJob() + testDispatcher)
+    private val sut = FirebaseRemoteConfigManager(remoteConfig, dispatchers, json, testScope)
 
     @Test
     fun `getGameConfig parses JSON and converts seconds to milliseconds`() = runTest {

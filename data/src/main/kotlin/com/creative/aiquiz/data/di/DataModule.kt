@@ -1,5 +1,6 @@
 package com.creative.aiquiz.data.di
 
+import com.creative.aiquiz.core.di.ScopeQualifier
 import com.creative.aiquiz.data.BuildConfig
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.local.LocalDataStoreManagerImpl
@@ -119,5 +120,7 @@ val dataModule = module {
             )
         }
     }
-    single<RemoteConfigManager> { FirebaseRemoteConfigManager(get(), get(), get()) }
+    single<RemoteConfigManager> {
+        FirebaseRemoteConfigManager(get(), get(), get(), get(ScopeQualifier.SINGLETON))
+    }
 }

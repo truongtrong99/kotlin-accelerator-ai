@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: February 14, 2026 | **Status**: Gemini Integration Complete
-**Scope**: 11 Gradle modules, 261 Kotlin files, 27,166 LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0
+**Last Updated**: March 1, 2026 | **Status**: Gemini + WorkManager Charging Sync + ScopeQualifier Complete
+**Scope**: 11 Gradle modules, 272 Kotlin files, 27.5K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Sync**: WorkManager
 
 ---
 
@@ -604,7 +604,47 @@ fun `generateHint uses Remote Config values`() = runTest {
 
 ## 9. Background Tasks & Notifications (WorkManager)
 
-### 9.1 WorkManager Integration Pattern
+### 9.1 Qualified CoroutineScope Injection (ScopeQualifier Pattern - NEW Mar 1)
+
+**Replace GlobalScope with qualified scopes via ScopeQualifier enum**:
+
+```kotlin
+// core/di/ScopeQualifier.kt
+enum class ScopeQualifier : Qualifier {
+    SINGLETON,   // App-wide scope, survives activity recreation
+    FACTORY      // Fresh scope per injection
+}
+
+// core/di/CoreModule.kt
+single<CoroutineScope>(ScopeQualifier.SINGLETON) {
+    CoroutineScope(SupervisorJob() + get<QzDispatchers>().main)
+}
+
+factory<CoroutineScope>(ScopeQualifier.FACTORY) {
+    CoroutineScope(SupervisorJob() + get<QzDispatchers>().main)
+}
+
+// Usage in services:
+class SyncManagerImpl(
+    @Qualifier(ScopeQualifier.SINGLETON) private val scope: CoroutineScope
+) : SyncManager {
+    // scope survives across multiple sync calls
+}
+
+class ScheduleChargingSyncUseCase(
+    @Qualifier(ScopeQualifier.FACTORY) private val scope: CoroutineScope
+) {
+    // scope is recreated per invocation (use case pattern)
+}
+```
+
+**Benefits**:
+- **Explicit scope lifecycle**: SINGLETON for long-lived services, FACTORY for use cases
+- **Testable**: Inject mock scopes in tests
+- **No GlobalScope**: Avoids memory leaks from uncancelled tasks
+- **Lifecycle-aware**: Singleton survives activity recreation, factory scopes can be GC'd
+
+### 9.2 WorkManager Integration Pattern
 
 **Use CoroutineWorker for async operations**:
 
@@ -636,7 +676,79 @@ val notificationModule = module {
 }
 ```
 
-### 9.2 Notification Permission Handling (API 33+)
+### 9.3 Charging Sync Pattern (WorkManager - NEW Mar 1)
+
+**Periodic sync when device charges with network connectivity**:
+
+```kotlin
+// app/sync/ScheduleChargingSyncUseCase.kt
+class ScheduleChargingSyncUseCase(
+    private val workManager: WorkManager
+) : UseCase<Unit, Unit>() {
+    override suspend fun execute(input: Unit) {
+        val chargeRequest = PeriodicWorkRequestBuilder<ChargingSyncWorker>(
+            Duration.ofHours(24),  // 24-hour interval
+            Duration.ofMinutes(15) // Flex window
+        ).apply {
+            // Only run when:
+            // 1. Device is charging
+            // 2. Network is connected
+            addTag("charging-sync")
+            setConstraints(
+                Constraints.Builder()
+                    .setRequiresCharging(true)
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
+            // Debug: setInitialDelay(5, TimeUnit.SECONDS)  // Immediate for testing
+        }.build()
+
+        workManager.enqueueUniquePeriodicWork(
+            "charging-sync",
+            ExistingPeriodicWorkPolicy.KEEP,
+            chargeRequest
+        )
+    }
+}
+
+// app/sync/ChargingSyncWorker.kt
+class ChargingSyncWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val syncManager: SyncManager
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result = try {
+        syncManager.syncUserProfile()  // Network already checked by WorkManager
+        Result.success()
+    } catch (e: Exception) {
+        Timber.e(e, "Charging sync failed")
+        Result.retry()  // Retry next charge cycle
+    }
+}
+
+// app/App.kt - Schedule on startup
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            modules(/* ... */)
+        }
+        // Schedule charging sync
+        CoroutineScope(Dispatchers.Main).launch {
+            scheduleCachingSyncUseCase(Unit)
+        }
+    }
+}
+```
+
+**Key Constraints**:
+- **Charging Required**: Only triggers when AC power connected
+- **Network Required**: Syncs only if WiFi/mobile available
+- **24-hour Minimum**: Can't run more frequently than daily
+- **Debug Mode**: Override with 5-second delay for testing
+- **Retry on Failure**: Automatically retries next charge cycle
+
+### 9.4 Notification Permission Handling (API 33+)
 
 **Pattern for runtime permission checks**:
 
@@ -658,14 +770,15 @@ fun hasNotificationPermission(context: Context): Boolean {
 
 ### 10.1 Module Organization (AppModule.kt)
 
-**6 Koin modules** (coreModule, appModule, domainModule, useCaseModule, viewModelModule, notificationModule):
+**7 Koin modules** (coreModule, appModule, domainModule, useCaseModule, viewModelModule, notificationModule, syncModule):
 
-- **coreModule**: QzDispatchers, DataStoreManager, SupabaseClient, Timber
+- **coreModule**: QzDispatchers, ScopeQualifier (SINGLETON/FACTORY), DataStoreManager, SupabaseClient, Timber
 - **appModule**: GameManager, UserManager, AudioManager, LeaderboardManager, SyncManager, AuthService (15+ singletons)
 - **domainModule**: Business logic abstractions supporting use case layer
-- **useCaseModule**: SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase
+- **useCaseModule**: SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase, ScheduleChargingSyncUseCase (NEW)
 - **viewModelModule**: GameViewModel, MenuViewModel, LeaderboardViewModel, SettingViewModel (factories)
 - **notificationModule**: DailyQuizWorker, DailyNotificationScheduler
+- **syncModule**: ChargingSyncWorker, ScheduleChargingSyncUseCase (NEW - Mar 1)
 
 ### 10.2 Injection Rules
 

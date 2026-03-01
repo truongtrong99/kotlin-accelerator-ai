@@ -1,6 +1,7 @@
 package com.creative.aiquiz.feature.game.di
 
 import com.creative.aiquiz.core.di.FeatureModuleInitializer
+import com.creative.aiquiz.core.di.ScopeQualifier
 import com.creative.aiquiz.feature.game.domain.lifeline.DefaultLifelineHelper
 import com.creative.aiquiz.feature.game.domain.lifeline.LifelineHelper
 import com.creative.aiquiz.feature.game.domain.manage.AnswerProcessor
@@ -16,7 +17,7 @@ import org.koin.dsl.module
 
 internal val gameFeatureModule = module {
     // Game utilities
-    factory { GameTimer(get()) }
+    factory { GameTimer(get(ScopeQualifier.FACTORY)) }
     single<LifelineHelper> { DefaultLifelineHelper(get(), get()) }
 
     factory { AnswerProcessor() }

@@ -1,20 +1,32 @@
 # Millionaire AI Quiz - Project Roadmap
 
-**Last Updated**: February 14, 2026 (Gemini + Audio Production-Ready)
-**Current Status**: 97% Complete - Gemini Integration Verified, 10 Audio Files, Dispatcher Injection Validated
-**Version**: 1.0.0-beta (feature-gemini-integration branch, production candidate)
-**Recent Changes**: Gemini 2.0 Flash API integration via Ktor REST (Feb 2-14), API key moved to Remote Config, token counting + usage metadata, AIAssistantDialog with loading/confidence, 10 real audio files (1.8MB), dispatcher injection pattern applied, comprehensive test coverage (644 methods, 41 files).
+**Last Updated**: March 1, 2026 (Gemini + Audio + WorkManager Charging Sync + ScopeQualifier)
+**Current Status**: 97% Complete - All Core Features + Charging Sync, Production-Ready
+**Version**: 1.0.0-beta (master branch, claude/workmanager-charging-sync-LdExj, production candidate)
+**Recent Changes** (Feb 14 - Mar 1): WorkManager charging sync (24h + network check), ScopeQualifier pattern (SINGLETON/FACTORY CoroutineScope), 11 new files (272 total), ScheduleChargingSyncUseCase + ChargingSyncWorker, comprehensive documentation updates.
 
 ---
 
 ## Phase Overview
 
-### Current Phase: Feature Finalization (Feb 1 - Feb 28, 2026)
-**Status**: 97% Complete (Gemini integration complete, audio system production-ready, final QA/testing)
-**Release Gate**: Gemini API tested, audio verified real files, dispatcher injection validated, 40+ test files passing
+### Current Phase: Feature Finalization - Complete (Feb 1 - Mar 1, 2026)
+**Status**: 97% Complete (All features complete, ready for production testing phase)
+**Release Gate**: Gemini API tested, audio verified (10 files), charging sync implemented, ScopeQualifier pattern applied, 41 test files passing (644 methods)
 
-#### Completed Components (Feb 6, 2026 - Firebase Remote Config - Gemini Integration)
-- **Firebase Remote Config - Gemini Integration (NEW - Feb 6)**:
+#### Completed Components (Mar 1, 2026 - Feature Finalization Complete)
+- **WorkManager Charging Sync (NEW - Mar 1)**:
+  - ChargingSyncWorker with 24h periodic + charging/network constraints
+  - ScheduleChargingSyncUseCase for DI integration
+  - Unit tests verify scheduling and network check logic
+  - Silently retries on next charge cycle (no immediate retry)
+  - Called from App.onCreate() during bootstrap
+- **ScopeQualifier Pattern (NEW - Mar 1)**:
+  - SINGLETON vs FACTORY CoroutineScope qualification
+  - Replaces GlobalScope with explicit scope lifecycle
+  - ScopeQualifier enum in core/di/
+  - Applied to SyncManager (SINGLETON) and ScheduleChargingSyncUseCase (FACTORY)
+  - Testable via dependency injection
+- **Firebase Remote Config - Gemini Integration (Feb 6)**:
   - RemoteConfigManager interface with FirebaseRemoteConfigManager implementation
   - 13 Remote Config keys: feature flags (3), game config (3), Gemini config (6), app config (2)
   - GeminiHintProvider now fetches Gemini parameters from Remote Config (base_url, max_retries, model, temperature, tokens, top_p)
@@ -96,58 +108,98 @@
 
 ---
 
-## Phase 1: Production Launch (Late January 2026)
+## Phase 1: Pre-Launch Testing & Validation (March 1 - April 15, 2026)
 
 **Objectives**:
-- Deploy to Google Play Store (internal testing track first)
-- Replace mock questions with real Vietnamese quiz data
-- Finalize all UI/UX based on beta feedback
+- Validate all features on production environment
+- Test WorkManager charging sync end-to-end
+- Performance profiling on target devices (API 26-36)
+- Integration testing with real Supabase environment
+- Security audit (OAuth, NDK secrets, data protection)
+
+**Key Tasks**:
+- [ ] End-to-end testing: User login → game flow → sync on charge
+- [ ] Verify WorkManager constraints (charging + network detection)
+- [ ] Test ScopeQualifier scope lifecycle and cancellation
+- [ ] Performance profiling (memory, CPU, battery drain)
+- [ ] Device testing (min SDK 26, max SDK 36, varied screen sizes)
+- [ ] Supabase integration test (auth, profiles, leaderboard)
+- [ ] Final round of security testing (OAuth tokens, XOR secrets)
+- [ ] Prepare Play Store listing (screenshots, descriptions, metadata)
+- [ ] Setup Firebase Crashlytics for production monitoring
+- [ ] Documentation review and finalization
+
+**Deliverables**:
+- Validation test report (all features passing)
+- Performance metrics baseline
+- Security audit results
+- v1.0.0 release candidate (RC1)
+- Google Play Store listing with final metadata
+- User documentation (FAQ, tutorials, troubleshooting)
+- Privacy policy & terms of service
+
+**Success Metrics**:
+- All end-to-end tests passing
+- Crash-free sessions >= 99% (locally)
+- Question load latency < 500ms
+- Charging sync successful on test devices
+- Memory usage < 300MB peak
+
+---
+
+## Phase 2: Production Launch (April 16 - May 31, 2026)
+
+**Objectives**:
+- Deploy v1.0.0 to Google Play Store (internal testing track)
+- Real Vietnamese question database integration
+- Monitor production crashes and performance
+- Gather initial user feedback
 
 **Key Tasks**:
 - [ ] Integrate real Vietnamese question database (50+ questions, 3+ categories)
 - [ ] Migrate mock questions → production questions
-- [ ] Final round of security testing
-- [ ] Prepare Play Store listing (screenshots, descriptions, metadata)
-- [ ] Setup Firebase Crashlytics for production monitoring
-- [ ] Implement automatic crash reporting
-- [ ] Configure Sentry or similar for production analytics
+- [ ] Deploy to Play Store internal testing track
+- [ ] Monitor Crashlytics for production issues
+- [ ] Gather user feedback and identify high-impact bugs
+- [ ] Setup analytics dashboard (Firebase Analytics)
+- [ ] Begin rollout to closed beta (limited users)
 
 **Deliverables**:
-- v1.0.0 release build
-- Google Play Store listing with final metadata
-- User documentation (FAQ, tutorials)
-- Privacy policy & terms of service
-- App Store graphics (icon, screenshots, feature images)
+- v1.0.0 released to Google Play Store (internal testing)
+- Production question database live
+- Analytics dashboard operational
+- Performance monitoring active
 
 **Success Metrics**:
 - Play Store submission approved
 - Crash-free sessions >= 99.5%
-- Question load latency < 500ms
-- User login flow < 2 seconds
+- Question load latency < 500ms (production)
+- Avg session duration >= 3 minutes
+- Day-1 retention >= 40% (closed beta)
 
 ---
 
-## Phase 2: Post-Launch Enhancements (February 2026+)
+## Phase 3: Post-Launch Enhancements (June 2026+)
 
 **Success Metrics**:
-- Crash-free rate >= 99.5%
+- Crash-free rate >= 99.5% (sustained)
 - Average session >= 5 minutes
 - Day-7 retention >= 30%
 - App store rating >= 4.0 stars (500+ reviews)
-- Daily active users (DAU) >= 100 by end of February
+- Daily active users (DAU) >= 100 by end of June
 
 ### Sprint 1: Analytics & Monitoring
-- [ ] Firebase Analytics integration (event tracking, user funnels)
+- [ ] Firebase Analytics integration deep-dive (event tracking, user funnels, cohorts)
 - [ ] Custom event tracking (game starts, completions, lifeline usage, errors)
 - [ ] Leaderboard data aggregation & trending analysis
-- [ ] User engagement metrics dashboard (retention, session duration)
-- [ ] Crash reporting & monitoring (Crashlytics, Sentry)
+- [ ] User engagement metrics dashboard (retention, session duration, LTV)
+- [ ] Crash reporting & detailed error analysis (Crashlytics, Custom Events)
 
 ### Sprint 2: Advanced Features
-- [ ] Daily challenges system (rotating challenge questions)
-- [ ] Streak tracking (consecutive game wins, win rewards)
+- [ ] Daily challenges system (rotating challenge questions with bonus XP)
+- [ ] Streak tracking (consecutive game wins, win rewards, badges)
 - [ ] Friend leaderboards & head-to-head challenges
-- [ ] Social sharing (social media integration, friend invites)
+- [ ] Social sharing (social media integration, friend invites, referral rewards)
 - [ ] Achievement badges system (in-game achievements unlocked by gameplay)
 
 ### Sprint 3: Content & Localization

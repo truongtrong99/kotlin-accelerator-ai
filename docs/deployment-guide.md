@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - Deployment Guide
 
-**Last Updated**: February 14, 2026
+**Last Updated**: March 1, 2026
 **Version**: 1.0.0-beta
-**Status**: 97% Complete - Gemini Integration, Audio Production-Ready (261 files, 27K+ LOC, 41 test files)
-**Target Platforms**: Google Play Store
+**Status**: 97% Complete - Gemini + Audio + Charging Sync (272 files, 27.5K+ LOC, 41 test files)
+**Target Platforms**: Google Play Store (internal testing → closed beta → production)
 **Build System**: Gradle 8.13.2 + Android Gradle Plugin 9.0.0 + CMake 4.1.2 (NDK)
 
 ---
@@ -66,30 +66,39 @@ chmod 600 .claude/secrets/production.env
 echo ".claude/secrets/" >> .gitignore
 ```
 
-### 1.3 Critical Pre-Launch Tasks (97% Complete)
+### 1.3 Critical Pre-Launch Tasks (97% Complete - Mar 1, 2026)
 
-Beta Testing Checklist (Feb 12, 2026):
-- [x] Architecture (MVVM + Clean) complete
+Feature Completion Checklist (Mar 1, 2026):
+- [x] Architecture (MVVM + Clean) complete (11 modules, 272 files)
 - [x] Dual FSM (GamePhase + UIOverlay) complete
 - [x] All 3 lifeline types implemented
 - [x] Gemini 2.0 Flash AI integration complete with token counting
 - [x] Google OAuth via Credential Manager complete
-- [x] User profile sync complete
+- [x] User profile sync complete with timestamp-based resolution
 - [x] 5 screens + 10+ dialogs complete (including AIAssistantDialog)
-- [x] 40+ reusable components complete
+- [x] 40+ reusable components complete (Qzds design system)
 - [x] 10 production audio files (1.8MB) verified working
-- [x] Dispatcher injection pattern validated across services
+- [x] Dispatcher injection pattern validated (QzDispatchers)
 - [x] Firebase Remote Config for Gemini parameters verified
+- [x] WorkManager charging sync with 24h + network constraints (NEW - Mar 1)
+- [x] ScopeQualifier pattern for qualified CoroutineScope injection (NEW - Mar 1)
+- [x] Daily quiz notifications via WorkManager (8 PM scheduling)
+- [x] Comprehensive unit tests (41 files, 644 methods, 11.6K LOC)
+
+Pre-Launch Validation Checklist (Next Phase - Mar 1 - Apr 15):
 - [ ] Verify all question categories with real Vietnamese data
 - [ ] Test authentication flow end-to-end (production Supabase)
 - [ ] Verify session persistence across app restarts
 - [ ] Test on minimum SDK device (Android 8.0 / API 26)
 - [ ] Test on maximum SDK device (Android 15 / API 36)
 - [ ] Test leaderboard with multiple user profiles (100+ players)
+- [ ] Test charging sync on actual device (charger + WiFi)
 - [ ] Confirm Timber logging captures all errors correctly
 - [ ] Run JaCoCo coverage report and verify app module >= 65% threshold
 - [ ] Final performance profiling (memory, CPU, battery)
 - [ ] Verify Gemini API usage and token counting accuracy
+- [ ] Validate NDK native secrets are loaded correctly
+- [ ] Test app startup time (target < 3 seconds)
 
 ---
 

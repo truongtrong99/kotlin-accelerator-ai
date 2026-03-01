@@ -8,6 +8,8 @@ import com.creative.aiquiz.di.notificationModule
 import com.creative.aiquiz.di.viewModelModule
 import com.creative.aiquiz.domain.di.domainModule
 import com.creative.aiquiz.notification.NotificationChannelManager
+import com.creative.aiquiz.sync.ScheduleChargingSyncUseCase
+import androidx.work.WorkManager
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -45,5 +47,7 @@ class App : Application() {
         Timber.d("Koin dependency injection initialized successfully")
 
         NotificationChannelManager.createChannels(this)
+
+        ScheduleChargingSyncUseCase(WorkManager.getInstance(this)).invoke()
     }
 }

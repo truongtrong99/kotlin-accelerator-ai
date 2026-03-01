@@ -2,6 +2,8 @@ package com.creative.aiquiz.data.service.config
 
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -10,23 +12,30 @@ import timber.log.Timber
 class FirebaseRemoteConfigManager(
     private val remoteConfig: FirebaseRemoteConfig,
     private val dispatchers: QzDispatchers,
-    private val json: Json
+    private val json: Json,
+    private val appScope: CoroutineScope
 ) : RemoteConfigManager {
 
     companion object {
         private const val TAG = "RemoteConfig"
     }
 
-    override suspend fun fetchAndActivate(): Boolean = withContext(dispatchers.io) {
-        runCatching { remoteConfig.fetchAndActivate().await() }
-            .onSuccess {
-                Timber.tag(TAG).d("fetchAndActivate: updated=%s", it)
-                remoteConfig.all.forEach { (key, value) ->
-                    Timber.tag(TAG).d("  %s = %s", key, value.asString())
+    init {
+        fetchAndActivate()
+    }
+
+    override fun fetchAndActivate() {
+        appScope.launch(dispatchers.io) {
+            runCatching { remoteConfig.fetchAndActivate().await() }
+                .onSuccess {
+                    Timber.tag(TAG).d("fetchAndActivate: updated=%s", it)
+                    remoteConfig.all.forEach { (key, value) ->
+                        Timber.tag(TAG).d("  %s = %s", key, value.asString())
+                    }
                 }
-            }
-            .onFailure { Timber.tag(TAG).e(it, "fetchAndActivate failed") }
-            .getOrDefault(false)
+                .onFailure { Timber.tag(TAG).e(it, "fetchAndActivate failed") }
+                .getOrDefault(false)
+        }
     }
 
     private fun getString(key: String): String = remoteConfig.getString(key)

@@ -41,6 +41,28 @@ class AuthServiceSupabaseImpl(
         }
     }
 
+    override suspend fun loadAuthState(): AuthState? = withContext(dispatchers.io) {
+        runCatching {
+            val user = supabaseClient.auth.sessionManager.loadSession()?.user ?: return@withContext AuthState.Guest
+            AuthState.Authenticated(
+                AuthUser(
+                    uid = user.id,
+                    email = user.email.orEmpty(),
+                    displayName = user.userMetadata?.get("full_name")?.jsonPrimitive?.content.orEmpty(),
+                    photoUrl = user.userMetadata?.get("avatar_url")?.jsonPrimitive?.content.orEmpty(),
+                )
+            )
+        }.fold(
+            {
+                Timber.tag(TAG).d("Successfully loaded auth state: $")
+                it
+            }, {
+                Timber.tag(TAG).e(it, "Failed to load auth state")
+                null
+            }
+        )
+    }
+
     companion object Companion {
         private const val TAG = "AuthServiceSupabaseImpl"
     }

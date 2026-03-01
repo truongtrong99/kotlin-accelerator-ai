@@ -36,11 +36,6 @@ class SplashViewModel(
     }
 
     private fun startLoading() {
-        // Non-blocking remote config fetch — app works with defaults if this fails
-        viewModelScope.launch(Dispatchers.IO) {
-            remoteConfigManager.fetchAndActivate()
-        }
-
         viewModelScope.launch(Dispatchers.IO) {
             _loadingProgress.value = 0.0f
 

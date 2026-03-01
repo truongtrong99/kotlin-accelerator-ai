@@ -1,10 +1,10 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: February 14, 2026 | **Status**: Gemini Integration Complete, 11 modules, 261 files
-**Metrics**: 11 Gradle modules | 261 Kotlin files | 27,166 LOC source + 11,662 LOC tests
+**Last Updated**: March 1, 2026 | **Status**: WorkManager Charging Sync + ScopeQualifier Complete, 11 modules, 272 files
+**Metrics**: 11 Gradle modules | 272 Kotlin files | 27.5K LOC source + 11,662 LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0
-**Status**: Post-modularization complete - Feature modules with DI composition, cross-module navigation via FeatureNavigationRegistry
+**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0 | WorkManager 2.9.0
+**Status**: Fully modularized with DI composition, cross-module navigation, charging sync, qualified coroutine scopes
 
 ---
 
@@ -26,7 +26,7 @@ app/ (Entry point, bootstraps all modules)
       └─ leaderboard/
 ```
 
-### 1.2 Core Module (:core - 16 files, 736 LOC)
+### 1.2 Core Module (:core - 17 files, 795 LOC)
 
 **Responsibility**: Cross-cutting infrastructure, reusable across all modules
 
@@ -38,6 +38,7 @@ app/ (Entry point, bootstraps all modules)
 | **FeatureNavigationProvider** | Contract for feature navigation route registration |
 | **Routes** | Serializable route data classes (MenuRoute, GameRoute, etc) |
 | **QzDispatchers** | Testable coroutine dispatcher abstraction |
+| **ScopeQualifier** | Enum for SINGLETON vs FACTORY CoroutineScope qualification (NEW - Mar 1) |
 | **UseCase / FlowUseCase** | Base classes for business logic |
 | **Utilities** | DeviceIdProvider, NumberFormatting, BadgeType |
 
@@ -110,17 +111,19 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 - `ViewModel` classes: StateFlow-based state management
 - `Screen` composables: Pure UI rendering (no business logic)
 
-### 1.8 App Module (:app - 15 files, 825 LOC)
+### 1.8 App Module (:app - 17 files, 950 LOC)
 
-**Responsibility**: Application entry point, bootstrap, global routing
+**Responsibility**: Application entry point, bootstrap, global routing, background sync
 
 | Component | Purpose |
 |-----------|---------|
 | **LauncherActivity** | Android entry point, SplashScreen API, lifecycle management |
-| **App.kt** | Koin DI bootstrap, feature discovery via FeatureRegistry |
+| **App.kt** | Koin DI bootstrap, feature discovery via FeatureRegistry, sync scheduling |
 | **AppNavHost** | Master route registry, feature discovery, navigation callbacks |
 | **SplashRoute/ViewModel** | Loading screen, auth check, feature initialization |
 | **Notifications** | WorkManager daily quiz notifications, BigTextStyle formatting |
+| **ChargingSyncWorker** | 24h periodic sync on device charging (NEW - Mar 1) |
+| **ScheduleChargingSyncUseCase** | Schedules charging sync with network check (NEW - Mar 1) |
 
 ---
 
@@ -275,17 +278,18 @@ if (!session.isInitialized()) return  // Check instead of null
 
 ---
 
-## 6. Metrics (Feb 14, 2026)
+## 6. Metrics (Mar 1, 2026)
 
 | Metric | Value |
 |--------|-------|
 | **Gradle Modules** | 11 (app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 261 across all modules |
-| **Total LOC** | 27,166 source + 11,662 test |
+| **Kotlin Files** | 272 across all modules (11 more than Feb 14) |
+| **Total LOC** | 27.5K source + 11,662 test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
 | **Qzds Components** | 40+ |
 | **Test Files** | 41 files with 644 test methods |
 | **Audio Files** | 10 production files (1.8 MB) |
+| **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |
 
 ---

@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: February 14, 2026 (Gemini Integration Complete)
+**Date**: March 1, 2026 (Gemini + WorkManager Charging Sync + ScopeQualifier)
 **Architecture**: Modular MVVM + Clean Architecture (11 Gradle modules, dynamic feature loading)
 **UI**: 100% Jetpack Compose 2026.01.00 (40+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Tests**: 644 methods | **Status**: Production-ready
+**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 644 methods | **Status**: Production-ready
 
 ---
 
@@ -195,6 +195,97 @@ Try primary provider (Gemini with Remote Config) → Fall back to local provider
   ↓
 Return hint string for UI display
 ```
+
+### 2.3 Background Sync Architecture (WorkManager - NEW Mar 1)
+
+**Two-tier WorkManager strategy**:
+
+```
+┌─────────────────────────────────────────┐
+│ WorkManager Tasks                       │
+├─────────────────────────────────────────┤
+│ ┌───────────────────────────────────┐   │
+│ │ DailyQuizWorker (Daily, 8 PM)    │   │
+│ │ - Show question notification     │   │
+│ │ - No network constraint          │   │
+│ │ - Reschedule on boot             │   │
+│ └───────────────────────────────────┘   │
+│                                         │
+│ ┌───────────────────────────────────┐   │
+│ │ ChargingSyncWorker (24h, Charging)│   │
+│ │ - Sync user profile to backend    │   │
+│ │ - Requires: Charging + Network    │   │
+│ │ - Retry on next charge cycle      │   │
+│ └───────────────────────────────────┘   │
+└─────────────────────────────────────────┘
+        ↓
+SyncManager.syncUserProfile()
+        ↓
+Supabase (remote merge)
+```
+
+**Charging Sync Flow** (ScheduleChargingSyncUseCase → ChargingSyncWorker):
+
+1. **Trigger**: Device plugged into AC + network available
+2. **Frequency**: Max 24-hour intervals (WorkManager enforced minimum)
+3. **Sync**: Local profile → Supabase with conflict resolution
+4. **Failure**: Auto-retry next charge cycle (no immediate retry)
+5. **Config**: Debug mode (5s delay) overrides 24h for testing
+
+**DI Pattern** (New syncModule):
+```kotlin
+val syncModule = module {
+    workerOf(::ChargingSyncWorker)
+    single { ScheduleChargingSyncUseCase(get()) }
+}
+```
+
+**Benefits**:
+- **Energy Efficient**: Piggybacks on charging (AC available)
+- **Network Aware**: Avoids cellular sync on metered networks
+- **Resilient**: Automatic retry without user intervention
+- **Debuggable**: 5-second override for testing
+- **Scalable**: Independent of user login state
+
+### 2.4 Qualified CoroutineScope Pattern (NEW Mar 1)
+
+**ScopeQualifier enum replaces GlobalScope**:
+
+```kotlin
+enum class ScopeQualifier : Qualifier {
+    SINGLETON,   // Long-lived app scope
+    FACTORY      // Use-case-scoped, fresh per injection
+}
+
+// DI bindings
+single<CoroutineScope>(ScopeQualifier.SINGLETON) {
+    CoroutineScope(SupervisorJob() + get<QzDispatchers>().main)
+}
+
+factory<CoroutineScope>(ScopeQualifier.FACTORY) {
+    CoroutineScope(SupervisorJob() + get<QzDispatchers>().main)
+}
+
+// Usage in SyncManager (long-lived service)
+class SyncManagerImpl(
+    @Qualifier(ScopeQualifier.SINGLETON) private val scope: CoroutineScope
+) : SyncManager {
+    // scope persists across multiple sync attempts
+}
+
+// Usage in ScheduleChargingSyncUseCase (short-lived use case)
+class ScheduleChargingSyncUseCase(
+    @Qualifier(ScopeQualifier.FACTORY) private val scope: CoroutineScope
+) {
+    // scope can be GC'd after use case execution
+}
+```
+
+**Benefits**:
+- **Memory Safe**: Explicit scope lifecycle prevents leaks
+- **Testable**: Inject mock scopes in unit tests
+- **Lifecycle Aware**: SINGLETON survives activity recreation, FACTORY scopes are ephemeral
+- **No GlobalScope**: Avoids uncontrolled background tasks
 
 **Benefits**:
 - **Decoupled**: Providers can be swapped (Gemini → OpenAI → Claude)

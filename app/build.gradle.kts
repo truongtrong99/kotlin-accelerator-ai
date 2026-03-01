@@ -43,7 +43,7 @@ android {
         debug {
             enableUnitTestCoverage = true
             // 30 seconds delay for testing notifications
-            buildConfigField("Long", "NOTIFICATION_INITIAL_DELAY_MS", "5_000L")
+            buildConfigField("Long", "NOTIFICATION_INITIAL_DELAY_MS", "60_000L")
         }
         release {
             isMinifyEnabled = false

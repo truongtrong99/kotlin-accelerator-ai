@@ -5,12 +5,13 @@ import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.notification.DailyNotificationScheduler
 import com.creative.aiquiz.notification.DailyQuizWorker
 import com.creative.aiquiz.notification.hasNotificationPermission
+import com.creative.aiquiz.sync.ChargingSyncWorker
 import com.creative.aiquiz.ui.launcher.splash.SplashViewModel
 // GameViewModel moved to :feature:game module
 // MenuViewModel moved to :feature:menu module
 // SettingViewModel moved to :feature:settings module
 import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.workmanager.dsl.workerOf
+import org.koin.androidx.workmanager.dsl.worker
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -32,7 +33,20 @@ val viewModelModule = module {
 }
 
 val notificationModule = module {
-    workerOf(::DailyQuizWorker)
+    worker<DailyQuizWorker> { params ->
+        DailyQuizWorker(
+            questionRepository = get(),
+            context = androidContext(),
+            params = params.get()
+        )
+    }
+    worker<ChargingSyncWorker> { params ->
+        ChargingSyncWorker(
+            syncManager = get(),
+            context = androidContext(),
+            params = params.get()
+        )
+    }
 
     single<NotificationScheduler> { DailyNotificationScheduler(androidContext()) }
 

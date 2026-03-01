@@ -27,27 +27,29 @@ class SyncManagerImpl(
 
     override suspend fun syncUserProfile() = withContext(dispatchers.io) {
         if (_syncState.value == SyncState.Syncing) {
-
+            Timber.tag(TAG).d("Sync already in progress, skipping new sync request")
             return@withContext
         }
-        val currentAuthState = authService.authState.first()
+        val currentAuthState = authService.loadAuthState()
+        Timber.tag(TAG).d("Starting user profile sync $currentAuthState")
         if (currentAuthState !is AuthState.Authenticated) {
+            Timber.tag(TAG).d("User not authenticated, skipping profile sync")
             return@withContext
         }
         val authUser = currentAuthState.user
+        Timber.tag(TAG).d("Auth user: $authUser")
         runCatching {
             _syncState.value = SyncState.Syncing
             val localProfile = localDataManager.userProfile.first()
+            Timber.tag(TAG).d("Fetched local profile: $localProfile")
             val remoteProfile = userService.fetchAppUser(authUser.uid)
+            Timber.tag(TAG).d("Fetched remote profile: $remoteProfile")
             val mergedProfile = mergeProfiles(authUser, localProfile, remoteProfile)
             Timber.tag(TAG).d("-------- Sync Details Start ------")
-            Timber.tag(TAG).d("Auth user: $authUser")
-            Timber.tag(TAG).d("Local profile: $localProfile")
-            Timber.tag(TAG).d("Remote profile: $remoteProfile")
             Timber.tag(TAG).d("Merged profile: $mergedProfile")
             Timber.tag(TAG).d("-------- Sync Details End ------")
             localDataManager.saveUserProfile(mergedProfile)
-            userService.upsertUser(mergedProfile.toUpsertUserRequest(authUuid = authUser.uid,))
+            userService.upsertUser(mergedProfile.toUpsertUserRequest(authUuid = authUser.uid))
         }.fold(
             {
                 Timber.tag(TAG).d("User profile sync successful")

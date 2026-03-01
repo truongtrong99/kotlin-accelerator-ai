@@ -101,7 +101,7 @@ class SyncManagerImplTest {
 
     @Test
     fun `syncUserProfile when not authenticated then does nothing`() = runTest {
-        every { mockAuthService.authState } returns flowOf(AuthState.Guest)
+        coEvery { mockAuthService.loadAuthState() } returns AuthState.Guest
 
         sut.syncUserProfile()
 
@@ -111,15 +111,17 @@ class SyncManagerImplTest {
 
     @Test
     fun `syncUserProfile when authenticated with remote profile then syncs successfully`() = runTest {
-        every { mockAuthService.authState } returns flowOf(AuthState.Authenticated(testAuthUser))
+        coEvery { mockAuthService.loadAuthState() } returns AuthState.Authenticated(testAuthUser)
         every { mockLocalDataManager.userProfile } returns flowOf(testLocalProfile)
         coEvery { mockUserService.fetchAppUser(testAuthUser.uid) } returns testRemoteProfile
         coEvery { mockLocalDataManager.saveUserProfile(any()) } returns Unit
         coEvery { mockUserService.upsertUser(any()) } returns Result.success(Unit)
 
-        sut.syncUserProfile()
-
         sut.syncState.test {
+            assertEquals(SyncState.Idle, awaitItem())
+
+            sut.syncUserProfile()
+
             assertEquals(SyncState.Success("Profile synced to server"), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -131,15 +133,17 @@ class SyncManagerImplTest {
 
     @Test
     fun `syncUserProfile when authenticated without remote profile then creates from local`() = runTest {
-        every { mockAuthService.authState } returns flowOf(AuthState.Authenticated(testAuthUser))
+        coEvery { mockAuthService.loadAuthState() } returns AuthState.Authenticated(testAuthUser)
         every { mockLocalDataManager.userProfile } returns flowOf(testLocalProfile)
         coEvery { mockUserService.fetchAppUser(testAuthUser.uid) } returns null
         coEvery { mockLocalDataManager.saveUserProfile(any()) } returns Unit
         coEvery { mockUserService.upsertUser(any()) } returns Result.success(Unit)
 
-        sut.syncUserProfile()
-
         sut.syncState.test {
+            assertEquals(SyncState.Idle, awaitItem())
+
+            sut.syncUserProfile()
+
             assertEquals(SyncState.Success("Profile synced to server"), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -150,13 +154,15 @@ class SyncManagerImplTest {
 
     @Test
     fun `syncUserProfile when sync fails then emits Error state`() = runTest {
-        every { mockAuthService.authState } returns flowOf(AuthState.Authenticated(testAuthUser))
+        coEvery { mockAuthService.loadAuthState() } returns AuthState.Authenticated(testAuthUser)
         every { mockLocalDataManager.userProfile } returns flowOf(testLocalProfile)
         coEvery { mockUserService.fetchAppUser(any()) } throws RuntimeException("Network error")
 
-        sut.syncUserProfile()
-
         sut.syncState.test {
+            assertEquals(SyncState.Idle, awaitItem())
+
+            sut.syncUserProfile()
+
             val state = awaitItem()
             assertTrue(state is SyncState.Error)
             assertEquals("Network error", (state as SyncState.Error).message)
@@ -166,7 +172,7 @@ class SyncManagerImplTest {
 
     @Test
     fun `syncUserProfile when transitions through states then emits Success after Idle`() = runTest {
-        every { mockAuthService.authState } returns flowOf(AuthState.Authenticated(testAuthUser))
+        coEvery { mockAuthService.loadAuthState() } returns AuthState.Authenticated(testAuthUser)
         every { mockLocalDataManager.userProfile } returns flowOf(testLocalProfile)
         coEvery { mockUserService.fetchAppUser(testAuthUser.uid) } returns testRemoteProfile
         coEvery { mockLocalDataManager.saveUserProfile(any()) } returns Unit

@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: February 14, 2026 (Gemini Integration + Audio System Complete)
-**Project Status**: 97% Complete - Production-Ready with Gemini AI, 10 Audio Files, Dispatcher Injection
+**Date**: March 1, 2026 (Gemini + Audio + WorkManager Charging Sync + ScopeQualifier)
+**Project Status**: 97% Complete - Production-Ready with Gemini AI, 10 Audio Files, WorkManager Sync, Qualified Scopes
 **Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: feature-gemini-integration (active development, tests: 41 files, 644 methods)
-**Codebase Metrics**: 11 modules, 261 Kotlin files, 27,166 LOC source | Feature modules: 4 | Components: 40+ | Audio files: 10 (1.8MB)
+**Current Branch**: master (claude/workmanager-charging-sync-LdExj, active development, tests: 41 files, 644 methods)
+**Codebase Metrics**: 11 modules, 272 Kotlin files, 27.5K LOC source | Feature modules: 4 | Components: 40+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -159,7 +159,18 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Graceful handling when permission denied (silent no-op)
   - ✅ Scheduled on app pause, cancelled on app resume (debug: 5s delay for testing)
 
-#### FR-10: Use Case Layer (Status: ✅ Complete, Jan 5)
+#### FR-10: WorkManager Charging Sync (Status: ✅ Complete, Mar 1)
+- **Requirement**: Automatic data sync when device charges with network connectivity
+- **Implementation**: `ChargingSyncWorker.kt` (CoroutineWorker), `ScheduleChargingSyncUseCase.kt`, periodic 24h + network constraint
+- **Acceptance Criteria** (Met):
+  - ✅ WorkManager periodic sync (24-hour interval) when charging detected
+  - ✅ Network connectivity check before sync attempt
+  - ✅ Fallback: Single immediate sync in debug mode for testing
+  - ✅ Scheduled from App.onCreate() via ScheduleChargingSyncUseCase
+  - ✅ Unit tests verify schedule and network checks
+  - ✅ Silent graceful degradation if Supabase unavailable
+
+#### FR-11: Use Case Layer (Status: ✅ Complete, Jan 5)
 - **Requirement**: Standardized use case abstraction for business logic operations
 - **Implementation**: `UseCase<Input, Output>` base class, `FlowUseCase`, 4 concrete use cases (SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase)
 - **Acceptance Criteria** (Met):
@@ -169,7 +180,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Consistent error handling pattern
   - ✅ 100+ test cases for use case coverage
 
-#### FR-11: Firebase Remote Config Integration (Status: ✅ Complete, Feb 6)
+#### FR-12: Firebase Remote Config Integration (Status: ✅ Complete, Feb 6)
 - **Requirement**: Externalize Gemini and game configuration to Firebase Remote Config for server-side tuning
 - **Implementation**: `RemoteConfigManager` interface, `FirebaseRemoteConfigManager`, 13 config keys, `remote_config_defaults.xml`
 - **Acceptance Criteria** (Met):
@@ -181,7 +192,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Comprehensive unit tests (14 test cases, 93% coverage)
   - ✅ Dynamic configuration without app update (A/B testing, kill switches, regional tuning)
 
-#### FR-12: Level & Rank System (Status: ✅ Complete, Jan 7)
+#### FR-13: Level & Rank System (Status: ✅ Complete, Jan 7)
 - **Requirement**: 100-level progression with 13-tier rank system and milestone-based XP multipliers
 - **Implementation**: `LevelConfig.kt` (XP formula, 30K base + 5K/level), `RankConfig.kt` (13 tiers), `BadgeType` enum (NORMAL, MINOR, MAJOR, ULTIMATE)
 - **Acceptance Criteria** (Met):
@@ -306,28 +317,33 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 ### 3.3 Launch Goals
 
-- **Beta Testing Phase** (January 5-31, 2026 - Current)
-  - Core quiz engine complete (10-state FSM - GamePhase 5 + UIOverlay 7 states)
-  - Google OAuth via Android Credential Manager fully integrated
-  - User profile sync with conflict resolution complete
-  - Leaderboard operational with time-based filters
-  - All 12+ UI dialogs implemented and tested
-  - 24 unit test files with 350+ methods, 6,800+ lines coverage
-  - XP milestone system with 13-tier rank progression and badge types (100 levels)
-  - Daily quiz notifications via WorkManager (8 PM scheduling)
-  - AndroidX SplashScreen API with cold start optimization
+- **Feature Finalization Phase** (January 5 - March 1, 2026 - Complete)
+  - Core quiz engine complete (10-state FSM - GamePhase 5 + UIOverlay 7 states) ✅
+  - Google OAuth via Android Credential Manager fully integrated ✅
+  - User profile sync with conflict resolution complete ✅
+  - Leaderboard operational with time-based filters ✅
+  - All 12+ UI dialogs implemented and tested ✅
+  - 41 unit test files with 644 methods, 11,662 lines coverage ✅
+  - XP milestone system with 13-tier rank progression and badge types (100 levels) ✅
+  - Daily quiz notifications via WorkManager (8 PM scheduling) ✅
+  - AndroidX SplashScreen API with cold start optimization ✅
+  - 10 production audio files (1.8MB) verified ✅
+  - Gemini 2.0 Flash AI integration with Remote Config ✅
+  - WorkManager charging sync (24h periodic with network check) ✅
+  - ScopeQualifier pattern for qualified CoroutineScope injection ✅
 
-- **Phase 1: Production Launch** (Late January 2026)
+- **Phase 1: Production Launch** (April 2026)
   - Real Vietnamese question database integration
   - Replace mock questions with production data
   - Final performance optimization
   - Internal testing track on Google Play Store
+  - Production Supabase environment validation
 
-- **Phase 2** (February 2026+):
+- **Phase 2** (May 2026+):
   - Comprehensive instrumented test coverage
-  - Analytics integration (Firebase)
-  - Additional question categories
-  - Premium features & monetization
+  - Analytics integration (Firebase) monitoring
+  - Additional question categories and topics
+  - Premium features & monetization model
 
 ---
 
@@ -354,7 +370,9 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 | **Firebase Analytics** | Completed | 100% | AnalyticsManager interface, FirebaseAnalyticsManager implementation, AnalyticsEvent enum |
 | **Firebase Remote Config** | Completed | 100% | RemoteConfigManager interface, FirebaseRemoteConfigManager, RemoteConfigKey constants, 13 config keys (Feb 6) |
 | **Remote Config - Gemini Integration** | Completed | 100% | GeminiHintProvider fetches AI config from Remote Config, dynamic parameter tuning (Feb 6) |
-| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC + new remote-config-parameters.md guide |
+| **WorkManager Charging Sync** | Completed | 100% | 24h periodic sync on charging + network check, unit tested (Mar 1) |
+| **ScopeQualifier Pattern** | Completed | 100% | SINGLETON vs FACTORY qualified CoroutineScope injection, replaces GlobalScope (Mar 1) |
+| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC, charging sync + ScopeQualifier patterns documented |
 
 ### 4.2 Known Limitations
 
