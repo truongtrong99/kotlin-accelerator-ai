@@ -1,10 +1,10 @@
 # Millionaire AI Quiz - Design Guidelines
 
-**Last Updated**: February 12, 2026
-**Design System**: Material Design 3 + Haze Glassmorphism + AI Assistant Dialog
-**Framework**: Jetpack Compose 2026.01.00 (UI Layer: 100+ Compose files, 12,000+ LOC, 40+ Qzds components)
-**UI Files**: 100+ Compose files (5 screens, 10+ dialogs including AIAssistantDialog, 40+ components)
-**Recent**: AI Assistant Dialog with loading state and confidence badge, overlay refactors, comprehensive UI testing
+**Last Updated**: March 4, 2026
+**Design System**: Material Design 3 + Haze Glassmorphism + AI Assistant Dialog + Email Auth Dialogs
+**Framework**: Jetpack Compose 2026.01.00 (55+ Qzds components)
+**UI Files**: 100+ Compose files (5 screens, 12+ dialogs including email auth dialogs, 55+ components)
+**Recent**: Email auth multi-step dialogs (sign-in/sign-up/forgot-password/OTP/reset), Update Password in Menu sign-out dialog, @Stable dialog state, Forgot Password loading state
 
 ---
 
@@ -55,7 +55,7 @@ QzdsAudiencePollDialog  // Audience vote distribution
 QzdsGameResultDialog    // Win/loss result screen
 ```
 
-### 2.2 Core Components (40+ Total)
+### 2.2 Core Components (55+ Total)
 
 #### Input Components
 - **QzdsGameButton**: Primary action button with ripple effect
@@ -176,6 +176,32 @@ QzdsGameResultDialog    // Win/loss result screen
 - Final score + money earned
 - Next/Retry/Home buttons
 - Animation: Scale-in + fade
+
+### 4.5 Email Auth Dialog (`QzdsEmailAuthDialog` - Mar 2026)
+
+Multi-step form hosted in a single dialog with animated step transitions:
+
+| Step | Component | Purpose |
+|------|-----------|---------|
+| **Sign In** | `QzdsSignInFields` | Email + password fields, Forgot Password link |
+| **Sign Up** | `QzdsSignUpFields` | Email + password + confirm password |
+| **Forgot Password** | `QzdsForgotPasswordFields` | Email field, submit sends OTP |
+| **Verify OTP** | `QzdsVerifyOtpFields` | 6-digit OTP code entry |
+| **Reset Password** | `QzdsResetPasswordFields` | New password + confirm |
+
+**Loading State Pattern**: Forgot Password submit button dims text (50% alpha) when request in flight to indicate disabled state without using a boolean flag on the button.
+
+**Error Display**: Auth errors shown inline below the relevant field using `AuthErrorMapper` output.
+
+### 4.6 Sign-Out Confirm Dialog (`QzdsSignOutConfirmDialog` - Mar 2026)
+
+Shown when authenticated user taps sign-out in Menu:
+- Confirmation prompt text
+- "Update Password" option visible only for email-authenticated users (`AuthUser.hasEmailProvider == true`)
+- "Sign Out" confirm button
+- "Cancel" dismiss button
+
+**Update Password Dialog** (`QzdsUpdatePasswordDialog`): Current password (if applicable) + new password + confirm. Accessed from sign-out confirm dialog for email users.
 
 ---
 

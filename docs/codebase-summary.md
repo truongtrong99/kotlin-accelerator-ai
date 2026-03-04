@@ -1,10 +1,10 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: March 1, 2026 | **Status**: WorkManager Charging Sync + ScopeQualifier Complete, 11 modules, 272 files
-**Metrics**: 11 Gradle modules | 272 Kotlin files | 27.5K LOC source + 11,662 LOC tests
+**Last Updated**: March 4, 2026 | **Status**: Email Auth Complete, 11 modules, 299 files
+**Metrics**: 11 Gradle modules | 299 Kotlin files | ~30K LOC source + 11,662 LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0 | WorkManager 2.9.0
-**Status**: Fully modularized with DI composition, cross-module navigation, charging sync, qualified coroutine scopes
+**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0 | Firebase BOM 34.8.0
+**Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes
 
 ---
 
@@ -57,17 +57,19 @@ app/ (Entry point, bootstraps all modules)
 | **AI Hint Service** | AIHintServiceImpl, GeminiHintProvider (Ktor REST), LocalHintProvider fallback |
 | **AI Models** | GeminiHintRequest, GeminiHintResponse with token counting & usage metadata |
 
-### 1.4 Domain Module (:domain - 20 files, 1,043 LOC)
+### 1.4 Domain Module (:domain - 30 files, ~1,500 LOC)
 
-**Responsibility**: Business logic, state machines, managers
+**Responsibility**: Business logic, use cases, auth error handling
 
 | Component | Purpose |
 |-----------|---------|
 | **GameManager** | Core game orchestration (GamePhase FSM, state coordination) |
 | **UserProfileManager** | Profile, XP, levels, ranks |
-| **AuthService** | Google OAuth + Supabase integration |
+| **AuthService** | Google OAuth + Supabase integration (Google + email/password) |
 | **SyncManager** | Local/remote profile synchronization |
 | **LifelineHelper** | 50:50, Audience Poll, AI Assistant logic |
+| **AuthErrorMapper** | Maps Supabase errors to user-friendly strings |
+| **Email Auth Use Cases** | SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase |
 
 ### 1.5 Theme Module (:theme - 5 files, 373 LOC)
 
@@ -80,9 +82,9 @@ app/ (Entry point, bootstraps all modules)
 | **Dimens** | Spacing, padding, sizes |
 | **Compose Theme** | Application theme setup |
 
-### 1.6 UI Components Module (:ui-components - 47 files, 4,845 LOC)
+### 1.6 UI Components Module (:ui-components - 58 files, ~5,800 LOC)
 
-**Responsibility**: 40+ reusable Qzds* components used by all features
+**Responsibility**: 55+ reusable Qzds* components used by all features
 
 | Category | Count | Examples |
 |----------|-------|----------|
@@ -91,18 +93,19 @@ app/ (Entry point, bootstraps all modules)
 | **Cards** | 2 | QzdsCard, QzdsOptionCard |
 | **Text** | 3 | QzdsAnimatedText, QzdsMoneyCounter, QzdsTimer |
 | **Effects** | 5 | QzdsGlitchEffect, animations, sync indicator |
+| **Auth Components** | 15+ | QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, QzdsForgotPasswordFields, QzdsResetPasswordFields, QzdsEmailAuthDialog, QzdsSignOutConfirmDialog |
 | **Other** | 25+ | Modal, overlay, dialog, utility components |
 
 ### 1.7 Feature Modules (feature/game|menu|settings|leaderboard)
 
 Each feature module follows a consistent pattern with autonomous DI & navigation:
 
-| Feature | Files | LOC | Key Responsibility |
-|---------|-------|-----|-------------------|
-| **game** | 68 | 12,836 | Game orchestration, FSM (GamePhase 5 states + UIOverlay 7 states), AI assistant dialog, 10+ dialogs, tests |
-| **menu** | 10 | 1,056 | Quiz selection, Google OAuth, main navigation hub |
-| **settings** | 9 | 638 | Preferences, permissions, audio/notification toggles |
-| **leaderboard** | 5 | 303 | Rankings display, profile cards |
+| Feature | Files | Key Responsibility |
+|---------|-------|-------------------|
+| **game** | ~68 | Game orchestration, FSM (GamePhase + UIOverlay), AI assistant dialog, 10+ dialogs, tests |
+| **menu** | 10 | Quiz selection, Google OAuth + email auth, main navigation hub, @Stable MenuDialogState |
+| **settings** | 10 | Preferences, permissions, audio/notification toggles |
+| **leaderboard** | 5 | Rankings display, profile cards |
 
 **Feature Module Pattern**:
 - `FeatureModuleInitializer`: Provides Koin modules for feature dependencies
@@ -186,9 +189,9 @@ val featureNavigationProviders = FeatureNavigationRegistry
 
 ### 2.3 Dual FSM (State Management)
 
-**GamePhase** (5 core logic states):
+**GamePhase** (6 core logic states):
 ```
-NotStarted → Loaded → Playing → Answered(wasCorrect) → GameOver
+NotStarted → Loaded → Playing → Answered(selectedAnswer, isCorrect, revealState) → GameOver(finalAmount) | Victory(totalAmount)
 ```
 
 **UIOverlay** (7 presentation states):
@@ -278,16 +281,16 @@ if (!session.isInitialized()) return  // Check instead of null
 
 ---
 
-## 6. Metrics (Mar 1, 2026)
+## 6. Metrics (Mar 4, 2026)
 
 | Metric | Value |
 |--------|-------|
 | **Gradle Modules** | 11 (app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 272 across all modules (11 more than Feb 14) |
-| **Total LOC** | 27.5K source + 11,662 test |
+| **Kotlin Files** | 299 across all modules (27 more than Mar 1) |
+| **Total LOC** | ~30K source + 11,662 test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
-| **Qzds Components** | 40+ |
-| **Test Files** | 41 files with 644 test methods |
+| **Qzds Components** | 55+ (includes 15+ email auth components) |
+| **Test Files** | 48 files |
 | **Audio Files** | 10 production files (1.8 MB) |
 | **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |

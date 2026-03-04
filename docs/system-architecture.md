@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: March 1, 2026 (Gemini + WorkManager Charging Sync + ScopeQualifier)
+**Date**: March 4, 2026 (Email Auth + @Stable + Memoized Callbacks)
 **Architecture**: Modular MVVM + Clean Architecture (11 Gradle modules, dynamic feature loading)
-**UI**: 100% Jetpack Compose 2026.01.00 (40+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 644 methods | **Status**: Production-ready
+**UI**: 100% Jetpack Compose 2026.01.00 (55+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
+**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 644+ methods | **Status**: Production-ready
 
 ---
 
@@ -126,8 +126,10 @@ when (val dialog = uiState.dialog) {
 |-----------|--------|-----------|
 | **GameManager** | domain + feature/game | GameManagerImpl (~560 LOC), AnswerProcessor (119 LOC), dual FSM |
 | **UserProfileManager** | domain | Profiles, levels (100-level ladder), ranks (13-tier system) |
-| **AuthService** | domain | Google OAuth, Supabase integration |
+| **AuthService** | domain | Google OAuth + email/password Supabase integration |
 | **SyncManager** | domain | Local/remote sync, timestamp-based conflict resolution |
+| **Email Auth Use Cases** | domain | SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase |
+| **AuthErrorMapper** | domain | Maps Supabase error messages to user-friendly strings |
 | **LifelineHelper** | feature/game | 50:50, Audience Poll, AI Assistant logic |
 | **QuestionRepository** | data | Question fetching, difficulty-based selection |
 | **LeaderboardManager** | data | Rankings, time-based aggregation |
@@ -281,20 +283,53 @@ class ScheduleChargingSyncUseCase(
 }
 ```
 
-**Benefits**:
-- **Memory Safe**: Explicit scope lifecycle prevents leaks
-- **Testable**: Inject mock scopes in unit tests
-- **Lifecycle Aware**: SINGLETON survives activity recreation, FACTORY scopes are ephemeral
-- **No GlobalScope**: Avoids uncontrolled background tasks
+**Benefits**: Memory-safe explicit scope lifecycle, testable via DI, no GlobalScope, SINGLETON for long-lived services / FACTORY for use cases. AI hint providers decoupled (Gemini → fallback), Remote Config-driven parameters, resilient with automatic fallback.
 
-**Benefits**:
-- **Decoupled**: Providers can be swapped (Gemini → OpenAI → Claude)
-- **Testable**: LocalHintProvider enables offline testing, mock tests
-- **Resilient**: Automatic fallback if Gemini API fails or key missing
-- **Dynamic Configuration**: Adjust Gemini parameters via Firebase Remote Config without app update
-- **Server-Driven**: Enable/disable AI hints, tune model behavior, adjust timeouts per region
+### 2.3.1 Email Auth Architecture (Mar 2026)
 
-### 2.3 Core Module (:core)
+**Flow** (menu feature → domain use cases → AuthService → Supabase):
+
+```
+User taps Email Sign In → MenuViewModel.signInEmail(email, password)
+  ↓
+SignInWithEmailUseCase.execute(email, password)
+  ↓
+AuthService.signInWithEmail(email, password)
+  ↓
+Supabase auth-kt → session established
+  ↓
+On error: AuthErrorMapper.mapAuthError(throwable) → user-friendly string
+```
+
+**Forgot Password Flow**:
+```
+User taps Forgot Password → ResetPasswordUseCase.execute(email)
+  ↓
+Supabase sends OTP to email
+  ↓
+User enters OTP → VerifyRecoveryOtpUseCase.execute(email, token)
+  ↓
+User sets new password → UpdatePasswordUseCase.execute(password, confirmPassword)
+```
+
+**Auth UI Components** (ui-components module):
+- `QzdsEmailAuthDialog` - Hosts the multi-step auth form
+- `QzdsEmailAuthForm` - Container switching between sign-in/sign-up/forgot-password/verify-otp
+- `QzdsSignInFields` - Email + password fields + Forgot Password button
+- `QzdsSignUpFields` - Email + password + confirm password fields
+- `QzdsForgotPasswordFields` - Email field for reset request
+- `QzdsVerifyOtpFields` - OTP code entry
+- `QzdsResetPasswordFields` - New password + confirm
+- `QzdsUpdatePasswordDialog` - Change password from menu (authenticated users)
+- `QzdsSignOutConfirmDialog` - Sign-out confirmation with Update Password option
+
+**Update Password Location**: Moved from Settings to the Menu sign-out dialog. Authenticated email users see "Update Password" option before confirming sign-out.
+
+**Compose Performance Additions** (Mar 2026):
+- `@Stable` annotations on `MenuDialogState` and `UserProfile` → tells Compose these are stable types, skips unnecessary recompositions
+- Memoized callbacks in `MenuRoute` via `remember { ::methodName }` pattern → prevents lambda recreation on recomposition
+
+### 2.3.2 Core Module (:core)
 
 **Key Components**:
 - `FeatureRegistry`: Reflection-based discovery of feature DI initializers
@@ -304,7 +339,7 @@ class ScheduleChargingSyncUseCase(
 - `QzDispatchers`: Testable coroutine dispatcher abstraction
 - `UseCase / FlowUseCase`: Base classes for business logic
 
-### 2.4 Koin Multi-Module Composition
+### 2.3.3 Koin Multi-Module Composition
 
 **Bootstrap** (App.kt):
 ```
@@ -317,7 +352,7 @@ coreModule → dataModule → domainModule → viewModelModule
 - Loaded at app startup via reflection (graceful failure if missing)
 - Enables dynamic feature toggling and code splitting
 
-### 2.5 Data Layer (:data module)
+### 2.3.4 Data Layer (:data module)
 
 **Local** (DataStore - encrypted):
 - User profile (uid, email, level, xp, avatar)
@@ -338,7 +373,7 @@ coreModule → dataModule → domainModule → viewModelModule
   - App config: `MINIMUM_APP_VERSION`, `FORCE_UPDATE_MESSAGE`
   - Defaults in `remote_config_defaults.xml` (data module resources)
 
-### 2.6 Native Security Layer (Optional - :secrets module)
+### 2.3.5 Native Security Layer (Optional - :secrets module)
 
 **Architecture**:
 ```
@@ -376,17 +411,22 @@ Kotlin: Supabase URL, Key, Google Client ID
 
 ## 3. State Management (Dual FSM Pattern - Jan 2026)
 
-### 3.1 GamePhase (5 Core Logic States)
+### 3.1 GamePhase (6 Core Logic States)
 
-Controls actual game progression (~5 changes per game):
+Controls actual game progression (~5-6 changes per game):
 
 ```kotlin
 sealed class GamePhase {
     data object NotStarted : GamePhase()      // Initial
     data object Loaded : GamePhase()          // Questions loaded
     data object Playing : GamePhase()         // Awaiting answer
-    data class Answered(val wasCorrect: Boolean) : GamePhase()  // Answer revealed
-    data object GameOver : GamePhase()        // Game ended
+    data class Answered(
+        val selectedAnswer: String,
+        val isCorrect: Boolean,
+        val revealState: AnswerRevealState
+    ) : GamePhase()                           // Answer revealed
+    data class GameOver(val finalAmount: Long) : GamePhase()  // Game ended (wrong answer)
+    data class Victory(val totalAmount: Long) : GamePhase()   // All questions correct
 }
 ```
 
@@ -737,36 +777,15 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ---
 
-## 11. Recent Improvements (Jan 11 - Feb 14, 2026)
+## 11. Recent Changes (Mar 2026 - Email Auth Branch)
 
-**Gemini AI Integration** (Feb 2-12, 2026):
-- GeminiHintProvider with Ktor REST client, 1 retry, model=gemini-2.0-flash
-- API key migrated from JNI secrets to Firebase Remote Config
-- Token counting & usage metadata (prompt/candidate/total token tracking)
-- AIAssistantDialog with loading state, confidence badge, error handling
-- Dispatcher injection for testability, comprehensive 21 test cases
-- Template validation with {question} & {options} placeholders
-- Confidence range 75-95% (primary), 50-70% (fallback)
-
-**Audio System Completion** (Feb 2026):
-- 10 production audio files (1.8 MB total)
-- Real MP3s: answer_correct (34KB), answer_wrong (27KB), timer_warning (131KB), victory (73KB), game_over (39KB), lifeline_used (34KB), button_click (24KB), answer_selected (24KB), background_music (453KB), home_theme (453KB), level_up (38KB), question_opening (67KB)
-- SoundPool + MediaPlayer architecture proven production-ready
-
-**Dispatcher Injection Pattern** (Feb 6, 2026):
-- QzDispatchers abstraction now injectable to all coroutine-based services
-- Enables deterministic test execution without TestDispatchers
-- Applied to AI service, Gemini provider, game timers
-
-**Daily Notifications** (Jan 8-13, 2026):
-- Full WorkManager integration with DailyQuizWorker
-- 8 PM scheduling with debug 5-second override
-- Question content in BigTextStyle notification body
-- Runtime permission handling for API 33+
-
-**SplashScreen API** (Jan 11-12, 2026):
-- AndroidX SplashScreen cold start optimization
-- Pre-Android 12 centered icon support
+- **Email/Password Auth**: Full sign-in, sign-up, forgot password, OTP verify, update password flows
+- **5 new use cases**: SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
+- **AuthErrorMapper**: Maps Supabase errors to user-friendly strings (domain module)
+- **15+ auth UI components**: QzdsEmailAuthDialog, QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, etc.
+- **Update Password relocated**: From Settings screen to Menu sign-out dialog
+- **@Stable annotations**: MenuDialogState, UserProfile marked @Stable for Compose performance
+- **Memoized callbacks**: MenuRoute uses `remember { ::methodName }` pattern
 
 ## 12. Future Improvements
 
@@ -774,7 +793,6 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 - Performance profiling (battery, memory)
 - Accessibility audit (WCAG AA)
 - Real Vietnamese question database
-- Real audio file replacements
 - Push notifications for game events
 - In-app notification center
 

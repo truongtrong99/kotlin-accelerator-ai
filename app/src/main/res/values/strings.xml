@@ -37,9 +37,10 @@
     <string name="congratulations">Congratulations!</string>
     <string name="grand_prize_winner">Grand Prize Winner!</string>
     <string name="you_won">You Won</string>
+    <string name="sign_in_with_email">Sign in with Email</string>
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="sync_your_progress">Sync Your Progress</string>
-    <string name="sync_progress_message">Sign in with Google to sync your game progress across devices and compete on the global leaderboard.</string>
+    <string name="sync_progress_message">Sign in to sync your game progress across devices and compete on the global leaderboard.</string>
     <string name="continue_as_guest">Continue as Guest</string>
     <string name="tap_to_sign_in">Tap to sign in</string>
     <string name="sign_in_failed_tap_retry">Sign-in failed. Tap to retry</string>

@@ -10,4 +10,5 @@ data class AuthUser(
     val email: String,
     val displayName: String,
     val photoUrl: String,
+    val hasEmailProvider: Boolean = false,
 )

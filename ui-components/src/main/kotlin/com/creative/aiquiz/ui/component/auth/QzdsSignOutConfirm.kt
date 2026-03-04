@@ -34,6 +34,7 @@ import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.theme.Black600
+import com.creative.aiquiz.theme.Blue500
 import com.creative.aiquiz.theme.Green500
 import com.creative.aiquiz.theme.Purple500
 import com.creative.aiquiz.theme.IconSizeSmallPlus
@@ -59,6 +60,7 @@ fun QzdsSignOutConfirm(
     modifier: Modifier,
     uiState: QzdsSignOutConfirmUiState,
     onConfirm: () -> Unit = {},
+    onUpdatePassword: () -> Unit = {},
     onCancel: () -> Unit = {}
 ) {
     Box(modifier.padding(SpaceSmall)) {
@@ -179,6 +181,22 @@ fun QzdsSignOutConfirm(
                                 modifier = Modifier.size(48.dp)
                             )
                         } else {
+                            if (uiState.isEmailAuthenticated) {
+                                QzdsGameButton(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(IconSizeXXL),
+                                    QzdsGameButtonUiState(
+                                        text = "UPDATE PASSWORD",
+                                        iconUrl = null,
+                                        iconRes = null,
+                                        color = Blue500,
+                                        textGlow = false
+                                    )
+                                ) {
+                                    onUpdatePassword.invoke()
+                                }
+                            }
 
                             QzdsGameButton(
                                 Modifier

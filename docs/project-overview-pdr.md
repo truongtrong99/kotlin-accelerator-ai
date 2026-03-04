@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: March 1, 2026 (Gemini + Audio + WorkManager Charging Sync + ScopeQualifier)
-**Project Status**: 97% Complete - Production-Ready with Gemini AI, 10 Audio Files, WorkManager Sync, Qualified Scopes
+**Date**: March 4, 2026 (Email Auth + @Stable + Memoized Callbacks)
+**Project Status**: 98% Complete - Email/Password auth, Gemini AI, 10 Audio Files, WorkManager Sync, Qualified Scopes
 **Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: master (claude/workmanager-charging-sync-LdExj, active development, tests: 41 files, 644 methods)
-**Codebase Metrics**: 11 modules, 272 Kotlin files, 27.5K LOC source | Feature modules: 4 | Components: 40+ | Audio files: 10 (1.8MB)
+**Current Branch**: claude/supabase-email-auth-SekDz (299 files, 51 files changed vs master)
+**Codebase Metrics**: 11 modules, 299 Kotlin files, ~30K LOC source | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -44,18 +44,18 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 ### 2.0 Module Breakdown
 
-| Module | Files | LOC | Responsibility |
-|--------|-------|-----|-----------------|
-| **app** | 15 | 825 | Entry point, DI bootstrap, feature discovery |
-| **core** | 16 | 736 | Infrastructure (DI, navigation, dispatchers) |
-| **data** | 66 | 4,513 | Repositories, Supabase client, DataStore, Firebase services (Analytics, Remote Config) |
-| **domain** | 20 | 1,043 | Business logic (managers, services) |
-| **theme** | 5 | 371 | Material 3 design system |
-| **ui-components** | 47 | 4,845 | 40+ Qzds* reusable components |
-| **feature/game** | 68 | 12,836 | Game FSM, lifelines, dialogs, tests |
-| **feature/menu** | 10 | 1,056 | Menu, auth, navigation |
-| **feature/settings** | 9 | 638 | Settings, permissions |
-| **feature/leaderboard** | 5 | 303 | Rankings display |
+| Module | Files | Responsibility |
+|--------|-------|----------------|
+| **app** | 19 | Entry point, DI bootstrap, feature discovery |
+| **core** | 17 | Infrastructure (DI, navigation, dispatchers) |
+| **data** | 66 | Repositories, Supabase client, DataStore, Firebase services (Analytics, Remote Config) |
+| **domain** | 30 | Business logic, use cases (incl. 5 email auth use cases + AuthErrorMapper) |
+| **theme** | 5 | Material 3 design system |
+| **ui-components** | 58 | 55+ Qzds* reusable components (incl. 15+ email auth UI components) |
+| **feature/game** | ~68 | Game FSM, lifelines, dialogs, tests |
+| **feature/menu** | 10 | Menu, auth (Google + email), navigation, @Stable state |
+| **feature/settings** | 10 | Settings, permissions |
+| **feature/leaderboard** | 5 | Rankings display |
 
 ---
 
@@ -97,16 +97,19 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Ladder scrolls to current position in MoneyLadderDialog
 
 #### FR-4: User Authentication (Status: ✅ Complete)
-- **Requirement**: Google OAuth integration with Supabase backend
-- **Implementation**: `AuthServiceSupabaseImpl.kt` + Credential Manager 1.5.0
+- **Requirement**: Google OAuth + Email/Password authentication with Supabase backend
+- **Implementation**: `AuthServiceSupabaseImpl.kt` + Credential Manager 1.5.0 + 5 email auth use cases + AuthErrorMapper
 - **Acceptance Criteria** (Met):
   - ✅ Login via Google credential manager (no external browser)
   - ✅ Supabase OAuth session established via IDToken
   - ✅ User profile (uid, email, name, photo) extracted from JWT
   - ✅ Session persists via Supabase session management
   - ✅ Guest mode available for unauthenticated play
-  - Logout clears local session
-  - Error handling for network failures
+  - ✅ Email/password sign-in and sign-up
+  - ✅ Forgot password via OTP email flow (ResetPassword → VerifyOtp → UpdatePassword)
+  - ✅ AuthErrorMapper maps Supabase errors to user-friendly strings
+  - ✅ `AuthUser.hasEmailProvider` distinguishes email vs Google accounts
+  - ✅ Update Password accessible from menu sign-out dialog (email users only)
 
 #### FR-5: Data Persistence
 - **Requirement**: Local and remote data synchronization
@@ -192,6 +195,19 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ Comprehensive unit tests (14 test cases, 93% coverage)
   - ✅ Dynamic configuration without app update (A/B testing, kill switches, regional tuning)
 
+#### FR-14: Email/Password Authentication (Status: ✅ Complete, Mar 4)
+- **Requirement**: Full email auth flow alongside existing Google OAuth
+- **Implementation**: 5 use cases in domain module, AuthErrorMapper, 15+ UI components in ui-components module
+- **Acceptance Criteria** (Met):
+  - ✅ Email sign-in and sign-up with confirm password validation
+  - ✅ Forgot password via Supabase OTP email (3-step: request → verify → set new)
+  - ✅ AuthErrorMapper maps all Supabase error variants to user-friendly strings
+  - ✅ `QzdsEmailAuthDialog` multi-step form (sign-in / sign-up / forgot-password / verify-otp / reset)
+  - ✅ Update Password moved from Settings to Menu sign-out dialog (email users only)
+  - ✅ Forgot Password loading state dims button text while in progress
+  - ✅ `@Stable` on `MenuDialogState` and `UserProfile` for recomposition optimization
+  - ✅ Memoized callbacks in `MenuRoute` via `remember { ::method }` pattern
+
 #### FR-13: Level & Rank System (Status: ✅ Complete, Jan 7)
 - **Requirement**: 100-level progression with 13-tier rank system and milestone-based XP multipliers
 - **Implementation**: `LevelConfig.kt` (XP formula, 30K base + 5K/level), `RankConfig.kt` (13 tiers), `BadgeType` enum (NORMAL, MINOR, MAJOR, ULTIMATE)
@@ -268,7 +284,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 | **Target API Level** | 36 (Android 15) | Latest Material Design 3 |
 | **Compose BOM** | 2026.01.00 | Latest stable release |
 | **Kotlin Version** | 2.3.0 | Full coroutine support |
-| **Supabase SDK** | 3.2.6 | Production-ready backend |
+| **Supabase SDK** | 3.3.0 | Production-ready backend |
 | **CMake** | 4.1.2 (NDK r26) | Native library compilation |
 | **Memory Target** | < 300MB | Standard device capacity |
 
@@ -372,7 +388,9 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 | **Remote Config - Gemini Integration** | Completed | 100% | GeminiHintProvider fetches AI config from Remote Config, dynamic parameter tuning (Feb 6) |
 | **WorkManager Charging Sync** | Completed | 100% | 24h periodic sync on charging + network check, unit tested (Mar 1) |
 | **ScopeQualifier Pattern** | Completed | 100% | SINGLETON vs FACTORY qualified CoroutineScope injection, replaces GlobalScope (Mar 1) |
-| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC, charging sync + ScopeQualifier patterns documented |
+| **Email/Password Auth** | Completed | 100% | 5 use cases, AuthErrorMapper, 15+ UI components, OTP flow, Update Password in menu (Mar 4) |
+| **Compose Performance** | Completed | 100% | @Stable on MenuDialogState/UserProfile, memoized callbacks in MenuRoute (Mar 4) |
+| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC, email auth patterns documented |
 
 ### 4.2 Known Limitations
 

@@ -1,7 +1,9 @@
 package com.creative.aiquiz.domain.manage.user
 
+import androidx.compose.runtime.Stable
 import com.creative.aiquiz.domain.level.Rank
 
+@Stable
 data class UserProfile(
     val name: String,
     val level: Long,

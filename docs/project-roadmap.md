@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - Project Roadmap
 
-**Last Updated**: March 1, 2026 (Gemini + Audio + WorkManager Charging Sync + ScopeQualifier)
-**Current Status**: 97% Complete - All Core Features + Charging Sync, Production-Ready
-**Version**: 1.0.0-beta (master branch, claude/workmanager-charging-sync-LdExj, production candidate)
-**Recent Changes** (Feb 14 - Mar 1): WorkManager charging sync (24h + network check), ScopeQualifier pattern (SINGLETON/FACTORY CoroutineScope), 11 new files (272 total), ScheduleChargingSyncUseCase + ChargingSyncWorker, comprehensive documentation updates.
+**Last Updated**: March 4, 2026 (Email Auth + @Stable + Memoized Callbacks)
+**Current Status**: 98% Complete - Email Auth complete, Production-Ready
+**Version**: 1.0.0-beta (branch: claude/supabase-email-auth-SekDz, 51 files changed vs master)
+**Recent Changes** (Mar 1 → Mar 4): Email/password auth (5 use cases, AuthErrorMapper, 15+ UI components), Update Password moved to Menu sign-out dialog, @Stable on MenuDialogState/UserProfile, memoized callbacks in MenuRoute, 299 Kotlin files total.
 
 ---
 
@@ -13,7 +13,14 @@
 **Status**: 97% Complete (All features complete, ready for production testing phase)
 **Release Gate**: Gemini API tested, audio verified (10 files), charging sync implemented, ScopeQualifier pattern applied, 41 test files passing (644 methods)
 
-#### Completed Components (Mar 1, 2026 - Feature Finalization Complete)
+#### Completed Components (Mar 4, 2026 - Feature Finalization Complete)
+- **Email Auth (NEW - Mar 4)**:
+  - SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
+  - AuthErrorMapper maps Supabase errors to user-friendly strings
+  - 15+ UI components: QzdsEmailAuthDialog, QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsResetPasswordFields, QzdsForgotPasswordFields, QzdsUpdatePasswordDialog
+  - Update Password moved from Settings to Menu sign-out dialog (email users only)
+  - Forgot Password dims text when loading to indicate disabled state
+  - @Stable on MenuDialogState/UserProfile, memoized callbacks in MenuRoute
 - **WorkManager Charging Sync (NEW - Mar 1)**:
   - ChargingSyncWorker with 24h periodic + charging/network constraints
   - ScheduleChargingSyncUseCase for DI integration
@@ -70,7 +77,7 @@
 - Timer API standardization and simplified scope management
 
 #### Production Readiness (Feb 14, 2026 Status)
-- Codebase modularized: 11 modules, 261 Kotlin files, 27,166 LOC source
+- Codebase modularized: 11 modules, 299 Kotlin files, ~30K LOC source
 - Test suite comprehensive: 41 test files, 644 test methods, 11,662 test LOC
 - Gemini integration complete: Ktor REST client, token counting, confidence badges
 - Audio system production: 10 real MP3 files (1.8MB), all audio tested and working
@@ -252,13 +259,13 @@
 
 | Phase | Target Date | Version | Status |
 |-------|------------|---------|--------|
-| **Beta Testing + Agents** | Jan 5-31, 2026 | 1.0.0-alpha | Complete (Jan 22: Phase 01 ✅) |
-| **Agent Skills Development** | Jan 22-25, 2026 | 1.0.0-alpha | Complete (Jan 22: Phase 02 ✅) |
-| **Production Launch** | Late January 2026 | 1.0.0 | Ready - pending final QA |
-| **Analytics Sprint** | Early February 2026 | 1.1.0 | Planned |
-| **Features Sprint** | February 2026 | 1.2.0 | Planned |
-| **Localization** | March 2026 | 1.3.0 | Planned |
-| **Monetization** | March/April 2026 | 2.0.0 | Planned |
+| **Feature Finalization** | Jan 5 - Mar 4, 2026 | 1.0.0-beta | Complete (email auth + all features ✅) |
+| **Pre-Launch Testing** | Mar - Apr 2026 | 1.0.0-rc1 | In Progress |
+| **Production Launch** | Apr 2026 | 1.0.0 | Planned - pending real question data |
+| **Analytics Sprint** | May 2026 | 1.1.0 | Planned |
+| **Features Sprint** | Jun 2026 | 1.2.0 | Planned |
+| **Localization** | Jul 2026 | 1.3.0 | Planned |
+| **Monetization** | Aug 2026 | 2.0.0 | Planned |
 
 ---
 
@@ -330,41 +337,10 @@
 
 ---
 
-## Next Steps (Immediate - Jan 16-31, 2026 Beta Completion)
+## Next Steps (March 2026 - Pre-Launch)
 
-1. **Beta Testing Completion**
-   - Recruit 5-10 beta testers (if not done)
-   - Distribute APK via internal testing track
-   - Collect feedback on gameplay, UI/UX, performance
-   - **Target**: Zero critical bugs by Jan 25
-
-2. **Production Audio Integration**
-   - Replace 9 placeholder MP3 files with real audio
-   - Test playback on API 26 & 36 devices
-   - Validate SoundPool + MediaPlayer initialization
-   - **Target**: Complete by Jan 20
-
-3. **Vietnamese Question Database**
-   - Finalize 50+ production Vietnamese questions (3+ categories)
-   - Design content validation rules
-   - Prepare data migration script
-   - **Target**: Database ready by Jan 22
-
-4. **Performance & JaCoCo Profiling**
-   - Run `./gradlew jacocoTestDebugUnitTestReport` (target 80%+ coverage)
-   - Profile memory on API 26 device (target < 300MB)
-   - Benchmark cold startup (target < 3s)
-   - **Target**: Report by Jan 23
-
-5. **Production Launch Preparation**
-   - Setup Play Store developer account (if needed)
-   - Prepare release signing keys
-   - Configure ProGuard/R8 rules
-   - Create store listing graphics & descriptions
-   - **Target**: Ready for submission by Jan 28
-
-6. **Documentation Freeze**
-   - Verify all 9 doc files accurate vs codebase (all ≤800 LOC)
-   - Final review of API documentation
-   - Finalize CLAUDE.md guidelines
-   - **Target**: Complete by Jan 17
+1. **Merge Email Auth Branch** - Review, test, merge claude/supabase-email-auth-SekDz → master
+2. **End-to-end Validation** - Full user journey: guest → email sign-up → game → sync on charge
+3. **Production Question Database** - Replace mock Vietnamese questions with real data (50+)
+4. **Performance Profiling** - Memory on API 26 device (< 300MB), cold startup (< 3s)
+5. **Play Store Preparation** - Signing keys, ProGuard/R8, store listing graphics, privacy policy

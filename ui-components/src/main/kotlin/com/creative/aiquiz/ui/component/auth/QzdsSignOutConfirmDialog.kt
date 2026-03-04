@@ -30,6 +30,7 @@ fun QzdsSignOutConfirmDialog(
     uiState: QzdsSignOutConfirmUiState?,
     hazeState: HazeState,
     onConfirm: () -> Unit,
+    onUpdatePassword: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     AnimatedVisibility(
@@ -53,6 +54,7 @@ fun QzdsSignOutConfirmDialog(
                         .clickable {  },
                     uiState = it,
                     onConfirm = onConfirm,
+                    onUpdatePassword = onUpdatePassword,
                     onCancel = onDismiss
                 )
             }

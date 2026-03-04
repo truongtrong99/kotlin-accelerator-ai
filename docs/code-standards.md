@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: March 1, 2026 | **Status**: Gemini + WorkManager Charging Sync + ScopeQualifier Complete
-**Scope**: 11 Gradle modules, 272 Kotlin files, 27.5K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Sync**: WorkManager
+**Last Updated**: March 4, 2026 | **Status**: Email Auth + @Stable + Memoized Callbacks
+**Scope**: 11 Gradle modules, 299 Kotlin files, ~30K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
 
 ---
 
@@ -148,12 +148,17 @@ sealed class GamePhase {
     data object NotStarted : GamePhase()
     data object Loaded : GamePhase()
     data object Playing : GamePhase()
-    data class Answered(val wasCorrect: Boolean) : GamePhase()
-    data object GameOver : GamePhase()
+    data class Answered(
+        val selectedAnswer: String,
+        val isCorrect: Boolean,
+        val revealState: AnswerRevealState
+    ) : GamePhase()
+    data class GameOver(val finalAmount: Long) : GamePhase()
+    data class Victory(val totalAmount: Long) : GamePhase()
 }
 ```
 
-**Usage**: Changes ~5 times per game, represents actual game state.
+**Usage**: Changes ~5-6 times per game, represents actual game state.
 
 ### 4.2 UIOverlay (Presentation Layer - 7 States)
 
@@ -403,202 +408,96 @@ fun `UIOverlay takes precedence over GamePhase`() = runTest {
 
 ---
 
-## 8.5 Firebase Remote Config Patterns (Feb 2026)
+## 8.4 Email Auth Use Case Pattern (Mar 2026)
 
-### 8.5.1 Remote Config Key Definition
-
-**Pattern**: Centralized key constants with descriptive naming:
+**Pattern**: Each email auth operation is its own `UseCase<Input, Result<T>>`. `AuthErrorMapper` centralizes error string conversion.
 
 ```kotlin
-// data/service/config/RemoteConfigKey.kt
-object RemoteConfigKey {
-    // Feature flags
-    const val FEATURE_AI_HINTS = "feature_ai_hints"
-    const val FEATURE_LEADERBOARD = "feature_leaderboard"
+// domain/usecase/auth/SignInWithEmailUseCase.kt
+class SignInWithEmailUseCase(
+    private val authService: AuthService
+) : UseCase<SignInWithEmailUseCase.Input, Result<Unit>>() {
+    data class Input(val email: String, val password: String)
 
-    // Game config
-    const val TIMER_DURATION_SECONDS = "timer_duration_seconds"
-    const val MAX_QUESTIONS_PER_GAME = "max_questions_per_game"
-
-    // Gemini AI config (Feb 6, 2026)
-    const val GEMINI_BASE_URL = "gemini_base_url"
-    const val GEMINI_MAX_RETRIES = "gemini_max_retries"
-    const val GEMINI_MODEL = "gemini_model"
-    const val GEMINI_TEMPERATURE = "gemini_temperature"
-    const val GEMINI_MAX_OUTPUT_TOKENS = "gemini_max_output_tokens"
-    const val GEMINI_TOP_P = "gemini_top_p"
-}
-```
-
-### 8.5.2 Remote Config Manager Usage
-
-**Service Interface** (RemoteConfigManager.kt):
-```kotlin
-interface RemoteConfigManager {
-    suspend fun getString(key: String, defaultValue: String = ""): String
-    suspend fun getInt(key: String, defaultValue: Int = 0): Int
-    suspend fun getDouble(key: String, defaultValue: Double = 0.0): Double
-    suspend fun getBoolean(key: String, defaultValue: Boolean = false): Boolean
-    suspend fun refresh(): Result<Unit>
-}
-```
-
-**Implementation** (FirebaseRemoteConfigManager.kt):
-```kotlin
-class FirebaseRemoteConfigManager(
-    private val remoteConfig: FirebaseRemoteConfig
-) : RemoteConfigManager {
-    override suspend fun getString(key: String, defaultValue: String): String =
-        remoteConfig.getString(key).takeIf { it.isNotBlank() } ?: defaultValue
-
-    override suspend fun getInt(key: String, defaultValue: Int): Int =
-        remoteConfig.getLong(key, defaultValue.toLong()).toInt()
-
-    // ... other methods
-}
-```
-
-### 8.5.3 Usage in Business Logic
-
-**Example: GeminiHintProvider with Remote Config**:
-
-```kotlin
-class GeminiHintProvider(
-    private val geminiClient: GeminiClient,
-    private val remoteConfigManager: RemoteConfigManager
-) : AIHintProvider {
-    override suspend fun generateHint(
-        question: String,
-        options: List<String>,
-        correctAnswer: String
-    ): String = try {
-        // Fetch config from Remote Config (with defaults)
-        val baseUrl = remoteConfigManager.getString(
-            RemoteConfigKey.GEMINI_BASE_URL,
-            "https://generativelanguage.googleapis.com/v1beta/models"
-        )
-        val model = remoteConfigManager.getString(
-            RemoteConfigKey.GEMINI_MODEL,
-            "gemini-2.0-flash"
-        )
-        val temperature = remoteConfigManager.getDouble(
-            RemoteConfigKey.GEMINI_TEMPERATURE,
-            0.7
-        )
-        val maxTokens = remoteConfigManager.getInt(
-            RemoteConfigKey.GEMINI_MAX_OUTPUT_TOKENS,
-            150
-        )
-
-        // Build config from Remote Config values
-        val config = GeminiConfig(
-            baseUrl = baseUrl,
-            model = model,
-            temperature = temperature,
-            maxOutputTokens = maxTokens
-        )
-
-        // Call Gemini API with configured parameters
-        geminiClient.generateHint(question, options, correctAnswer, config)
+    override suspend fun execute(input: Input): Result<Unit> = try {
+        authService.signInWithEmail(input.email, input.password)
+        Result.success(Unit)
     } catch (e: Exception) {
-        Timber.e(e, "Gemini hint generation failed")
-        throw e  // Caller handles fallback
+        Result.failure(e)
+    }
+}
+
+// domain/usecase/auth/AuthErrorMapper.kt
+fun mapAuthError(e: Throwable): String {
+    val message = e.message.orEmpty().lowercase()
+    return when {
+        "invalid" in message && ("credentials" in message || "password" in message) ->
+            "Invalid email or password"
+        "email" in message && ("already" in message || "registered" in message) ->
+            "Email already registered"
+        "not confirmed" in message -> "Please verify your email first"
+        "otp" in message && "expired" in message -> "Invalid or expired code. Try again"
+        "rate" in message || "too many" in message -> "Too many attempts. Try again later"
+        else -> "Something went wrong. Try again"
     }
 }
 ```
 
-### 8.5.4 DI Integration
+**Rule**: `AuthErrorMapper` is a top-level function (not a class) in the domain module. Use it in ViewModels to convert `Result.failure(e)` to a display string.
 
-**Koin Binding** (DataModule.kt):
+## 8.5 @Stable Annotation Pattern (Mar 2026)
+
+Mark data classes and state holders with `@Stable` when:
+1. All public properties are `val` (immutable or stable themselves)
+2. Compose cannot infer stability (e.g., interfaces, complex hierarchies)
+
 ```kotlin
-single<RemoteConfigManager> {
-    FirebaseRemoteConfigManager(get()).apply {
-        // Initialize with defaults on first load
-        launch {
-            refresh()
-        }
-    }
-}
+@Stable
+data class MenuDialogState(
+    val isSignInDialogVisible: Boolean = false,
+    val isUpdatePasswordDialogVisible: Boolean = false,
+    // ...
+)
 
-single<AIHintProvider>(named("gemini")) {
-    GeminiHintProvider(
-        get(named("geminiClient")),
-        get()  // RemoteConfigManager
+@Stable
+data class UserProfile(val uid: String, val name: String, val level: Int, ...)
+```
+
+**Benefit**: Skips unnecessary recompositions of composables receiving these as parameters.
+
+## 8.6 Memoized Callback Pattern (Mar 2026)
+
+In Route composables, memoize ViewModel method references to prevent lambda recreation on recomposition:
+
+```kotlin
+@Composable
+fun MenuRoute(navController: NavController) {
+    val viewModel: MenuViewModel = koinViewModel()
+
+    // Memoize stable method references
+    val onSignIn = remember(viewModel) { viewModel::signIn }
+    val onSignOut = remember(viewModel) { viewModel::signOut }
+    val onNavigateToGame = remember(viewModel) { viewModel::startGame }
+
+    MenuScreen(
+        onSignIn = onSignIn,
+        onSignOut = onSignOut,
+        onNavigateToGame = onNavigateToGame
     )
 }
 ```
 
-### 8.5.5 Default Values (XML Configuration)
+**When to use**: Route composables with multiple event callbacks. **When not to use**: Simple lambdas inside `remember {}` blocks already achieve this goal.
 
-**File**: `data/src/main/res/xml/remote_config_defaults.xml`
+---
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<defaultsMap>
-    <!-- Feature flags -->
-    <entry>
-        <key>feature_ai_hints</key>
-        <value>true</value>
-    </entry>
+## 8.7 Firebase Remote Config Patterns
 
-    <!-- Gemini config (Feb 6, 2026) -->
-    <entry>
-        <key>gemini_base_url</key>
-        <value>https://generativelanguage.googleapis.com/v1beta/models</value>
-    </entry>
-    <entry>
-        <key>gemini_max_retries</key>
-        <value>3</value>
-    </entry>
-    <entry>
-        <key>gemini_model</key>
-        <value>gemini-2.0-flash</value>
-    </entry>
-    <entry>
-        <key>gemini_temperature</key>
-        <value>0.7</value>
-    </entry>
-    <entry>
-        <key>gemini_max_output_tokens</key>
-        <value>150</value>
-    </entry>
-    <entry>
-        <key>gemini_top_p</key>
-        <value>0.95</value>
-    </entry>
-</defaultsMap>
-```
+**Keys** (centralized in `RemoteConfigKey` object): feature flags (`FEATURE_AI_HINTS`, `FEATURE_LEADERBOARD`, `FEATURE_AUDIO`), game config (`TIMER_DURATION_SECONDS`, `MAX_QUESTIONS_PER_GAME`), Gemini config (`GEMINI_BASE_URL`, `GEMINI_MODEL`, `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS`, `GEMINI_MAX_RETRIES`, `GEMINI_TOP_P`), app config (`MINIMUM_APP_VERSION`).
 
-### 8.5.6 Testing Pattern
+**Interface** (`RemoteConfigManager`): `getString`, `getInt`, `getDouble`, `getBoolean`, `refresh()`. Implementation: `FirebaseRemoteConfigManager`. Defaults in `data/src/main/res/xml/remote_config_defaults.xml`.
 
-```kotlin
-@Test
-fun `generateHint uses Remote Config values`() = runTest {
-    val mockRemoteConfig = mockk<RemoteConfigManager> {
-        coEvery { getString(RemoteConfigKey.GEMINI_MODEL, any()) } returns "test-model-v1"
-        coEvery { getDouble(RemoteConfigKey.GEMINI_TEMPERATURE, any()) } returns 0.5
-    }
-
-    val provider = GeminiHintProvider(mockGeminiClient, mockRemoteConfig)
-    provider.generateHint("What is 2+2?", options, "4")
-
-    // Verify Gemini was called with Remote Config values
-    verify {
-        mockGeminiClient.generateHint(
-            any(), any(), any(),
-            match { config -> config.model == "test-model-v1" && config.temperature == 0.5 }
-        )
-    }
-}
-```
-
-### 8.5.7 Key Benefits
-
-- **Dynamic Configuration**: Adjust AI parameters without deploying new app version
-- **A/B Testing**: Test different model configurations on subset of users
-- **Kill Switches**: Disable features server-side if issues detected
-- **Regional Configuration**: Different settings per region/locale
-- **Graceful Degradation**: Built-in defaults allow functionality without Remote Config
+**Usage**: `GeminiHintProvider` fetches model/temperature/tokens from Remote Config at runtime. Graceful degradation: built-in defaults if Remote Config unavailable. **Benefits**: A/B testing, kill switches, regional tuning without app update.
 
 ---
 

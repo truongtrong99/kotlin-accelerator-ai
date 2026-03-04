@@ -20,7 +20,7 @@ class SettingViewModel(
     private val audioManager: AudioManager,
     private val localDataManager: LocalDataManager,
     private val notificationScheduler: NotificationScheduler,
-    private val notificationPermissionChecker: NotificationPermissionChecker
+    private val notificationPermissionChecker: NotificationPermissionChecker,
 ) : ViewModel() {
 
     // ============================================================
@@ -28,7 +28,7 @@ class SettingViewModel(
     // ============================================================
 
     val settingUiState: StateFlow<SettingScreenUiState> = localDataManager.userSetting.map { setting ->
-        listOf(
+        val items = listOf(
             SettingItem.SettingItemSwitchUiState(R.drawable.ic_speaker, "Sound", setting.soundEnabled, SettingType.SOUND),
             SettingItem.SettingItemSwitchUiState(R.drawable.ic_music, "Music", setting.musicEnabled, SettingType.MUSIC),
             SettingItem.SettingItemSwitchUiState(
@@ -37,7 +37,6 @@ class SettingViewModel(
                 SettingType.NOTIFICATIONS
             ),
         )
-    }.map { items ->
         SettingScreenUiState(listSettingItems = items.toImmutableList())
     }.stateIn(
         viewModelScope,

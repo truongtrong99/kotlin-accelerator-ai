@@ -58,7 +58,7 @@ fun SettingScreen(
     modifier: Modifier,
     uiState: SettingScreenUiState,
     onSettingToggle: (SettingItem.SettingItemSwitchUiState) -> Unit = {},
-    onSaveSettings: () -> Unit = {}
+    onSaveSettings: () -> Unit = {},
 ) {
     Box(modifier) {
         UniversalBackground(Modifier.fillMaxSize())
@@ -74,7 +74,7 @@ fun SettingScreen(
             SettingsCard(
                 uiState = uiState,
                 onSettingToggle = onSettingToggle,
-                onSaveSettings = onSaveSettings
+                onSaveSettings = onSaveSettings,
             )
         }
     }
@@ -84,7 +84,7 @@ fun SettingScreen(
 private fun SettingsCard(
     uiState: SettingScreenUiState,
     onSettingToggle: (SettingItem.SettingItemSwitchUiState) -> Unit = {},
-    onSaveSettings: () -> Unit = {}
+    onSaveSettings: () -> Unit = {},
 ) {
     Box(Modifier.padding(SpaceSmall)) {
         // Outer purple gradient container

@@ -7,127 +7,179 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 ./gradlew assembleDebug              # Build debug APK
 ./gradlew installDebug               # Install to device/emulator
-./gradlew test                       # Run unit tests
+./gradlew test                       # Run all unit tests
 ./gradlew testDebugUnitTest          # Run debug unit tests only
-./gradlew test --tests "*.UserManagerImplTest"  # Run single test class
-./gradlew clean build                # Clean rebuild
+./gradlew :feature:game:testDebugUnitTest  # Run single module tests
+./gradlew test --tests "*.GameManagerImplTest"  # Run single test class
+./gradlew :data:compileDebugKotlin   # Verify data module compiles (no google-services.json needed)
+./gradlew clean assembleDebug        # Clean rebuild
 ```
 
 ## Coverage Commands
 
 ```bash
-# Aggregated coverage (all modules)
-./gradlew jacocoTestReportAll        # Combined coverage report
-./gradlew jacocoReportAll            # Run all module reports + aggregated
-
-# Per-module coverage
-./gradlew :core:jacocoTestReport     # Core module coverage
-./gradlew :data:jacocoTestReport     # Data module coverage
-./gradlew :domain:jacocoTestReport   # Domain module coverage
-./gradlew :feature:game:jacocoTestReport    # Game feature coverage
-./gradlew :feature:menu:jacocoTestReport    # Menu feature coverage
-./gradlew :feature:settings:jacocoTestReport # Settings feature coverage
-
-# App-specific coverage
-./gradlew :app:jacocoTestReport      # App module coverage
-./gradlew :app:jacocoBizReport       # Business logic layer only
-./gradlew :app:jacocoVerification    # Enforce 65% minimum (app)
+./gradlew jacocoTestReportAll        # Aggregated coverage (all modules)
+./gradlew :feature:game:jacocoTestReport  # Per-module coverage
+./gradlew :app:jacocoVerification    # Enforce 65% minimum (app module)
 ```
-
-### Coverage Reports Location
 
 | Report | Path |
 |--------|------|
 | Aggregated HTML | `build/reports/jacoco/all/html/index.html` |
-| Aggregated XML | `build/reports/jacoco/all/jacocoTestReportAll.xml` |
 | Module HTML | `{module}/build/reports/jacoco/jacocoTestReport/html/` |
-| App biz/ layer | `app/build/reports/jacoco/jacocoBizReport/html/` |
 
 ## Architecture Overview
 
-**Stack**: Kotlin 2.3.0, Jetpack Compose 2025.12.01 (BOM), Koin 4.1.1, Supabase 3.2.6
-**Pattern**: MVVM + Clean Architecture (4-layer), 100% Compose UI
+**Stack**: Kotlin 2.3.0, Compose BOM 2025.12.01, Koin 4.1.1, Supabase 3.2.6, Firebase BOM 34.8.0
+**Pattern**: Modular MVVM + Clean Architecture, 100% Compose UI
 **SDK**: Min 26, Target/Compile 36, JVM 17
 
-### Layer Structure
+### Module Dependency Graph
 
 ```
-UI Layer (ui/)           → 5 screens, 12 dialogs, 40+ components
-  ↓ Koin DI
-ViewModel Layer          → 4 ViewModels with StateFlow/SharedFlow
-  ↓
-Business Logic (biz/)    → 9 subsystems (Game, User, Auth, Sync, Lifeline, Audio, etc.)
-  ↓
-Data Layer               → DataStore (local) + Supabase (remote)
+:app (entry point, WorkManager, navigation host)
+  ├── :feature:game      (dynamic) — FSM, lifelines, game dialogs
+  ├── :feature:menu      (dynamic) — auth flows, quiz selection
+  ├── :feature:settings  (dynamic) — preferences, permissions
+  ├── :feature:leaderboard (dynamic) — rankings
+  ├── :domain            — use cases, managers (game, user, auth)
+  ├── :data              — repositories, Supabase/Firebase/DataStore services
+  ├── :core              — QzDispatchers, UseCase bases, FeatureRegistry, ScopeQualifier
+  ├── :ui-components     — 55+ Qzds* reusable composables
+  ├── :theme             — Material 3 design tokens
+  └── :secrets           — NDK C++ XOR-obfuscated API keys
 ```
 
-### Critical Patterns (Different from typical Android)
+Feature modules are `com.android.dynamic-feature` plugins that depend on `:app`. Each implements `FeatureModuleInitializer` to register its Koin module and `FeatureNavigationProvider` to register routes. Discovery happens in `App.kt` via `FeatureRegistry`.
 
-1. **Route Pattern**: Route composable integrates NavController → ViewModel → Screen. ViewModel created INSIDE Route via `koinViewModel()`, never as parameter.
+### Dual FSM (Game State Machine)
 
-2. **Non-nullable Session**: Use `CurrentGameSession.empty()` instead of nullable StateFlow. Check `session.isInitialized()` before use.
+Game state is split into two orthogonal sealed classes in `feature/game/`:
 
-3. **require() Error Handling**: Use `require()` for preconditions, silent returns for no-op states. No `Result<T>` wrapping.
+- **`GamePhase`** (6 states): `NotStarted → Loaded → Playing → Answered(selectedAnswer, isCorrect, revealState) → GameOver(finalAmount) | Victory(totalAmount)`
+- **`UIOverlay`** (8 states): `None | MoneyLadder | ConfirmWalkAway | ConfirmExitGame | WatchAdPrompt | Explanation | AudiencePollResults | AIAssistantHint`
 
-4. **Two-Phase Game Init**: `loadNewGame()` (MenuViewModel) → navigate → `startGame()` (GameRoute LaunchedEffect). Timer starts on phase 2.
+`GameScreenMapper.kt` maps these to `GameDialog` sealed interface for rendering.
 
-5. **Direct Question Modification**: 50:50 lifeline modifies `question.options` directly, not separate filtered state.
+### Critical Patterns
 
-6. **Reactive Timer**: 16ms tick callback updates session state directly via `_currentSession.update {}`.
+1. **Route Pattern**: Route composable creates ViewModel inside via `koinViewModel()`, never as parameter. Route connects NavController → ViewModel → Screen.
+
+2. **UseCase Pattern**: Two abstract bases in `:core`:
+   - `UseCase<Input, Output>` — `suspend operator fun invoke(input): Output`
+   - `FlowUseCase<Input, Output>` — `operator fun invoke(input): Flow<Output>`
+   Use cases wrap single service calls. For `Result<T>` returns, use real UseCase instances backed by mocked services (see Testing section).
+
+3. **ScopeQualifier**: Koin qualifier enum distinguishing `SINGLETON` (app-wide, survives recreation) vs `FACTORY` (caller-owned) CoroutineScope injection.
+
+4. **QzDispatchers**: Interface abstracting `io`/`main` dispatchers. Inject everywhere, never use `Dispatchers.IO` directly. Tests use `TestDispatchers(testScheduler)`.
+
+5. **Non-nullable Session**: `CurrentGameSession.empty()` instead of nullable. Check `session.isInitialized()` before use.
+
+6. **Two-Phase Game Init**: `loadNewGame()` (MenuViewModel) → navigate → `startGame()` (GameRoute LaunchedEffect). Timer starts on phase 2.
+
+7. **FeatureModuleInitializer**: Each dynamic feature module implements this interface to provide its Koin module. Registered via `FeatureRegistry` at app startup.
 
 ### Key Files
 
-| Purpose | File |
-|---------|------|
-| Game orchestration | `biz/manage/game/GameManagerImpl.kt` (~450 lines) |
-| State machine | `biz/manage/game/GameState.kt` (10 sealed states) |
-| Session model | `biz/manage/game/CurrentGameSession.kt` (with `empty()`) |
-| DI setup | `di/AppModule.kt` (3 modules: core, app, viewModel) |
-| Entry point | `LauncherActivity.kt` + `App.kt` |
-| Supabase client | `biz/network/SupabaseClient.kt` |
-| Auth service | `biz/service/auth/AuthService.kt` |
-| Sync manager | `biz/service/sync/SyncManager.kt` |
+| Purpose | Location |
+|---------|----------|
+| Game FSM orchestration | `feature/game/.../domain/manage/GameManagerImpl.kt` |
+| Game state types | `feature/game/.../domain/manage/GamePhase.kt`, `UIOverlay.kt` |
+| Dialog mapper | `feature/game/.../screen/GameScreenMapper.kt` |
+| Session model | `feature/game/.../domain/manage/CurrentGameSession.kt` |
+| Auth service interface | `data/.../service/auth/AuthService.kt` |
+| Auth error mapping | `domain/.../usecase/auth/AuthErrorMapper.kt` |
+| DI modules | `core/.../di/CoreModule.kt`, `data/.../di/DataModule.kt`, `domain/.../di/DomainModule.kt`, feature `*FeatureModule.kt` |
+| Feature discovery | `core/.../di/FeatureRegistry.kt`, `FeatureModuleInitializer.kt` |
+| Entry point | `app/.../LauncherActivity.kt` + `App.kt` |
+| Navigation | `app/.../navigation/AppNavHost.kt`, `NavRoutes.kt` |
 
-### Package Structure
+## Unit Testing
 
+**Framework**: JUnit 4 + MockK + Turbine (StateFlow testing) + kotlinx-coroutines-test
+
+### Test Patterns
+
+**ViewModel tests** — set `Dispatchers.Main` to test dispatcher, use Turbine's `.test {}` for StateFlow:
+```kotlin
+@OptIn(ExperimentalCoroutinesApi::class)
+class MyViewModelTest {
+    private val testDispatcher = StandardTestDispatcher()
+
+    @Before fun setUp() { Dispatchers.setMain(testDispatcher) }
+    @After fun tearDown() { Dispatchers.resetMain() }
+
+    @Test fun `test state update`() = runTest {
+        viewModel.uiState.test {
+            // Subscribe BEFORE triggering action (WhileSubscribed requirement)
+            val initial = awaitItem()
+            viewModel.doSomething()
+            advanceUntilIdle()
+            val updated = awaitItem()
+        }
+    }
+}
 ```
-aiquiz/
-├── biz/                    # Business logic (49 files)
-│   ├── manage/             # Managers (game/, user/, local/)
-│   ├── service/            # Services (auth/, sync/)
-│   ├── repo/               # Repositories (lifeline/, leaderboard/, audio/, question/)
-│   ├── dispatchers/        # QzDispatchers abstraction for testing
-│   └── util/               # Timer, Config, DeviceId
-├── di/                     # Koin modules (AppModule.kt)
-├── ui/                     # Presentation (101 files)
-│   ├── launcher/           # Screens: splash/, menu/, game/, setting/, leaderboard/
-│   ├── component/          # Qzds* components (button/, avatar/, game/, effect/)
-│   ├── navigation/         # NavRoutes.kt, AppNavHost.kt
-│   ├── viewmodel/          # All ViewModels
-│   └── theme/              # Colors, Dimens, TextTypos
-└── test/                   # Unit tests (12 files, 2200+ lines)
+
+**MockK + Result inline class pitfall**: Cannot mock `UseCase<Input, Result<T>>` — MockK breaks with `Result` inline class. Fix: instantiate real UseCase with a mocked service interface, then stub the service:
+```kotlin
+private val mockAuthService: AuthService = mockk()
+private val realSignInUseCase = SignInWithEmailUseCase(mockAuthService)
+// then: coEvery { mockAuthService.signIn(any(), any()) } returns Result.success(Unit)
 ```
 
-### Component Naming
+**Turbine + WhileSubscribed**: Must `.test {}` (subscribe) BEFORE triggering ViewModel actions. If you `advanceUntilIdle()` after action, you only get stale initial values without active subscription.
 
-- **Qzds prefix**: All custom components use `Qzds*` (Quiz Design System) - `QzdsGameButton`, `QzdsAvatar`, `QzdsAnimatedText`
-- **Route suffix**: Screen integration files - `MenuRoute.kt`, `GameRoute.kt`
+**Turbine + advanceUntilIdle**: `advanceUntilIdle()` advances ALL virtual time including delayed jobs (e.g., auto-dismiss). To test intermediate states, use `awaitItem()` sequentially.
 
-### Environment Setup
+**QzDispatchers in tests**: Use `TestDispatchers(testScheduler)` from `:core` test sources. Inject into managers/services under test.
 
-Create `local.properties` with Supabase credentials:
+### Test file locations
+
+Tests mirror source structure: `{module}/src/test/kotlin/.../{TestClass}.kt`
+
+## Compose Optimization
+
+### Stability
+
+- Mark data classes passed to composables with `@Stable` or `@Immutable` (from `androidx.compose.runtime`)
+- Currently applied: `UserProfile` (`@Stable`), `GameScreenUiState` (`@Immutable`), `MenuDialogState` inner classes (`@Stable`)
+- Sealed interfaces/classes with only `data class`/`data object` subtypes are inherently stable
+
+### Callback Memoization
+
+In Route composables, wrap method references in `remember` to prevent recomposition:
+```kotlin
+val onSignIn = remember { viewModel::signIn }      // stable reference
+val onPlay = remember { { viewModel.startGame() } } // stable lambda
+```
+
+Do NOT `remember` callbacks that are already stable (e.g., direct method references on stable objects).
+
+### Component Design
+
+- **Qzds prefix**: All custom components use `Qzds*` (Quiz Design System)
+- **Route suffix**: Screen integration files — `MenuRoute.kt`, `GameRoute.kt`
+- Prefer `@Composable` parameters over complex state objects for leaf components
+- Use `derivedStateOf` for computed values that depend on frequently-changing state
+
+## Environment Setup
+
+`local.properties` (gitignored):
 ```properties
 supabase.url=your_supabase_url
 supabase.anon.key=your_anon_key
 google.server.clientId=your_google_client_id
 ```
 
+`google-services.json` required in `app/` for full build. Without it, use `:data:compileDebugKotlin` to verify data module changes.
+
 ## Documentation
 
 Detailed docs in `./docs/`:
-- `system-architecture.md` - Full technical design
-- `code-standards.md` - Conventions and patterns
-- `codebase-summary.md` - File organization
-- `project-overview-pdr.md` - Requirements
-
-Extended AI agent instructions: `.github/copilot-instructions.md`
+- `system-architecture.md` — Full technical design, dual FSM, module interactions
+- `code-standards.md` — Conventions, error handling, Compose patterns
+- `codebase-summary.md` — File organization, module breakdown
+- `project-overview-pdr.md` — Product requirements
+- `design-guidelines.md` — UI/UX patterns, component library

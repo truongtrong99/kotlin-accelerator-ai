@@ -12,6 +12,7 @@ object AnalyticsEvent {
 
     // User events
     const val SIGN_IN = "sign_in"
+    const val SIGN_UP = "sign_up"
     const val SIGN_OUT = "sign_out"
 
     // Param keys

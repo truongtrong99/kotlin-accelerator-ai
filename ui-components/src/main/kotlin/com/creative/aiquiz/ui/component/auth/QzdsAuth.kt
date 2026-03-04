@@ -34,6 +34,7 @@ import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.theme.Black600
+import com.creative.aiquiz.theme.Blue500
 import com.creative.aiquiz.theme.Grey700
 import com.creative.aiquiz.theme.IconSizeSmallPlus
 import com.creative.aiquiz.theme.IconSizeXXL
@@ -59,6 +60,7 @@ fun QzdsAuth(
     modifier: Modifier,
     uiState: QzdsAuthUiState,
     onSignIn: () -> Unit = {},
+    onEmailSignIn: () -> Unit = {},
     onDismiss: () -> Unit = {}
 ) {
     Box(modifier.padding(SpaceSmall)) {
@@ -213,6 +215,21 @@ fun QzdsAuth(
                                     .fillMaxWidth()
                                     .height(IconSizeXXL),
                                 QzdsGameButtonUiState(
+                                    text = uiState.emailSignInButtonText.uppercase(),
+                                    iconUrl = null,
+                                    iconRes = null,
+                                    color = Blue500,
+                                    textGlow = false
+                                )
+                            ) {
+                                onEmailSignIn.invoke()
+                            }
+
+                            QzdsGameButton(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(IconSizeXXL),
+                                QzdsGameButtonUiState(
                                     text = uiState.dismissButtonText.uppercase(),
                                     iconUrl = null,
                                     iconRes = null,
@@ -241,6 +258,7 @@ private fun QzdsAuthPreview() {
             title = "Sync Your Progress",
             message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
             signInButtonText = "Sign in with Google",
+            emailSignInButtonText = "Sign in with Email",
             dismissButtonText = "Continue as Guest",
             isAuthenticating = false,
             errorMessage = null
@@ -259,6 +277,7 @@ private fun QzdsAuthAuthenticatingPreview() {
             title = "Sync Your Progress",
             message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
             signInButtonText = "Sign in with Google",
+            emailSignInButtonText = "Sign in with Email",
             dismissButtonText = "Continue as Guest",
             isAuthenticating = true,
             errorMessage = null
@@ -277,6 +296,7 @@ private fun QzdsAuthErrorPreview() {
             title = "Sync Your Progress",
             message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
             signInButtonText = "Sign in with Google",
+            emailSignInButtonText = "Sign in with Email",
             dismissButtonText = "Continue as Guest",
             isAuthenticating = false,
             errorMessage = "Sign in failed. Please try again."

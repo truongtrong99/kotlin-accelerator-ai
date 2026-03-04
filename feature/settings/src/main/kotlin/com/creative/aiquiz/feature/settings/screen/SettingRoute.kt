@@ -4,15 +4,21 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.creative.aiquiz.feature.settings.viewmodel.SettingNavigationEvent
 import com.creative.aiquiz.feature.settings.viewmodel.SettingViewModel
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
@@ -48,16 +54,25 @@ fun SettingRoute(
     }
 
     // Display settings screen
-    SettingScreen(
-        modifier = modifier,
-        uiState = uiState,
-        onSettingToggle = { item ->
-            viewModel.toggleSetting(item)
-        },
-        onSaveSettings = {
-            viewModel.saveSettings()
-        }
-    )
+    Box(modifier) {
+        SettingScreen(
+            modifier = Modifier.fillMaxSize(),
+            uiState = uiState,
+            onSettingToggle = { item ->
+                viewModel.toggleSetting(item)
+            },
+            onSaveSettings = {
+                viewModel.saveSettings()
+            }
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .safeContentPadding()
+        )
+    }
 
     // Handle navigation gameEvents - Use collectLatest for efficient event collection
     LaunchedEffect(Unit) {
@@ -68,10 +83,9 @@ fun SettingRoute(
         }
     }
 
-     LaunchedEffect(Unit) {
-         viewModel.snackBarMessage.collectLatest { message ->
-
-             snackbarHostState.showSnackbar(message)
-         }
-     }
+    LaunchedEffect(Unit) {
+        viewModel.snackBarMessage.collect { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
 }

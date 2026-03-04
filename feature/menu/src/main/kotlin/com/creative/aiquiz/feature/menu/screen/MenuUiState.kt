@@ -10,9 +10,8 @@ enum class MenuAuthStatus {
 data class MenuUiState(
     val isLoading: Boolean,
     val userProfile: UserProfile,
-
     val authStatus: MenuAuthStatus = MenuAuthStatus.GUEST,
-
+    val isEmailAuthenticated: Boolean = false,
     val dialogState: MenuDialogState = MenuDialogState.None
 ) {
     companion object {

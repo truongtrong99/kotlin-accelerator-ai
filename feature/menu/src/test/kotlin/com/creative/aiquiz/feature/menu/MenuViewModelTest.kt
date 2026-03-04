@@ -9,8 +9,14 @@ import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.domain.manage.user.UserProfile
 import com.creative.aiquiz.data.service.auth.AuthState
 import com.creative.aiquiz.data.service.auth.AuthUser
+import com.creative.aiquiz.domain.usecase.auth.EmailCredentials
+import com.creative.aiquiz.domain.usecase.auth.ResetPasswordUseCase
+import com.creative.aiquiz.domain.usecase.auth.SignInWithEmailUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignInWithGoogleUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignOutUseCase
+import com.creative.aiquiz.domain.usecase.auth.SignUpWithEmailUseCase
+import com.creative.aiquiz.domain.usecase.auth.UpdatePasswordUseCase
+import com.creative.aiquiz.domain.usecase.auth.VerifyRecoveryOtpUseCase
 import com.creative.aiquiz.domain.usecase.profile.ObserveUserProfileUseCase
 import com.creative.aiquiz.domain.usecase.profile.SyncUserProfileUseCase
 import com.creative.aiquiz.domain.usecase.state.ObserveAuthStateUseCase
@@ -18,19 +24,24 @@ import com.creative.aiquiz.feature.menu.screen.MenuAuthStatus
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
 import com.creative.aiquiz.feature.menu.viewmodel.MenuUiEvent
 import com.creative.aiquiz.feature.menu.viewmodel.MenuViewModel
+import com.creative.aiquiz.data.service.auth.AuthService
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -47,6 +58,14 @@ class MenuViewModelTest {
     private lateinit var mockAnalyticsManager: AnalyticsManager
     private lateinit var mockContext: Context
     private lateinit var viewModel: MenuViewModel
+
+    // Real use cases backed by mocked AuthService to avoid MockK inline class (Result) issues
+    private lateinit var mockAuthService: AuthService
+    private lateinit var realSignInWithEmailUseCase: SignInWithEmailUseCase
+    private lateinit var realSignUpWithEmailUseCase: SignUpWithEmailUseCase
+    private lateinit var realResetPasswordUseCase: ResetPasswordUseCase
+    private lateinit var realVerifyRecoveryOtpUseCase: VerifyRecoveryOtpUseCase
+    private lateinit var realUpdatePasswordUseCase: UpdatePasswordUseCase
 
     private val testDispatcher = StandardTestDispatcher()
 
@@ -82,6 +101,19 @@ class MenuViewModelTest {
         mockAnalyticsManager = mockk(relaxed = true)
         mockContext = mockk(relaxed = true)
 
+        // Non-relaxed AuthService mock with answers{} to handle Result inline class
+        mockAuthService = mockk()
+        coEvery { mockAuthService.signInWithEmail(any(), any()) } answers { Result.success(Unit) }
+        coEvery { mockAuthService.signUpWithEmail(any(), any()) } answers { Result.success(Unit) }
+        coEvery { mockAuthService.resetPasswordForEmail(any()) } answers { Result.success(Unit) }
+        coEvery { mockAuthService.verifyRecoveryOtp(any(), any()) } answers { Result.success(Unit) }
+        coEvery { mockAuthService.updatePassword(any()) } answers { Result.success(Unit) }
+        realSignInWithEmailUseCase = SignInWithEmailUseCase(mockAuthService)
+        realSignUpWithEmailUseCase = SignUpWithEmailUseCase(mockAuthService)
+        realResetPasswordUseCase = ResetPasswordUseCase(mockAuthService)
+        realVerifyRecoveryOtpUseCase = VerifyRecoveryOtpUseCase(mockAuthService)
+        realUpdatePasswordUseCase = UpdatePasswordUseCase(mockAuthService)
+
         // Default stubs
         every { mockObserveUserProfileUseCase(Unit) } returns flowOf(sampleUserProfile)
         every { mockObserveAuthStateUseCase(Unit) } returns flowOf(AuthState.Guest)
@@ -96,6 +128,11 @@ class MenuViewModelTest {
     private fun createViewModel(): MenuViewModel {
         return MenuViewModel(
             signInWithGoogleUseCase = mockSignInUseCase,
+            signInWithEmailUseCase = realSignInWithEmailUseCase,
+            signUpWithEmailUseCase = realSignUpWithEmailUseCase,
+            resetPasswordUseCase = realResetPasswordUseCase,
+            verifyRecoveryOtpUseCase = realVerifyRecoveryOtpUseCase,
+            updatePasswordUseCase = realUpdatePasswordUseCase,
             signOutUseCase = mockSignOutUseCase,
             observeUserProfileUseCase = mockObserveUserProfileUseCase,
             observeAuthStateUseCase = mockObserveAuthStateUseCase,
@@ -257,9 +294,6 @@ class MenuViewModelTest {
     }
 
     // ========== Sign-In Tests ==========
-
-    // TODO: Fix signIn tests - mock setup issue with Result<Unit> return type
-    // These tests are currently disabled pending MockK configuration fix
 
     @Test
     fun `sync should be triggered on auth state change to Authenticated`() = runTest(testDispatcher) {
@@ -475,5 +509,402 @@ class MenuViewModelTest {
 
         assertEquals(event1, event2)
         assertEquals(event1.hashCode(), event2.hashCode())
+    }
+
+    // ========== Email Auth Tests ==========
+
+    @Test
+    fun `showEmailAuthDialog sets EmailAuth dialog state`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+
+        viewModel.showEmailAuthDialog()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            assertTrue(state.dialogState is MenuDialogState.EmailAuth)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `dismissEmailAuthDialog clears dialog state`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.dismissEmailAuthDialog()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            assertEquals(MenuDialogState.None, state.dialogState)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `changeEmailAuthMode updates mode and clears messages`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.changeEmailAuthMode(com.creative.aiquiz.ui.component.auth.EmailAuthMode.SIGN_UP)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            val dialogState = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals(com.creative.aiquiz.ui.component.auth.EmailAuthMode.SIGN_UP, dialogState.mode)
+            assertNull(dialogState.errorMessage)
+            assertNull(dialogState.successMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signInWithEmail with blank fields shows validation error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.signInWithEmail("", "")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            val dialogState = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals("Please fill in all fields", dialogState.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signInWithEmail with invalid email shows validation error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.signInWithEmail("invalidemail", "password123")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            val dialogState = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals("Please enter a valid email", dialogState.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signInWithEmail success dismisses dialog and shows snackbar`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.signInWithEmail(any(), any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.menuUiEvents.test {
+            viewModel.showEmailAuthDialog()
+            viewModel.signInWithEmail("test@email.com", "password123")
+            testDispatcher.scheduler.advanceUntilIdle()
+            val event = awaitItem()
+            assertTrue(event is MenuUiEvent.Message)
+            assertEquals("Signed in successfully", (event as MenuUiEvent.Message).message)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signInWithEmail failure shows mapped error in dialog`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.signInWithEmail(any(), any()) } answers {
+            Result.failure(RuntimeException("invalid credentials for user"))
+        }
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.showEmailAuthDialog()
+            viewModel.signInWithEmail("test@email.com", "wrongpass")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals("Invalid email or password", dialog.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signUpWithEmail with mismatched passwords shows error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.signUpWithEmail("test@email.com", "password1", "password2")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            val dialogState = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals("Passwords do not match", dialogState.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signUpWithEmail success switches to sign-in mode with success message`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.signUpWithEmail(any(), any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.showEmailAuthDialog()
+            viewModel.signUpWithEmail("new@email.com", "password123", "password123")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.EmailAuth
+            assertTrue("Expected success message with check your email",
+                dialog.successMessage?.contains("check your email") == true)
+            assertEquals(com.creative.aiquiz.ui.component.auth.EmailAuthMode.SIGN_IN, dialog.mode)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signUpWithEmail logs SIGN_UP analytics event`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.signUpWithEmail(any(), any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.signUpWithEmail("new@email.com", "password123", "password123")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        verify {
+            mockAnalyticsManager.logEvent(
+                com.creative.aiquiz.data.service.analytics.AnalyticsEvent.SIGN_UP,
+                mapOf(com.creative.aiquiz.data.service.analytics.AnalyticsEvent.Param.AUTH_PROVIDER to "email")
+            )
+        }
+    }
+
+    @Test
+    fun `resetPassword with blank email shows validation error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        viewModel.showEmailAuthDialog()
+
+        viewModel.resetPassword("")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.menuUiState.test {
+            skipItems(1)
+            val state = awaitItem()
+            val dialogState = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals("Please enter your email", dialogState.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `resetPassword success transitions to VERIFY_OTP mode`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.resetPasswordForEmail(any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.resetPassword("test@email.com")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.EmailAuth
+            assertEquals(com.creative.aiquiz.ui.component.auth.EmailAuthMode.VERIFY_OTP, dialog.mode)
+            assertTrue("Expected verification code success message",
+                dialog.successMessage?.contains("Verification code") == true)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `signInWithEmail completes and resets loading`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.signInWithEmail(any(), any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        // Subscribe first, then trigger action
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.signInWithEmail("test@email.com", "pass123")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            // Consume remaining emissions and check final state
+            val finalState = expectMostRecentItem()
+            assertFalse(finalState.isLoading)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    // ========== isEmailAuthenticated Tests ==========
+
+    @Test
+    fun `isEmailAuthenticated true when email provider`() = runTest(testDispatcher) {
+        val emailUser = AuthUser(
+            uid = "uid", email = "test@test.com",
+            displayName = "Test", photoUrl = "",
+            hasEmailProvider = true
+        )
+        every { mockObserveAuthStateUseCase(Unit) } returns flowOf(AuthState.Authenticated(emailUser))
+
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            testDispatcher.scheduler.advanceUntilIdle()
+            val state = expectMostRecentItem()
+            assertTrue(state.isEmailAuthenticated)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `isEmailAuthenticated false when Google provider`() = runTest(testDispatcher) {
+        val googleUser = AuthUser(
+            uid = "uid", email = "test@gmail.com",
+            displayName = "Test", photoUrl = "",
+            hasEmailProvider = false
+        )
+        every { mockObserveAuthStateUseCase(Unit) } returns flowOf(AuthState.Authenticated(googleUser))
+
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            testDispatcher.scheduler.advanceUntilIdle()
+            val state = expectMostRecentItem()
+            assertFalse(state.isEmailAuthenticated)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    // ========== Update Password Tests ==========
+
+    @Test
+    fun `showUpdatePasswordDialog sets UpdatePassword dialog state`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.showUpdatePasswordDialog()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            assertTrue(state.dialogState is MenuDialogState.UpdatePassword)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `dismissUpdatePasswordDialog resets to None`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.showUpdatePasswordDialog()
+            awaitItem()
+
+            viewModel.dismissUpdatePasswordDialog()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            assertEquals(MenuDialogState.None, state.dialogState)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updatePassword with mismatched passwords shows error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.updatePassword("password1", "password2")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.UpdatePassword
+            assertEquals("Passwords do not match", dialog.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updatePassword with short password shows error`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.updatePassword("12345", "12345")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.UpdatePassword
+            assertEquals("Password must be at least 6 characters", dialog.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updatePassword success dismisses dialog and shows snackbar`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.updatePassword(any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.menuUiEvents.test {
+            viewModel.updatePassword("newPass123", "newPass123")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val event = awaitItem()
+            assertTrue(event is MenuUiEvent.Message)
+            assertEquals("Password updated successfully", (event as MenuUiEvent.Message).message)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updatePassword success dismisses dialog immediately`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.updatePassword(any()) } answers { Result.success(Unit) }
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.updatePassword("newPass123", "newPass123")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            assertEquals(MenuDialogState.None, state.dialogState)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `updatePassword failure shows mapped error message`() = runTest(testDispatcher) {
+        coEvery { mockAuthService.updatePassword(any()) } answers {
+            Result.failure(RuntimeException("invalid credentials"))
+        }
+        viewModel = createViewModel()
+
+        viewModel.menuUiState.test {
+            awaitItem() // initial
+
+            viewModel.updatePassword("newPass123", "newPass123")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val state = expectMostRecentItem()
+            val dialog = state.dialogState as MenuDialogState.UpdatePassword
+            assertEquals("Invalid email or password", dialog.errorMessage)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

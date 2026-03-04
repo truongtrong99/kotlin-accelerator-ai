@@ -54,10 +54,11 @@ This course teaches modern Android development through a real-world project — 
 
 A fully-featured quiz game demonstrating production patterns:
 
-- **Dual FSM** game engine: 5 logic states (GamePhase) + 7 presentation states (UIOverlay)
+- **Dual FSM** game engine: 6 logic states (GamePhase) + 7 presentation states (UIOverlay)
 - **3 lifelines**: 50:50, Audience Poll, AI Assistant (Gemini 2.0 Flash powered)
 - **AI Integration**: Gemini API with provider pattern, fallback hints, token counting
-- **User system**: Google OAuth, profiles (L1-100), 13-tier ranks, XP milestones
+- **Auth system**: Google OAuth + email/password (sign-up, sign-in, forgot password, OTP, update password)
+- **User system**: profiles (L1-100), 13-tier ranks, XP milestones
 - **Leaderboard**: Global rankings with time-based filters
 - **Audio**: 10 production MP3 files (1.8MB), low-latency SFX, background music
 - **Notifications**: WorkManager scheduling, BigTextStyle with question preview
@@ -74,6 +75,7 @@ A fully-featured quiz game demonstrating production patterns:
 | **Backend** | Supabase 3.3.0, Ktor 3.4.0, Firebase BOM 34.8.0, Credential Manager 1.5.0, AGP 9.0.0 |
 | **AI** | Gemini 2.0 Flash, Ktor MockEngine for testing |
 | **UI** | Material 3, Coil 3.3.0, Haze 1.7.1, Navigation 2.9.6 |
+| **Auth** | Google Credential Manager 1.5.0, Supabase email/password, OTP recovery flow |
 | **Testing** | JUnit 4, MockK 1.14.7, Turbine 1.2.1, JaCoCo 0.8.12, Kotlinx Serialization 1.10.0 |
 | **Build** | Gradle 8.13.2, AGP 9.0.0, CMake 4.1.2 (NDK) |
 
@@ -91,21 +93,21 @@ A fully-featured quiz game demonstrating production patterns:
 ├── theme/                  # Material 3 design system
 ├── ui-components/          # 40+ Qzds* Compose components
 ├── feature/                # Dynamic feature modules (autonomous DI + routing)
-│   ├── game/               # Game FSM, lifelines, dialogs (68 files, 12,836 LOC)
-│   ├── menu/               # Quiz selection, auth, routing (10 files, 1,056 LOC)
-│   ├── settings/           # Preferences, permissions (9 files, 638 LOC)
-│   └── leaderboard/        # Rankings display (5 files, 303 LOC)
+│   ├── game/               # Game FSM, lifelines, dialogs (~68 files)
+│   ├── menu/               # Quiz selection, auth (Google + email), routing (10 files)
+│   ├── settings/           # Preferences, permissions (10 files)
+│   └── leaderboard/        # Rankings display (5 files)
 ├── docs/                   # Documentation (system design, code standards, roadmap)
 ├── scripts/                # Build utilities (encode-secrets.py)
 └── .claude/                # Development agent configurations
 ```
 
-**Key Metrics** (Mar 1, 2026):
-- **11 Gradle modules** | **272 Kotlin files** | **27.5K LOC source**
+**Key Metrics** (Mar 4, 2026):
+- **11 Gradle modules** | **299 Kotlin files** | **~30K LOC source**
 - **4 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
-- **41 test files** | **644 test methods** | **11,662 test LOC**
-- **10 audio files** (1.8MB) | **40+ Compose components** | **Gemini + WorkManager sync**
-- **40+ Qzds components** | **Charging sync** with network connectivity checks
+- **48 test files** | **644+ test methods** | **11,662+ test LOC**
+- **10 audio files** (1.8MB) | **55+ Compose components** | **Gemini + WorkManager sync**
+- **Email + Google OAuth** | **Charging sync** with network connectivity checks
 
 ---
 
@@ -201,12 +203,12 @@ python3 scripts/encode-secrets.py
 | Category | Count |
 |----------|-------|
 | **Gradle Modules** | 11 |
-| **Kotlin Files** | 261 |
-| **Total LOC** | 27,166 |
-| **Test Methods** | 644 |
-| **Compose Components** | 40+ |
+| **Kotlin Files** | 299 |
+| **Total LOC** | ~30K |
+| **Test Methods** | 644+ |
+| **Compose Components** | 55+ |
 | **Feature Modules** | 4 (with FeatureModuleInitializer pattern) |
-| **Test Files** | 41 |
+| **Test Files** | 48 |
 
 ---
 
@@ -225,5 +227,5 @@ This project is for educational purposes. See individual documentation files for
 
 ---
 
-**Kotlin Accelerator** | Dan Tech Academy | March 1, 2026 (Gemini + Audio + WorkManager Charging Sync + ScopeQualifier)
-Kotlin 2.3.0 • Compose 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • AGP 9.0.0 • 11-Module Architecture • 272 Files
+**Kotlin Accelerator** | Dan Tech Academy | March 4, 2026 (Email Auth + Gemini + Audio + WorkManager Charging Sync)
+Kotlin 2.3.0 • Compose 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • AGP 9.0.0 • 11-Module Architecture • 299 Files

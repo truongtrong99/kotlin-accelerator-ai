@@ -9,6 +9,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
+import io.github.jan.supabase.auth.OtpType
+import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +36,7 @@ class AuthServiceSupabaseImpl(
                         email = user.email.orEmpty(),
                         displayName = user.userMetadata?.get("full_name")?.jsonPrimitive?.content.orEmpty(),
                         photoUrl = user.userMetadata?.get("avatar_url")?.jsonPrimitive?.content.orEmpty(),
+                        hasEmailProvider = user.identities?.any { identity -> identity.provider == "email" } == true,
                     )
                 )
             }
@@ -50,11 +53,12 @@ class AuthServiceSupabaseImpl(
                     email = user.email.orEmpty(),
                     displayName = user.userMetadata?.get("full_name")?.jsonPrimitive?.content.orEmpty(),
                     photoUrl = user.userMetadata?.get("avatar_url")?.jsonPrimitive?.content.orEmpty(),
+                    hasEmailProvider = user.identities?.any { identity -> identity.provider == "email" } == true,
                 )
             )
         }.fold(
             {
-                Timber.tag(TAG).d("Successfully loaded auth state: $")
+                Timber.tag(TAG).d("Successfully loaded auth state")
                 it
             }, {
                 Timber.tag(TAG).e(it, "Failed to load auth state")
@@ -106,6 +110,73 @@ class AuthServiceSupabaseImpl(
             Result.success(Unit)
         }, {
             Timber.tag(TAG).e(it, "Sign in with Google credential failed")
+            Result.failure(it)
+        })
+    }
+
+    override suspend fun signUpWithEmail(email: String, password: String) = withContext(dispatchers.io) {
+        runCatching {
+            supabaseClient.auth.signUpWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }.fold({
+            Result.success(Unit)
+        }, {
+            Timber.tag(TAG).e(it, "Sign up with email failed")
+            Result.failure(it)
+        })
+    }
+
+    override suspend fun signInWithEmail(email: String, password: String) = withContext(dispatchers.io) {
+        runCatching {
+            supabaseClient.auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        }.fold({
+            Result.success(Unit)
+        }, {
+            Timber.tag(TAG).e(it, "Sign in with email failed")
+            Result.failure(it)
+        })
+    }
+
+    override suspend fun resetPasswordForEmail(email: String) = withContext(dispatchers.io) {
+        runCatching {
+            supabaseClient.auth.resetPasswordForEmail(email)
+        }.fold({
+            Result.success(Unit)
+        }, {
+            Timber.tag(TAG).e(it, "Reset password failed")
+            Result.failure(it)
+        })
+    }
+
+    override suspend fun verifyRecoveryOtp(email: String, token: String) = withContext(dispatchers.io) {
+        runCatching {
+            supabaseClient.auth.verifyEmailOtp(
+                type = OtpType.Email.RECOVERY,
+                email = email,
+                token = token
+            )
+        }.fold({
+            Result.success(Unit)
+        }, {
+            Timber.tag(TAG).e(it, "Verify recovery OTP failed")
+            Result.failure(it)
+        })
+    }
+
+    override suspend fun updatePassword(newPassword: String) = withContext(dispatchers.io) {
+        runCatching {
+            supabaseClient.auth.updateUser {
+                this.password = newPassword
+            }
+        }.fold({
+            Result.success(Unit)
+        }, {
+            Timber.tag(TAG).e(it, "Update password failed")
             Result.failure(it)
         })
     }

@@ -5,5 +5,6 @@ data class QzdsSignOutConfirmUiState(
     val message: String,
     val confirmButtonText: String,
     val cancelButtonText: String,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val isEmailAuthenticated: Boolean = false
 )

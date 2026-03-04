@@ -30,6 +30,7 @@ fun QzdsAuthDialog(
     uiState: QzdsAuthUiState?,
     hazeState: HazeState,
     onSignInClick: () -> Unit,
+    onEmailSignInClick: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AnimatedVisibility(
@@ -53,6 +54,7 @@ fun QzdsAuthDialog(
                         .clickable {  },
                     uiState = it,
                     onSignIn = onSignInClick,
+                    onEmailSignIn = onEmailSignInClick,
                     onDismiss = onDismiss
                 )
             }
@@ -75,12 +77,14 @@ private fun QzdsAuthDialogPreview() {
                 title = "Sync Your Progress",
                 message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
                 signInButtonText = "Sign in with Google",
+                emailSignInButtonText = "Sign in with Email",
                 dismissButtonText = "Continue as Guest",
                 isAuthenticating = false,
                 errorMessage = null
             ),
             hazeState = haze,
             onSignInClick = {},
+            onEmailSignInClick = {},
             onDismiss = {}
         )
     }
@@ -101,12 +105,14 @@ private fun QzdsAuthDialogAuthenticatingPreview() {
                 title = "Sync Your Progress",
                 message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
                 signInButtonText = "Sign in with Google",
+                emailSignInButtonText = "Sign in with Email",
                 dismissButtonText = "Continue as Guest",
                 isAuthenticating = true,
                 errorMessage = null
             ),
             hazeState = haze,
             onSignInClick = {},
+            onEmailSignInClick = {},
             onDismiss = {}
         )
     }
@@ -127,12 +133,14 @@ private fun QzdsAuthDialogErrorPreview() {
                 title = "Sync Your Progress",
                 message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
                 signInButtonText = "Sign in with Google",
+                emailSignInButtonText = "Sign in with Email",
                 dismissButtonText = "Continue as Guest",
                 isAuthenticating = false,
                 errorMessage = "Sign in failed. Please try again."
             ),
             hazeState = haze,
             onSignInClick = {},
+            onEmailSignInClick = {},
             onDismiss = {}
         )
     }

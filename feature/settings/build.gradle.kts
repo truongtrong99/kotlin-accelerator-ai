@@ -66,6 +66,9 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // Effects
+    implementation(libs.haze)
+
     // Images
     implementation(libs.coil.compose)
 

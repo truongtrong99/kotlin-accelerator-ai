@@ -1,9 +1,9 @@
 # AI Quiz - Documentation Index
 
-**Last Updated**: February 14, 2026 (261 files, 27K+ LOC, Gemini + Audio + Dispatcher Injection)
-**Documentation Status**: Comprehensive (97% Complete, Gemini integration documented, consolidated under 800 LOC limits per file)
+**Last Updated**: March 4, 2026 (299 files, ~30K LOC, Email Auth + Gemini + Audio + WorkManager)
+**Documentation Status**: Comprehensive (98% Complete, email auth documented, all ≤800 LOC)
 **Total Files**: 11 documentation files + README.md
-**Latest Branch**: feature-gemini-integration (261 Kotlin files, 41 test files, 10 audio files, Gemini 2.0 Flash API)
+**Latest Branch**: claude/supabase-email-auth-SekDz (299 Kotlin files, 48 test files, email/password auth complete)
 
 ---
 
@@ -30,10 +30,10 @@
 #### 2. **[Codebase Summary](codebase-summary.md)** (11 KB, ≤800 LOC)
 **Purpose**: Project structure and file organization reference
 - Complete project structure (5 layers: UI + Business Logic + Infrastructure + NDK Security)
-- 261 total Kotlin files + 41 test files + supporting files breakdown (Feb 14):
-  - UI layer: Compose screens, dialogs, components
-  - Business logic: 11 subsystems (Game, User, Auth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard)
-  - Test files: 41 test files with 644 test methods, 11,662 LOC
+- 299 total Kotlin files + 48 test files + supporting files breakdown (Mar 4):
+  - UI layer: Compose screens, dialogs, 55+ components (incl. 15+ email auth)
+  - Business logic: 12 subsystems (Game, User, Auth/EmailAuth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard, WorkManager)
+  - Test files: 48 test files with 644+ test methods
   - Supporting: 2 C++ files (NDK secrets.cpp, CMakeLists.txt), 1 Python script (encode-secrets.py)
 - **NDK Security Layer** (NEW Jan 22): XOR-obfuscated secrets, JNI bridge, CMake integration
 - GameManagerImpl (560 LOC) + AnswerProcessor (119 LOC) overview
@@ -215,27 +215,23 @@
 
 ---
 
-## Key Statistics (Updated Feb 14, 2026)
+## Key Statistics (Updated Mar 4, 2026)
 
 | Metric | Value |
 |--------|-------|
 | Total Documentation Files | 11 files |
-| Total Documentation Pages | 170+ pages |
-| Total Lines of Documentation | 4,760 lines (consolidated, all ≤800 LOC) |
-| Kotlin Files | 261 files (source code) |
-| Test Files | 41 files |
+| Kotlin Files | 299 files (source code) |
+| Test Files | 48 files |
 | C++ Files | 2 files (secrets.cpp, CMakeLists.txt) |
 | Python Scripts | 1 file (encode-secrets.py) |
-| **Total Project Files** | **305+ files** |
-| Source LOC | 27,166 LOC |
+| Source LOC | ~30K LOC |
 | Test LOC | 11,662 LOC |
-| Components Documented | 40+ UI components (Qzds prefix) |
-| Subsystems Documented | 11 subsystems (Game, User, Auth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard) |
-| DI Modules | 6+ Koin modules with 25+ dependencies |
-| Test Methods | 644 test cases |
-| Dual FSM States | 5 GamePhase + 7 UIOverlay = 12 total |
+| Components Documented | 55+ UI components (Qzds prefix, incl. 15+ auth) |
+| Subsystems Documented | 12 subsystems (Game, User, Auth/EmailAuth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard, WorkManager) |
+| DI Modules | 7+ Koin modules |
+| Test Methods | 644+ test cases |
+| Dual FSM States | 6 GamePhase + 7 UIOverlay = 13 total |
 | Level/Rank System | 100 levels, 13 tiers, milestone-based XP |
-| Notification System | WorkManager (8 PM), BigTextStyle, permission handling |
 | Audio Files | 10 production MP3 files (1.8MB total) |
 | **NDK Security** | **XOR obfuscation, JNI bridge, CMake 4.1.2** |
 
@@ -253,7 +249,22 @@
 
 ---
 
-## Recent Updates (December 2025 - January 2026)
+## Recent Updates (December 2025 - March 2026)
+
+### March 4, 2026 - Email Auth + Compose Performance
+- ✅ **Email/Password Auth** - Full Supabase email auth flow: sign-in, sign-up, forgot password, OTP verify, update password
+- ✅ **5 domain use cases** - SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
+- ✅ **AuthErrorMapper** - Maps Supabase errors to user-friendly strings (domain module)
+- ✅ **15+ auth UI components** - QzdsEmailAuthDialog, QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, etc.
+- ✅ **Update Password relocated** from Settings to Menu sign-out dialog
+- ✅ **@Stable annotations** on MenuDialogState and UserProfile for Compose recomposition optimization
+- ✅ **Memoized callbacks** in MenuRoute via `remember { ::methodName }` pattern
+- ✅ **Forgot Password loading state** dims text when request in flight
+- ✅ All documentation updated: 299 files, 48 test files, docs ≤800 LOC
+
+### March 1, 2026 - WorkManager Charging Sync + ScopeQualifier
+- ✅ ChargingSyncWorker, ScheduleChargingSyncUseCase
+- ✅ ScopeQualifier pattern (SINGLETON/FACTORY) replaces GlobalScope
 
 ### January 25, 2026 - Kotlin Accelerator Course Complete (8 Modules)
 - ✅ **Module 04: Clean Architecture (4-Layer)** (COMPLETE - 9.5/10)
@@ -478,8 +489,8 @@ For documentation issues or questions:
 4. Ask in team Slack or create GitHub issue
 
 **Documentation Maintainer**: Dan Tech & Documentation Scout
-**Last Review Date**: February 14, 2026 (Metrics Update, Accurate File/LOC Counts, Gemini + Audio Complete)
-**Next Review Date**: February 28, 2026 (Production Launch Readiness Check)
+**Last Review Date**: March 4, 2026 (Email Auth, @Stable, Memoized Callbacks, 299 files)
+**Next Review Date**: April 2026 (Pre-Launch Testing Phase)
 
 ---
 

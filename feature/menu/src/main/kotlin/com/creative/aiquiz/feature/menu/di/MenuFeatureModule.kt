@@ -10,6 +10,11 @@ internal val menuFeatureModule = module {
     viewModel {
         MenuViewModel(
             signInWithGoogleUseCase = get(),
+            signInWithEmailUseCase = get(),
+            signUpWithEmailUseCase = get(),
+            resetPasswordUseCase = get(),
+            verifyRecoveryOtpUseCase = get(),
+            updatePasswordUseCase = get(),
             signOutUseCase = get(),
             observeUserProfileUseCase = get(),
             observeAuthStateUseCase = get(),
