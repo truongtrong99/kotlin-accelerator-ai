@@ -15,13 +15,11 @@ class DailyNotificationScheduler(private val context: Context) : NotificationSch
     companion object {
         private const val TAG = "DailyNotificationScheduler"
         private const val WORK_NAME = "daily_quiz_notification"
-        private const val TARGET_HOUR = 20
-        private const val TARGET_MINUTE = 0
     }
 
-    override fun scheduleDaily() {
-        Timber.tag(TAG).d("scheduleDaily() called")
-        val initialDelay = calculateDelayToTargetTime()
+    override fun scheduleDaily(hour: Int, minute: Int) {
+        Timber.tag(TAG).d("scheduleDaily() called for %02d:%02d", hour, minute)
+        val initialDelay = calculateDelayToTargetTime(hour, minute)
         Timber.tag(TAG).d("Calculated initial delay: $initialDelay ms (${initialDelay / 1000 / 60} minutes)")
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -41,29 +39,23 @@ class DailyNotificationScheduler(private val context: Context) : NotificationSch
         Timber.tag(TAG).d("cancel() completed - work '$WORK_NAME' cancelled")
     }
 
-    private fun calculateDelayToTargetTime(): Long {
-
-        if (BuildConfig.NOTIFICATION_INITIAL_DELAY_MS > 0) {
-            Timber.tag(TAG).d("Using debug delay: ${BuildConfig.NOTIFICATION_INITIAL_DELAY_MS} ms")
-            return BuildConfig.NOTIFICATION_INITIAL_DELAY_MS
-        }
+    private fun calculateDelayToTargetTime(hour: Int, minute: Int): Long {
 
         val now = Calendar.getInstance()
         val target = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, TARGET_HOUR)
-            set(Calendar.MINUTE, TARGET_MINUTE)
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
 
         if (target.before(now)) {
-            Timber.tag(TAG).d("Target time ($TARGET_HOUR:$TARGET_MINUTE) passed, scheduling for tomorrow")
+            Timber.tag(TAG).d("Target time (%02d:%02d) passed, scheduling for tomorrow", hour, minute)
             target.add(Calendar.DAY_OF_MONTH, 1)
         }
 
         val delay = target.timeInMillis - now.timeInMillis
-        Timber.tag(TAG).d("Production delay calculated: $delay ms (target: $TARGET_HOUR:$TARGET_MINUTE)")
+        Timber.tag(TAG).d("Production delay calculated: $delay ms (target: %02d:%02d)", hour, minute)
         return delay
     }
 }
-

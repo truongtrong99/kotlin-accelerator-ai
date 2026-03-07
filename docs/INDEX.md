@@ -1,9 +1,9 @@
 # AI Quiz - Documentation Index
 
-**Last Updated**: March 4, 2026 (299 files, ~30K LOC, Email Auth + Gemini + Audio + WorkManager)
-**Documentation Status**: Comprehensive (98% Complete, email auth documented, all ≤800 LOC)
-**Total Files**: 11 documentation files + README.md
-**Latest Branch**: claude/supabase-email-auth-SekDz (299 Kotlin files, 48 test files, email/password auth complete)
+**Last Updated**: March 7, 2026 (250 source files + 48 test files, ~17.6K source + ~24K test LOC, Email Auth + Gemini + Audio + Notifications)
+**Documentation Status**: Comprehensive (98% Complete, all features documented, all ≤800 LOC)
+**Total Files**: 10 documentation files + README.md
+**Latest Branch**: claude/add-notification-scheduling-KzgW9 (250 source files, 48 test files, notification scheduling complete)
 
 ---
 
@@ -30,7 +30,7 @@
 #### 2. **[Codebase Summary](codebase-summary.md)** (11 KB, ≤800 LOC)
 **Purpose**: Project structure and file organization reference
 - Complete project structure (5 layers: UI + Business Logic + Infrastructure + NDK Security)
-- 299 total Kotlin files + 48 test files + supporting files breakdown (Mar 4):
+- 250 source files + 48 test files + supporting files breakdown (Mar 7):
   - UI layer: Compose screens, dialogs, 55+ components (incl. 15+ email auth)
   - Business logic: 12 subsystems (Game, User, Auth/EmailAuth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard, WorkManager)
   - Test files: 48 test files with 644+ test methods

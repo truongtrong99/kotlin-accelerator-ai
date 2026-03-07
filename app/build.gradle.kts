@@ -43,13 +43,10 @@ android {
         debug {
             enableUnitTestCoverage = true
             // 30 seconds delay for testing notifications
-            buildConfigField("Long", "NOTIFICATION_INITIAL_DELAY_MS", "60_000L")
         }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Use calculated delay to 8 PM in release
-            buildConfigField("Long", "NOTIFICATION_INITIAL_DELAY_MS", "0L")
             // Only apply signing if credentials are available
             if (System.getenv("KEYSTORE_PASSWORD") != null) {
                 signingConfig = signingConfigs.getByName("release")
@@ -60,11 +57,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-//    kotlin {
-//        compilerOptions {
-//            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-//        }
-//    }
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -15,7 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,17 +65,24 @@ fun SettingItemSwitch(
         horizontalArrangement = Arrangement.spacedBy(SpaceSmall)
     ) {
         // Premium icon with gradient background
+        val gradientStart by animateColorAsState(
+            targetValue = if (uiState.isEnabled) Purple500 else Grey100,
+            animationSpec = tween(durationMillis = 300),
+            label = "gradientStart"
+        )
+        val gradientEnd by animateColorAsState(
+            targetValue = if (uiState.isEnabled) Purple600 else Grey100.copy(alpha = 0.8f),
+            animationSpec = tween(durationMillis = 300),
+            label = "gradientEnd"
+        )
+
         Box(
             Modifier
                 .size(40.dp)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = if (uiState.isEnabled) {
-                            listOf(Purple500, Purple600)
-                        } else {
-                            listOf(Grey100, Grey100.copy(alpha = 0.8f))
-                        }
+                        colors = listOf(gradientStart, gradientEnd)
                     )
                 ),
             contentAlignment = Alignment.Center

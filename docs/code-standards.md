@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: March 4, 2026 | **Status**: Email Auth + @Stable + Memoized Callbacks
-**Scope**: 11 Gradle modules, 299 Kotlin files, ~30K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
+**Last Updated**: March 7, 2026 | **Status**: Email Auth + @Stable + Memoized Callbacks + Notification Scheduling
+**Scope**: 11 Gradle modules, 250 source files, ~17.6K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
 
 ---
 
@@ -139,7 +139,7 @@ fun GameScreen(uiState: GameScreenUiState) { ... }
 
 ## 4. State Management Patterns (Dual FSM)
 
-### 4.1 GamePhase (Core Game Logic - 5 States)
+### 4.1 GamePhase (Core Game Logic - 6 States)
 
 Controls actual game progression:
 
@@ -160,19 +160,20 @@ sealed class GamePhase {
 
 **Usage**: Changes ~5-6 times per game, represents actual game state.
 
-### 4.2 UIOverlay (Presentation Layer - 7 States)
+### 4.2 UIOverlay (Presentation Layer - 8 States)
 
 Controls modal presentations independently:
 
 ```kotlin
 sealed class UIOverlay {
     data object None : UIOverlay()
-    data object Preparing : UIOverlay()
-    data object ShowingQuestion : UIOverlay()
-    data class LifelineActive(val type: LifelineType) : UIOverlay()
-    data object ShowingAnswer : UIOverlay()
-    data object ExplainCorrectAnswer : UIOverlay()
-    data object ExplainWrongAnswer : UIOverlay()
+    data object MoneyLadder : UIOverlay()
+    data class ConfirmWalkAway(val amount: Long) : UIOverlay()
+    data class ConfirmExitGame(val guaranteedAmount: Long) : UIOverlay()
+    data object WatchAdPrompt : UIOverlay()
+    data class Explanation(val isCorrect: Boolean, val wrongAnswer: String? = null) : UIOverlay()
+    data class AudiencePollResults(val results: Map<String, Float>) : UIOverlay()
+    data class AIAssistantHint(val selectedAnswer: String, val hint: String, val confidence: Int, val isLoading: Boolean = false) : UIOverlay()
 }
 ```
 

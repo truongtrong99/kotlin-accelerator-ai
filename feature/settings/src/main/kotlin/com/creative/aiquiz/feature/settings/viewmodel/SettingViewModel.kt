@@ -1,5 +1,7 @@
 package com.creative.aiquiz.feature.settings.viewmodel
 
+import android.annotation.SuppressLint
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.aiquiz.data.local.LocalDataManager
@@ -8,6 +10,7 @@ import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.settings.SettingType
+import com.creative.aiquiz.feature.settings.dialog.TimePickerDialogUiState
 import com.creative.aiquiz.feature.settings.screen.SettingItem
 import com.creative.aiquiz.feature.settings.screen.SettingScreenUiState
 import kotlinx.collections.immutable.persistentListOf
@@ -16,11 +19,13 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
+@SuppressLint("StaticFieldLeak")
 class SettingViewModel(
     private val audioManager: AudioManager,
     private val localDataManager: LocalDataManager,
     private val notificationScheduler: NotificationScheduler,
     private val notificationPermissionChecker: NotificationPermissionChecker,
+    private val context: Context
 ) : ViewModel() {
 
     // ============================================================
@@ -28,15 +33,26 @@ class SettingViewModel(
     // ============================================================
 
     val settingUiState: StateFlow<SettingScreenUiState> = localDataManager.userSetting.map { setting ->
-        val items = listOf(
-            SettingItem.SettingItemSwitchUiState(R.drawable.ic_speaker, "Sound", setting.soundEnabled, SettingType.SOUND),
-            SettingItem.SettingItemSwitchUiState(R.drawable.ic_music, "Music", setting.musicEnabled, SettingType.MUSIC),
-            SettingItem.SettingItemSwitchUiState(
-                R.drawable.ic_bell_notification, "Notifications",
-                setting.notificationEnabled && notificationPermissionChecker.hasPermission(),
+        val notificationsEnabled = setting.notificationEnabled && notificationPermissionChecker.hasPermission()
+        buildList {
+            add(SettingItem.SettingItemSwitchUiState(R.drawable.ic_speaker,
+                context.getString(com.creative.aiquiz.feature.settings.R.string.sound), setting.soundEnabled, SettingType.SOUND))
+            add(SettingItem.SettingItemSwitchUiState(R.drawable.ic_music,
+                context.getString(com.creative.aiquiz.feature.settings.R.string.music), setting.musicEnabled, SettingType.MUSIC))
+            add(SettingItem.SettingItemSwitchUiState(
+                R.drawable.ic_bell_notification, context.getString(com.creative.aiquiz.feature.settings.R.string.notifications),
+                notificationsEnabled,
                 SettingType.NOTIFICATIONS
-            ),
-        )
+            ))
+            if (notificationsEnabled) {
+                add(SettingItem.SettingItemTimePickerUiState(
+                    R.drawable.ic_filter, context.getString(com.creative.aiquiz.feature.settings.R.string.notification_time),
+                    setting.notificationHour, setting.notificationMinute,
+                    SettingType.NOTIFICATIONS
+                ))
+            }
+        }
+    }.map { items ->
         SettingScreenUiState(listSettingItems = items.toImmutableList())
     }.stateIn(
         viewModelScope,
@@ -53,6 +69,9 @@ class SettingViewModel(
     private val _requestPermissionEvent = MutableSharedFlow<Unit>()
     val requestPermissionEvent: SharedFlow<Unit> = _requestPermissionEvent.asSharedFlow()
 
+    private val _timePickerDialogState = MutableStateFlow(TimePickerDialogUiState())
+    val timePickerDialogState: StateFlow<TimePickerDialogUiState> = _timePickerDialogState.asStateFlow()
+
     // ============================================================
     // Actions
     // ============================================================
@@ -64,6 +83,28 @@ class SettingViewModel(
         }
     }
 
+    fun showTimePicker(hour: Int, minute: Int) {
+        _timePickerDialogState.update { TimePickerDialogUiState(visible = true, hour = hour, minute = minute) }
+    }
+
+    fun dismissTimePicker() {
+        _timePickerDialogState.update { it.copy(visible = false) }
+    }
+
+    fun onNotificationTimeSelected(hour: Int, minute: Int) {
+        dismissTimePicker()
+        viewModelScope.launch {
+            val current = localDataManager.userSetting.first()
+            localDataManager.saveUserSetting(
+                current.copy(notificationHour = hour, notificationMinute = minute)
+            )
+            if (current.notificationEnabled && notificationPermissionChecker.hasPermission()) {
+                notificationScheduler.scheduleDaily(hour, minute)
+            }
+            Timber.d("Notification time updated to %02d:%02d", hour, minute)
+        }
+    }
+
     private suspend fun updateSettingItem(type: SettingType, isEnabled: Boolean) {
         when (type) {
             SettingType.SOUND -> audioManager.setSoundEnabled(isEnabled)
@@ -72,7 +113,8 @@ class SettingViewModel(
                 if (isEnabled) {
                     // Check permission before enabling notifications
                     if (notificationPermissionChecker.hasPermission()) {
-                        notificationScheduler.scheduleDaily()
+                        val current = localDataManager.userSetting.first()
+                        notificationScheduler.scheduleDaily(current.notificationHour, current.notificationMinute)
                         persistNotificationSetting(true)
                         Timber.d("Notification scheduled - permission already granted")
                     } else {
@@ -105,8 +147,10 @@ class SettingViewModel(
 
     fun onNotificationPermissionResult(granted: Boolean) {
         if (granted) {
-
-            notificationScheduler.scheduleDaily()
+            viewModelScope.launch {
+                val current = localDataManager.userSetting.first()
+                notificationScheduler.scheduleDaily(current.notificationHour, current.notificationMinute)
+            }
             persistNotificationSetting(true)
             Timber.d("Notification permission granted - scheduled daily notification")
         } else {

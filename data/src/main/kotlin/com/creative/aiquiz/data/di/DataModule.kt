@@ -94,7 +94,7 @@ val dataModule = module {
     }
 
     // Local data storage
-    single<LocalDataManager> { LocalDataStoreManagerImpl(androidApplication()) }
+    single<LocalDataManager> { LocalDataStoreManagerImpl(androidApplication(),get()) }
 
     single<QuestionRepository> { MockQuestionRepository(get()) }
     single<TextContentRepository> { LocalTextContentRepositoryImpl(get()) }

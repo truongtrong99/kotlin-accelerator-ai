@@ -1,6 +1,6 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: March 4, 2026 (Email Auth + @Stable + Memoized Callbacks)
+**Date**: March 7, 2026 (Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
 **Architecture**: Modular MVVM + Clean Architecture (11 Gradle modules, dynamic feature loading)
 **UI**: 100% Jetpack Compose 2026.01.00 (55+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
 **Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 644+ methods | **Status**: Production-ready
@@ -41,7 +41,7 @@
 │ └─ Material 3 design system                        │
 ├─────────────────────────────────────────────────────┤
 │ UI COMPONENTS MODULE (:ui-components)               │
-│ └─ 40+ Qzds* reusable components                   │
+│ └─ 55+ Qzds* reusable components                   │
 ├─────────────────────────────────────────────────────┤
 │ NATIVE SECURITY (:secrets module - optional)        │
 │ └─ NDK C++ with XOR-obfuscated secrets              │
@@ -101,7 +101,7 @@ when (val dialog = uiState.dialog) {
 ```
 
 **Component Library** (:ui-components module):
-- 40+ Qzds* components: buttons, avatars, cards, effects, animations
+- 55+ Qzds* components: buttons, avatars, cards, effects, animations
 - Organized by category (button/, avatar/, card/, effect/, text/)
 - Shared across all feature modules
 
@@ -109,7 +109,7 @@ when (val dialog = uiState.dialog) {
 
 | Feature | Module | Purpose |
 |---------|--------|---------|
-| **Game** | feature/game | FSM orchestration (GamePhase 5 states + UIOverlay 7), lifelines, 9 dialog types |
+| **Game** | feature/game | FSM orchestration (GamePhase 6 states + UIOverlay 8), lifelines, 9 dialog types |
 | **Menu** | feature/menu | Quiz selection, Google OAuth, main navigation hub |
 | **Settings** | feature/settings | Preferences, permission handling (notifications, audio) |
 | **Leaderboard** | feature/leaderboard | Rankings, profile display, time-based filters |
@@ -411,7 +411,7 @@ Kotlin: Supabase URL, Key, Google Client ID
 
 ## 3. State Management (Dual FSM Pattern - Jan 2026)
 
-### 3.1 GamePhase (6 Core Logic States)
+### 3.1 GamePhase (6 States)
 
 Controls actual game progression (~5-6 changes per game):
 
@@ -430,19 +430,20 @@ sealed class GamePhase {
 }
 ```
 
-### 3.2 UIOverlay (7 Presentation States)
+### 3.2 UIOverlay (8 States)
 
 Controls modal presentations (~10-15 changes per game, independent of phase):
 
 ```kotlin
 sealed class UIOverlay {
     data object None : UIOverlay()
-    data object Preparing : UIOverlay()                         // Loading
-    data object ShowingQuestion : UIOverlay()                   // Q display
-    data class LifelineActive(val type: LifelineType) : UIOverlay()  // Modal
-    data object ShowingAnswer : UIOverlay()                     // Reveal
-    data object ExplainCorrectAnswer : UIOverlay()              // Right
-    data object ExplainWrongAnswer : UIOverlay()                // Wrong
+    data object MoneyLadder : UIOverlay()
+    data class ConfirmWalkAway(val amount: Long) : UIOverlay()
+    data class ConfirmExitGame(val guaranteedAmount: Long) : UIOverlay()
+    data object WatchAdPrompt : UIOverlay()
+    data class Explanation(val isCorrect: Boolean, val wrongAnswer: String? = null) : UIOverlay()
+    data class AudiencePollResults(val results: Map<String, Float>) : UIOverlay()
+    data class AIAssistantHint(val selectedAnswer: String, val hint: String, val confidence: Int, val isLoading: Boolean = false) : UIOverlay()
 }
 ```
 

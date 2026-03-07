@@ -93,8 +93,8 @@ class LauncherActivity : ComponentActivity() {
             val hasPermission = hasNotificationPermission(this)
 
             if (settings.notificationEnabled && hasPermission) {
-                notificationScheduler.scheduleDaily()
-                Timber.d("Daily notification scheduled on app pause")
+                notificationScheduler.scheduleDaily(settings.notificationHour, settings.notificationMinute)
+                Timber.d("Daily notification scheduled on app pause at %02d:%02d", settings.notificationHour, settings.notificationMinute)
             } else {
                 Timber.d("Notification skipped: enabled=${settings.notificationEnabled}, permission=$hasPermission")
             }

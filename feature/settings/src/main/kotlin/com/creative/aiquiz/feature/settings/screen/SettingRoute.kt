@@ -16,9 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.creative.aiquiz.feature.settings.dialog.NotificationTimePickerDialog
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.creative.aiquiz.feature.settings.viewmodel.SettingNavigationEvent
 import com.creative.aiquiz.feature.settings.viewmodel.SettingViewModel
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
@@ -32,6 +34,7 @@ fun SettingRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     // Collect UI state with lifecycle awareness
     val uiState by viewModel.settingUiState.collectAsStateWithLifecycle()
+    val timePickerState by viewModel.timePickerDialogState.collectAsStateWithLifecycle()
 
     // Permission launcher for notification permission (Android 13+)
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -53,13 +56,20 @@ fun SettingRoute(
         }
     }
 
+    val hazeState = rememberHazeState()
+
     // Display settings screen
     Box(modifier) {
         SettingScreen(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
             uiState = uiState,
             onSettingToggle = { item ->
                 viewModel.toggleSetting(item)
+            },
+            onTimePickerClick = { item ->
+                viewModel.showTimePicker(item.hour, item.minute)
             },
             onSaveSettings = {
                 viewModel.saveSettings()
@@ -73,6 +83,16 @@ fun SettingRoute(
                 .safeContentPadding()
         )
     }
+
+    // Time picker dialog
+    NotificationTimePickerDialog(
+        visible = timePickerState.visible,
+        currentHour = timePickerState.hour,
+        currentMinute = timePickerState.minute,
+        hazeState = hazeState,
+        onConfirm = viewModel::onNotificationTimeSelected,
+        onDismiss = viewModel::dismissTimePicker
+    )
 
     // Handle navigation gameEvents - Use collectLatest for efficient event collection
     LaunchedEffect(Unit) {

@@ -1,9 +1,9 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: March 4, 2026 | **Status**: Email Auth Complete, 11 modules, 299 files
-**Metrics**: 11 Gradle modules | 299 Kotlin files | ~30K LOC source + 11,662 LOC tests
+**Last Updated**: March 7, 2026 | **Status**: Email Auth + Notification Scheduling, 11 modules, 250 source files
+**Metrics**: 11 Gradle modules | 250 source files + 48 test files | ~17.6K LOC source + 24K LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | AGP 9.0.0 | Ktor 3.4.0 | Firebase BOM 34.8.0
+**Stack**: Kotlin 2.3.0 | Compose BOM 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | Firebase BOM 34.8.0 | WorkManager 2.11.0 | AGP 9.0.0
 **Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes
 
 ---
@@ -189,16 +189,14 @@ val featureNavigationProviders = FeatureNavigationRegistry
 
 ### 2.3 Dual FSM (State Management)
 
-**GamePhase** (6 core logic states):
+**GamePhase** (6 states):
 ```
 NotStarted → Loaded → Playing → Answered(selectedAnswer, isCorrect, revealState) → GameOver(finalAmount) | Victory(totalAmount)
 ```
 
-**UIOverlay** (7 presentation states):
+**UIOverlay** (8 states):
 ```
-None → Preparing → ShowingQuestion → LifelineActive → ShowingAnswer
-                                   → ExplainCorrectAnswer
-                                   → ExplainWrongAnswer
+None, MoneyLadder, ConfirmWalkAway, ConfirmExitGame, WatchAdPrompt, Explanation, AudiencePollResults, AIAssistantHint
 ```
 
 **Benefit**: Decouples game logic (GamePhase) from UI presentation (UIOverlay).
@@ -286,8 +284,8 @@ if (!session.isInitialized()) return  // Check instead of null
 | Metric | Value |
 |--------|-------|
 | **Gradle Modules** | 11 (app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 299 across all modules (27 more than Mar 1) |
-| **Total LOC** | ~30K source + 11,662 test |
+| **Kotlin Files** | 250 source + 48 test files |
+| **Total LOC** | ~17.6K source + ~24K test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
 | **Qzds Components** | 55+ (includes 15+ email auth components) |
 | **Test Files** | 48 files |

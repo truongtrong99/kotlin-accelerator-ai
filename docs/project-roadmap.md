@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - Project Roadmap
 
-**Last Updated**: March 4, 2026 (Email Auth + @Stable + Memoized Callbacks)
-**Current Status**: 98% Complete - Email Auth complete, Production-Ready
-**Version**: 1.0.0-beta (branch: claude/supabase-email-auth-SekDz, 51 files changed vs master)
-**Recent Changes** (Mar 1 → Mar 4): Email/password auth (5 use cases, AuthErrorMapper, 15+ UI components), Update Password moved to Menu sign-out dialog, @Stable on MenuDialogState/UserProfile, memoized callbacks in MenuRoute, 299 Kotlin files total.
+**Last Updated**: March 7, 2026 (Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
+**Current Status**: 98% Complete - Email Auth complete, Notification Scheduling complete, Production-Ready
+**Version**: 1.0.0-beta (branch: claude/add-notification-scheduling-KzgW9)
+**Recent Changes** (Mar 5 → Mar 7): WheelPicker component with smooth animations, Time picker dialog state moved to ViewModel, QzDispatchers added to LocalDataStoreManagerImpl for IO thread safety, Debug delay removed from notification scheduler, Animated icon gradient in switch items, Hardcoded strings moved to resources, 250 source files + 48 test files total.
 
 ---
 
@@ -51,7 +51,7 @@
   - Data module (33 files, 1,466 LOC) - repositories, Supabase
   - Domain module (12 files, 226 LOC) - managers, services
   - Feature modules (game, menu, settings, leaderboard) - autonomous DI + routing
-  - UI-components module (47 files, 4,846 LOC) - 40+ Qzds* components
+  - UI-components module (58 files, ~5,800 LOC) - 55+ Qzds* components
   - Theme module (5 files, 373 LOC) - Material 3 design system
 - Dual FSM (GamePhase 5 states + UIOverlay 7 states)
 - GameManagerImpl (~560 LOC), AnswerProcessor (119 LOC)
@@ -61,7 +61,7 @@
 - XP milestone system with 13-tier ranks and badge types
 - 5 main screens (Splash, Menu, Game, Leaderboard, Settings)
 - 12+ popup dialogs (Money Ladder, AI Explanation, Audience Poll, etc.)
-- 40+ reusable Compose components (Qzds prefix)
+- 55+ reusable Compose components (Qzds prefix)
 - Audio system (SoundPool + MediaPlayer)
 - Leaderboard with time-based filtering
 - Daily quiz notifications via WorkManager (8 PM scheduling, question content in BigTextStyle)
@@ -76,9 +76,9 @@
 - GameViewModel comprehensive tests covering lifecycle, timer cleanup
 - Timer API standardization and simplified scope management
 
-#### Production Readiness (Feb 14, 2026 Status)
-- Codebase modularized: 11 modules, 299 Kotlin files, ~30K LOC source
-- Test suite comprehensive: 41 test files, 644 test methods, 11,662 test LOC
+#### Production Readiness (Mar 7, 2026 Status)
+- Codebase modularized: 11 modules, 250 source files + 48 test files, ~17.6K LOC source + ~24K LOC test
+- Test suite comprehensive: 644 test methods across all modules
 - Gemini integration complete: Ktor REST client, token counting, confidence badges
 - Audio system production: 10 real MP3 files (1.8MB), all audio tested and working
 - Dispatcher injection validated: QzDispatchers injected to AI service, Gemini provider, timers

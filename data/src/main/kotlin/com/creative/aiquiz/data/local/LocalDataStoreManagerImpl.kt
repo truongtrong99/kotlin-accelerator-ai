@@ -6,13 +6,18 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.creative.aiquiz.data.config.LevelConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "quiz_local_preferences")
 
-class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager {
+class LocalDataStoreManagerImpl(
+    private val context: Context,
+    private val dispatchers: QzDispatchers
+) : LocalDataManager {
 
     companion object {
         const val TAG = "LocalDataStoreManagerImpl"
@@ -23,7 +28,11 @@ class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager
             UserSettingLocal(
                 soundEnabled = pref[UserSettingLocal.KEY_SOUND_ENABLED] ?: true,
                 musicEnabled = pref[UserSettingLocal.KEY_MUSIC_ENABLED] ?: true,
-                notificationEnabled = pref[UserSettingLocal.KEY_NOTIFICATION_ENABLED] ?: true
+                notificationEnabled = pref[UserSettingLocal.KEY_NOTIFICATION_ENABLED] ?: true,
+                notificationHour = pref[UserSettingLocal.KEY_NOTIFICATION_HOUR]
+                    ?: UserSettingLocal.DEFAULT_NOTIFICATION_HOUR,
+                notificationMinute = pref[UserSettingLocal.KEY_NOTIFICATION_MINUTE]
+                    ?: UserSettingLocal.DEFAULT_NOTIFICATION_MINUTE
             )
         }
 
@@ -40,9 +49,9 @@ class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager
             )
         }
 
-    override suspend fun addGameStats(moneyWon: Long, questionCount: Long): Result<Boolean> {
+    override suspend fun addGameStats(moneyWon: Long, questionCount: Long): Result<Boolean> = withContext(dispatchers.io) {
         Timber.tag(TAG).d("Adding game stats: moneyWon=$moneyWon, questionCount=$questionCount")
-        return runCatching {
+        runCatching {
             context.dataStore.edit { preferences ->
                 val currentGamesPlayed = preferences[UserProfileLocal.KEY_TOTAL_GAME_PLAYED] ?: 0L
                 val currentTotalMoney = preferences[UserProfileLocal.KEY_TOTAL_MONEY_WON] ?: 0L
@@ -72,8 +81,7 @@ class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager
         }
     }
 
-    override suspend fun saveUserProfile(profile: UserProfileLocal) {
-        Timber.tag(TAG).d("Saving user profile: $profile")
+    override suspend fun saveUserProfile(profile: UserProfileLocal) = withContext(dispatchers.io) {
         context.dataStore.edit { preferences ->
             preferences[UserProfileLocal.KEY_USER_NAME] = profile.name
             preferences[UserProfileLocal.KEY_USER_LEVEL] = profile.level
@@ -83,9 +91,10 @@ class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager
             preferences[UserProfileLocal.KEY_TOTAL_MONEY_WON] = profile.totalMoneyWon
             preferences[UserProfileLocal.KEY_AVATAR_URL] = profile.avatarUrl
         }
+        Timber.tag(TAG).d("Saving user profile: $profile")
     }
 
-    override suspend fun clearUserProfile() {
+    override suspend fun clearUserProfile() = withContext(dispatchers.io) {
         context.dataStore.edit { preferences ->
             preferences[UserProfileLocal.KEY_USER_NAME] = "0XFF"
             preferences[UserProfileLocal.KEY_USER_LEVEL] = 1L
@@ -98,12 +107,14 @@ class LocalDataStoreManagerImpl(private val context: Context) : LocalDataManager
         Timber.tag(TAG).d("clearUserProfile: Reset to guest defaults")
     }
 
-    override suspend fun saveUserSetting(setting: UserSettingLocal) {
-        Timber.tag(TAG).d("Saving user setting: $setting")
+    override suspend fun saveUserSetting(setting: UserSettingLocal) = withContext(dispatchers.io) {
         context.dataStore.edit { preferences ->
             preferences[UserSettingLocal.KEY_SOUND_ENABLED] = setting.soundEnabled
             preferences[UserSettingLocal.KEY_MUSIC_ENABLED] = setting.musicEnabled
             preferences[UserSettingLocal.KEY_NOTIFICATION_ENABLED] = setting.notificationEnabled
+            preferences[UserSettingLocal.KEY_NOTIFICATION_HOUR] = setting.notificationHour
+            preferences[UserSettingLocal.KEY_NOTIFICATION_MINUTE] = setting.notificationMinute
         }
+        Timber.tag(TAG).d("Saving user setting: $setting")
     }
 }

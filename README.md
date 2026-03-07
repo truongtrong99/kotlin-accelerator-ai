@@ -15,7 +15,7 @@ This course teaches modern Android development through a real-world project — 
 | Topic | What's Covered |
 |-------|----------------|
 | **Architecture** | MVVM + Clean Architecture, 5-layer separation, modular design |
-| **Jetpack Compose** | 100% Compose UI, 40+ reusable components, Material 3, animations |
+| **Jetpack Compose** | 100% Compose UI, 55+ reusable components, Material 3, animations |
 | **State Management** | StateFlow/SharedFlow, Dual FSM pattern, reactive programming |
 | **Dependency Injection** | Koin 4.1.1, multi-module DI, dynamic feature modules, dispatcher injection |
 | **Backend Integration** | Supabase (Auth + Postgrest), Google OAuth, data sync, Firebase Remote Config |
@@ -54,7 +54,7 @@ This course teaches modern Android development through a real-world project — 
 
 A fully-featured quiz game demonstrating production patterns:
 
-- **Dual FSM** game engine: 6 logic states (GamePhase) + 7 presentation states (UIOverlay)
+- **Dual FSM** game engine: 6 logic states (GamePhase) + 8 presentation states (UIOverlay)
 - **3 lifelines**: 50:50, Audience Poll, AI Assistant (Gemini 2.0 Flash powered)
 - **AI Integration**: Gemini API with provider pattern, fallback hints, token counting
 - **Auth system**: Google OAuth + email/password (sign-up, sign-in, forgot password, OTP, update password)
@@ -70,7 +70,7 @@ A fully-featured quiz game demonstrating production patterns:
 
 | Category | Technologies |
 |----------|--------------|
-| **Core** | Kotlin 2.3.0, Jetpack Compose 2026.01.00 (BOM), Coroutines 1.10.2 |
+| **Core** | Kotlin 2.3.0, Jetpack Compose BOM 2026.01.00, Coroutines 1.10.2 |
 | **Architecture** | MVVM + Clean, Dynamic Feature Modules, Koin 4.1.1 |
 | **Backend** | Supabase 3.3.0, Ktor 3.4.0, Firebase BOM 34.8.0, Credential Manager 1.5.0, AGP 9.0.0 |
 | **AI** | Gemini 2.0 Flash, Ktor MockEngine for testing |
@@ -102,12 +102,12 @@ A fully-featured quiz game demonstrating production patterns:
 └── .claude/                # Development agent configurations
 ```
 
-**Key Metrics** (Mar 4, 2026):
-- **11 Gradle modules** | **299 Kotlin files** | **~30K LOC source**
+**Key Metrics** (Mar 7, 2026):
+- **11 Gradle modules** | **250 source files + 48 test files** | **~17.6K source + ~24K test LOC**
 - **4 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
-- **48 test files** | **644+ test methods** | **11,662+ test LOC**
-- **10 audio files** (1.8MB) | **55+ Compose components** | **Gemini + WorkManager sync**
-- **Email + Google OAuth** | **Charging sync** with network connectivity checks
+- **644+ test methods** covering all layers
+- **10 audio files** (1.8MB) | **55+ Compose components** | **Gemini + Notification Scheduling**
+- **Email + Google OAuth** | **Charging sync** with network connectivity checks | **WheelPicker component**
 
 ---
 
@@ -203,12 +203,13 @@ python3 scripts/encode-secrets.py
 | Category | Count |
 |----------|-------|
 | **Gradle Modules** | 11 |
-| **Kotlin Files** | 299 |
-| **Total LOC** | ~30K |
+| **Source Files** | 250 |
+| **Test Files** | 48 |
+| **Source LOC** | ~17.6K |
+| **Test LOC** | ~24K |
 | **Test Methods** | 644+ |
 | **Compose Components** | 55+ |
 | **Feature Modules** | 4 (with FeatureModuleInitializer pattern) |
-| **Test Files** | 48 |
 
 ---
 
@@ -227,5 +228,5 @@ This project is for educational purposes. See individual documentation files for
 
 ---
 
-**Kotlin Accelerator** | Dan Tech Academy | March 4, 2026 (Email Auth + Gemini + Audio + WorkManager Charging Sync)
-Kotlin 2.3.0 • Compose 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • AGP 9.0.0 • 11-Module Architecture • 299 Files
+**Kotlin Accelerator** | Dan Tech Academy | March 7, 2026 (Email Auth + Gemini + Audio + Notification Scheduling)
+Kotlin 2.3.0 • Compose BOM 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • WorkManager 2.11.0 • 11-Module Architecture • 250+48 Files
