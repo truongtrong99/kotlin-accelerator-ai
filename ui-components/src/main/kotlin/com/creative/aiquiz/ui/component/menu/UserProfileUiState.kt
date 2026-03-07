@@ -1,7 +1,9 @@
 package com.creative.aiquiz.ui.component.menu
 
+import androidx.compose.runtime.Stable
 import com.creative.aiquiz.core.ui.BadgeType
 
+@Stable
 data class UserProfileUiState(
     val name: String,
     val level: String,

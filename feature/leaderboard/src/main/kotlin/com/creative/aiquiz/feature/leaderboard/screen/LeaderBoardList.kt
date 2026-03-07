@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,15 +39,14 @@ import com.creative.aiquiz.theme.Yellow500
 import com.creative.aiquiz.theme.typographyH5
 
 @Composable
-fun LeaderBoardList(
-    modifier: Modifier,
-    uiState: LeaderBoardListUiState
+fun LeaderBoardFrame(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
 ) {
     Column(
         modifier, verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-
         Box(
             Modifier
                 .fillMaxWidth()
@@ -85,42 +85,51 @@ fun LeaderBoardList(
                     brush = Brush.verticalGradient(
                         listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.9F), White.copy(alpha = 0.3F))
                     ), RoundedCornerShape(RadiusLarge)
-                )
-        ) {
-            LazyColumn(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxSize()
-                    .padding(SpaceSmall)
-                    .padding(bottom = SpaceEnormous + SpaceSmall).clip(
-                        RoundedCornerShape(RadiusLarge)
-                    ),
-                verticalArrangement = Arrangement.spacedBy(SpaceXS),
-                horizontalAlignment = Alignment.Start
-            ) {
-                items(
-                    uiState.topProfiles.size, key = {
-                        it
-                    },
-                    contentType = {
-                        0
-                    }) { index ->
-                    LeaderBoardProfile(
-                        Modifier.fillMaxWidth(),
-                        uiState = uiState.topProfiles[index]
-                    )
-                }
-            }
+                ),
+            content = content
+        )
+    }
+}
 
-            LeaderBoardProfile(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(SpaceSmall)
-                    .fillMaxWidth()
-                    .height(SpaceEnormous),
-                uiState = uiState.myProfile,
-            )
+@Composable
+fun LeaderBoardList(
+    modifier: Modifier,
+    uiState: LeaderBoardListUiState
+) {
+    LeaderBoardFrame(modifier) {
+        LazyColumn(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxSize()
+                .padding(SpaceSmall)
+                .padding(bottom = SpaceEnormous + SpaceSmall).clip(
+                    RoundedCornerShape(RadiusLarge)
+                ),
+            verticalArrangement = Arrangement.spacedBy(SpaceXS),
+            horizontalAlignment = Alignment.Start
+        ) {
+            items(
+                uiState.topProfiles.size, key = {
+                    it
+                },
+                contentType = {
+                    0
+                }) { index ->
+                LeaderBoardProfile(
+                    Modifier.fillMaxWidth().animateItem(),
+                    uiState = uiState.topProfiles[index]
+                )
+            }
         }
+
+        LeaderBoardProfile(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(SpaceSmall)
+                .fillMaxWidth()
+                .height(SpaceEnormous),
+            uiState = uiState.myProfile,
+        )
     }
 }
 

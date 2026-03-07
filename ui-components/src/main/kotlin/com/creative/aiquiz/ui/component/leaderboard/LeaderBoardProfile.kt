@@ -1,5 +1,7 @@
 package com.creative.aiquiz.ui.component.leaderboard
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +62,9 @@ import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 
 @Composable
-fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState, hazeState: HazeState? = null) {
+fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeState: HazeState? = null) {
+    val tierName = uiState?.tier ?: UserProfileTier.NORMAL.displayName
+
     Box(
         modifier
             .border(
@@ -71,7 +75,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState, hazeStat
             )
             .background(
                 brush = Brush.linearGradient(
-                    colors = when(uiState.tier) {
+                    colors = when (tierName) {
                         UserProfileTier.GOLD.displayName -> listOf(
                             Color(0xFFEA0600), Yellow700.copy(alpha = 0.3f), Transparent
                         )
@@ -126,58 +130,73 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState, hazeStat
                 }
             }
     ) {
-        Row(
-            modifier = Modifier.align(Alignment.CenterStart)
-                .fillMaxHeight()
-                .wrapContentWidth().padding(SpaceSmall),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start
-        ) {
-            AsyncImage(
-                model = when(uiState.tier) {
-                    UserProfileTier.GOLD.displayName -> R.drawable.ic_medal_gold
-                    UserProfileTier.SILVER.displayName -> R.drawable.ic_medal_silver
-                    UserProfileTier.BRONZE.displayName -> R.drawable.ic_medal_bron
-                    UserProfileTier.NORMAL.displayName -> R.drawable.ic_medal_normal
-                    UserProfileTier.MY_PROFILE.displayName -> R.drawable.ic_medal_normal
-                    else -> {
-                        R.drawable.ic_medal_normal
-                    }
-                },
-                null,
-                modifier = Modifier.size(IconSizeXL),
-                contentScale = ContentScale.Fit
-            )
-            QzdsAvatar(
-                Modifier.size(IconSizeXXL), uiState
-            )
-            Spacer(Modifier.padding(SpaceXS))
-            Column(
-                Modifier.wrapContentSize(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.Start
-            ) {
-                Text(uiState.name, Modifier,
-                    style = typographySubtitle2,
-                    color = White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(SpaceXXS))
+        Crossfade(
+            targetState = uiState,
+            animationSpec = tween(durationMillis = 300),
+            label = "profile_crossfade"
+        ) { state ->
+            if (state == null) {
+                QzdsSkeletonRow(Modifier.fillMaxWidth())
+            } else {
                 Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .wrapContentWidth()
+                        .padding(SpaceSmall),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Start
                 ) {
-                    AsyncImage(model = R.drawable.ic_money, null, modifier = Modifier.size(IconSizeMedium))
-                    Spacer(Modifier.width(SpaceXXS))
-                    Text(
-                        uiState.totalMoney, Modifier.wrapContentSize(),
-                        style = typographySubtitle2.copy(
-                            shadow = androidx.compose.ui.graphics.Shadow(
-                                blurRadius = 2F, color = Yellow400
-                            )
-                        ), color = Yellow400,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    AsyncImage(
+                        model = when (state.tier) {
+                            UserProfileTier.GOLD.displayName -> R.drawable.ic_medal_gold
+                            UserProfileTier.SILVER.displayName -> R.drawable.ic_medal_silver
+                            UserProfileTier.BRONZE.displayName -> R.drawable.ic_medal_bron
+                            UserProfileTier.NORMAL.displayName -> R.drawable.ic_medal_normal
+                            UserProfileTier.MY_PROFILE.displayName -> R.drawable.ic_medal_normal
+                            else -> R.drawable.ic_medal_normal
+                        },
+                        null,
+                        modifier = Modifier.size(IconSizeXL),
+                        contentScale = ContentScale.Fit
                     )
+                    QzdsAvatar(
+                        Modifier.size(IconSizeXXL), state
+                    )
+                    Spacer(Modifier.padding(SpaceXS))
+                    Column(
+                        Modifier.wrapContentSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            state.name, Modifier,
+                            style = typographySubtitle2,
+                            color = White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(SpaceXXS))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Start
+                        ) {
+                            AsyncImage(
+                                model = R.drawable.ic_money,
+                                null,
+                                modifier = Modifier.size(IconSizeMedium)
+                            )
+                            Spacer(Modifier.width(SpaceXXS))
+                            Text(
+                                state.totalMoney, Modifier.wrapContentSize(),
+                                style = typographySubtitle2.copy(
+                                    shadow = androidx.compose.ui.graphics.Shadow(
+                                        blurRadius = 2F, color = Yellow400
+                                    )
+                                ), color = Yellow400,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -191,6 +210,14 @@ fun LeaderBoardProfilePreview() {
         Modifier.fillMaxWidth().wrapContentSize().padding(SpaceMedium),
         verticalArrangement = Arrangement.spacedBy(SpaceSmall)
     ) {
+        // Skeleton preview
+        LeaderBoardProfile(
+            Modifier
+                .fillMaxWidth()
+                .height(72.dp),
+            uiState = null
+        )
+
         LeaderBoardProfile(
             Modifier
                 .fillMaxWidth()

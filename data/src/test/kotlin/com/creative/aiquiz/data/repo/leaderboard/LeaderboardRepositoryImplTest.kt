@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,6 +45,12 @@ class LeaderboardRepositoryImplTest {
     fun `LeaderboardRepositoryImpl when instantiated then implements LeaderboardRepository`() {
         val repository: LeaderboardRepository = sut
         assertNotNull(repository)
+    }
+
+    @Test
+    fun `getCachedLeaderboard returns null initially`() {
+        val result = sut.getCachedLeaderboard()
+        assertNull(result)
     }
 
     // endregion

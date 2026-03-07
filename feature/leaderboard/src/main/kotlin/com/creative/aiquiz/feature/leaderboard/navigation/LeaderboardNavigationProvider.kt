@@ -8,13 +8,13 @@ import com.creative.aiquiz.core.navigation.FeatureNavigationCallbacks
 import com.creative.aiquiz.core.navigation.FeatureNavigationProvider
 import com.creative.aiquiz.core.navigation.LeaderboardRouteData
 import com.creative.aiquiz.core.navigation.FeatureNavigationRegistrar
-import com.creative.aiquiz.feature.leaderboard.screen.LeaderBoardScreen
+import com.creative.aiquiz.feature.leaderboard.screen.LeaderBoardRoute
 
 class LeaderboardNavigationProvider : FeatureNavigationProvider {
     override val featureNavigationRegistrar: FeatureNavigationRegistrar = object : FeatureNavigationRegistrar {
         override fun NavGraphBuilder.registerComposable(callbacks: FeatureNavigationCallbacks) {
             composable<LeaderboardRouteData> {
-                LeaderBoardScreen(
+                LeaderBoardRoute(
                     onNavigateBack = callbacks::navigateBack,
                     modifier = Modifier.fillMaxSize()
                 )

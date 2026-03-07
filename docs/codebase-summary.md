@@ -109,7 +109,8 @@ app/ (Entry point, bootstraps all modules)
 | **Text** | 3 | QzdsAnimatedText, QzdsMoneyCounter, QzdsTimer |
 | **Effects** | 5 | QzdsGlitchEffect, animations, sync indicator |
 | **Auth Components** | 15+ | QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, QzdsForgotPasswordFields, QzdsResetPasswordFields, QzdsEmailAuthDialog, QzdsSignOutConfirmDialog |
-| **Other** | 25+ | Modal, overlay, dialog, utility components |
+| **Leaderboard** | 2 | QzdsSkeletonRow (shimmer row), LeaderBoardProfile (Crossfade skeleton-in-frame) |
+| **Other** | 24+ | Modal, overlay, dialog, utility components |
 
 ### 1.8 Feature Modules (feature/game|menu|settings|leaderboard)
 

@@ -15,6 +15,7 @@ dependencies {
     // Internal modules
     implementation(project(":core"))
     implementation(project(":theme"))
+    implementation(project(":data"))
     implementation(project(":ui-components"))
 
     // Compose BOM
@@ -27,8 +28,14 @@ dependencies {
     // Navigation
     implementation(libs.androidx.navigation.compose)
 
+    // Lifecycle
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+
     // Image loading
     implementation(libs.coil.compose)
+
+    // Immutable collections
+    implementation(libs.kotlinx.collections.immutable)
 
     // Effects
     implementation(libs.haze)
@@ -39,5 +46,14 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // Logging
+    implementation(libs.timber)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
 }

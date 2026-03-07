@@ -1,6 +1,5 @@
 package com.creative.aiquiz.data.repo.leaderboard
 
-import timber.log.Timber
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
@@ -11,23 +10,27 @@ class LeaderboardRepositoryImpl(
     private val dispatchers: QzDispatchers
 ) : LeaderboardRepository {
 
-    override suspend fun fetchLeaderboard(limit: Int): List<LeaderboardEntry> =
+    @Volatile
+    private var cachedEntries: List<LeaderboardEntry>? = null
+
+    override fun getCachedLeaderboard(): List<LeaderboardEntry>? = cachedEntries
+
+    override suspend fun fetchLeaderboard(limit: Int): Result<List<LeaderboardEntry>> =
         withContext(dispatchers.io) {
-            try {
+            runCatching {
                 val result = supabaseClient.from("leaderboard")
                     .select()
                     .decodeList<LeaderboardEntry>()
+                    .take(limit)
 
-                result.take(limit)
-            } catch (e: Exception) {
-                Timber.e(e, "Failed to fetch leaderboard")
-                emptyList()
+                cachedEntries = result
+                result
             }
         }
 
-    override suspend fun getUserRank(userId: String): LeaderboardEntry? =
+    override suspend fun getUserRank(userId: String): Result<LeaderboardEntry?> =
         withContext(dispatchers.io) {
-            try {
+            runCatching {
                 supabaseClient.from("leaderboard")
                     .select {
                         filter {
@@ -35,10 +38,6 @@ class LeaderboardRepositoryImpl(
                         }
                     }
                     .decodeSingleOrNull<LeaderboardEntry>()
-            } catch (e: Exception) {
-                Timber.e(e, "Failed to fetch user rank")
-                null
             }
         }
-
 }

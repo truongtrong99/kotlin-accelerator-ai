@@ -138,7 +138,7 @@ when (val dialog = uiState.dialog) {
 | **AuthErrorMapper** | domain | Maps Supabase error messages to user-friendly strings |
 | **LifelineHelper** | feature/game | 50:50, Audience Poll, AI Assistant logic |
 | **QuestionRepository** | data | Question fetching, difficulty-based selection |
-| **LeaderboardManager** | data | Rankings, time-based aggregation |
+| **LeaderboardRepository** | data | Rankings with Result<T> + stale-while-revalidate caching |
 | **AudioManager** | domain | SFX + background music |
 | **Notification** | app | WorkManager daily quizzes at 8 PM |
 | **AIHintService** | data | AI-powered hint generation with provider abstraction |
