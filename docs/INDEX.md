@@ -1,9 +1,9 @@
 # AI Quiz - Documentation Index
 
-**Last Updated**: March 7, 2026 (250 source files + 48 test files, ~17.6K source + ~24K test LOC, Email Auth + Gemini + Audio + Notifications)
+**Last Updated**: March 7, 2026 (292 source files + 48 test files, ~17.6K source + ~13K test LOC, Build Logic Plugins + Email Auth + Gemini + Audio + Notifications)
 **Documentation Status**: Comprehensive (98% Complete, all features documented, all ≤800 LOC)
 **Total Files**: 10 documentation files + README.md
-**Latest Branch**: claude/add-notification-scheduling-KzgW9 (250 source files, 48 test files, notification scheduling complete)
+**Latest Branch**: copilot/add-build-logic-module (292 source files, 48 test files, convention plugins complete)
 
 ---
 
@@ -29,11 +29,12 @@
 
 #### 2. **[Codebase Summary](codebase-summary.md)** (11 KB, ≤800 LOC)
 **Purpose**: Project structure and file organization reference
-- Complete project structure (5 layers: UI + Business Logic + Infrastructure + NDK Security)
-- 250 source files + 48 test files + supporting files breakdown (Mar 7):
+- Complete project structure (6 layers: Build Logic + UI + Business Logic + Infrastructure + NDK Security)
+- 292 source files + 48 test files + supporting files breakdown (Mar 7):
+  - Build Logic: 4 convention plugins (Android, Compose, JaCoCo, Kotlin config)
   - UI layer: Compose screens, dialogs, 55+ components (incl. 15+ email auth)
   - Business logic: 12 subsystems (Game, User, Auth/EmailAuth, Sync, Lifeline, Audio, Notifications, Analytics, Remote Config, AI Hints, Leaderboard, WorkManager)
-  - Test files: 48 test files with 644+ test methods
+  - Test files: 48 test files with 710+ test methods
   - Supporting: 2 C++ files (NDK secrets.cpp, CMakeLists.txt), 1 Python script (encode-secrets.py)
 - **NDK Security Layer** (NEW Jan 22): XOR-obfuscated secrets, JNI bridge, CMake integration
 - GameManagerImpl (560 LOC) + AnswerProcessor (119 LOC) overview

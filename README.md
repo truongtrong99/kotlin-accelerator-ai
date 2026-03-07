@@ -20,7 +20,7 @@ This course teaches modern Android development through a real-world project — 
 | **Dependency Injection** | Koin 4.1.1, multi-module DI, dynamic feature modules, dispatcher injection |
 | **Backend Integration** | Supabase (Auth + Postgrest), Google OAuth, data sync, Firebase Remote Config |
 | **AI Integration** | Gemini 2.0 Flash API, Ktor REST client, provider pattern, token counting |
-| **Testing** | JUnit 4, MockK, Turbine, 644 test methods, 41 test files, 11,662 test LOC |
+| **Testing** | JUnit 4, MockK, Turbine, 710+ test methods, 48 test files, ~13K test LOC |
 | **Security** | NDK native secrets, XOR obfuscation, JNI bridge, Remote Config-driven secrets |
 | **Navigation** | Compose Navigation 2.9.6, type-safe routes, deep linking |
 | **Audio** | 10 production MP3 files (1.8MB), SoundPool + MediaPlayer, low-latency playback |
@@ -86,12 +86,13 @@ A fully-featured quiz game demonstrating production patterns:
 ## Project Structure (Modular)
 
 ```
+├── build-logic/            # Convention plugins (Gradle, JaCoCo, Compose, Kotlin config)
 ├── app/                    # Entry point, bootstraps all modules, WorkManager sync
 ├── core/                   # Infrastructure (DI, navigation, dispatchers, ScopeQualifier)
 ├── data/                   # Repositories, Supabase, DataStore, Firebase services
 ├── domain/                 # Managers, services, business logic
 ├── theme/                  # Material 3 design system
-├── ui-components/          # 40+ Qzds* Compose components
+├── ui-components/          # 55+ Qzds* Compose components
 ├── feature/                # Dynamic feature modules (autonomous DI + routing)
 │   ├── game/               # Game FSM, lifelines, dialogs (~68 files)
 │   ├── menu/               # Quiz selection, auth (Google + email), routing (10 files)
@@ -103,11 +104,11 @@ A fully-featured quiz game demonstrating production patterns:
 ```
 
 **Key Metrics** (Mar 7, 2026):
-- **11 Gradle modules** | **250 source files + 48 test files** | **~17.6K source + ~24K test LOC**
+- **12 Gradle modules** | **292 source files + 48 test files** | **~17.6K source + ~13K test LOC**
 - **4 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
-- **644+ test methods** covering all layers
+- **710+ test methods** covering all layers
 - **10 audio files** (1.8MB) | **55+ Compose components** | **Gemini + Notification Scheduling**
-- **Email + Google OAuth** | **Charging sync** with network connectivity checks | **WheelPicker component**
+- **Email + Google OAuth** | **Charging sync** with network connectivity checks | **Convention plugins for build configuration**
 
 ---
 
@@ -144,10 +145,11 @@ python3 scripts/encode-secrets.py
 ### Build Commands
 
 ```bash
-./gradlew assembleDebug              # Build debug APK
-./gradlew test                       # Run all unit tests
-./gradlew testDebugUnitTest          # Debug tests only
-./gradlew jacocoTestDebugUnitTestReport  # Coverage report
+./gradlew assembleDebug                    # Build debug APK
+./gradlew test                             # Run all unit tests
+./gradlew testDebugUnitTest                # Debug tests only
+./gradlew jacocoTestReportAll              # Aggregated coverage (all modules)
+./gradlew :app:jacocoVerification          # App module 65% minimum verification
 ```
 
 ---
@@ -202,12 +204,12 @@ python3 scripts/encode-secrets.py
 
 | Category | Count |
 |----------|-------|
-| **Gradle Modules** | 11 |
-| **Source Files** | 250 |
+| **Gradle Modules** | 12 |
+| **Source Files** | 292 |
 | **Test Files** | 48 |
 | **Source LOC** | ~17.6K |
-| **Test LOC** | ~24K |
-| **Test Methods** | 644+ |
+| **Test LOC** | ~13K |
+| **Test Methods** | 710+ |
 | **Compose Components** | 55+ |
 | **Feature Modules** | 4 (with FeatureModuleInitializer pattern) |
 
@@ -228,5 +230,5 @@ This project is for educational purposes. See individual documentation files for
 
 ---
 
-**Kotlin Accelerator** | Dan Tech Academy | March 7, 2026 (Email Auth + Gemini + Audio + Notification Scheduling)
-Kotlin 2.3.0 • Compose BOM 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • WorkManager 2.11.0 • 11-Module Architecture • 250+48 Files
+**Kotlin Accelerator** | Dan Tech Academy | March 7, 2026 (Build Logic Convention Plugins + Email Auth + Gemini + Audio + Notification Scheduling)
+Kotlin 2.3.0 • Compose BOM 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • WorkManager 2.11.0 • 12-Module Architecture • 292+48 Files

@@ -52,9 +52,9 @@ All audio files are production-ready in `app/src/main/res/raw/`:
 - Background music starts after splash (respects Music setting)
 
 ## Code References
-- **AudioManager Interface**: `biz/repo/audio/AudioManager.kt`
-- **Implementation**: `biz/repo/audio/SoundPoolAudioManager.kt`
-- **Audio Types**: `biz/repo/audio/AudioType.kt`
+- **AudioManager Interface**: `data/.../repo/audio/AudioManager.kt`
+- **Implementation**: `data/.../repo/audio/SoundPoolAudioManager.kt`
+- **Audio Types**: `data/.../repo/audio/AudioType.kt`
 - **DI Setup**: `di/AppModule.kt`
 - **Game Integration**: `ui/viewmodel/GameViewModel.kt`
 - **Settings Integration**: `ui/viewmodel/SettingViewModel.kt`

@@ -1,18 +1,13 @@
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.aiquiz.android.library)
+    alias(libs.plugins.aiquiz.jacoco)
 }
-
-// JaCoCo coverage
-apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
 
 android {
     namespace = "com.creative.aiquiz.domain"
-    compileSdk = 36
 
     defaultConfig {
-        minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
     }
 
     buildTypes {
@@ -25,17 +20,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }

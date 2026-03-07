@@ -4,8 +4,8 @@
 **Project Status**: 98% Complete - Email/Password auth, Gemini AI, 10 Audio Files, WorkManager Notifications, Qualified Scopes
 **Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: claude/add-notification-scheduling-KzgW9 (250 source files, 48 test files)
-**Codebase Metrics**: 11 modules, 250 source + 48 test files, ~17.6K source + ~24K test LOC | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
+**Current Branch**: copilot/add-build-logic-module (292 source files, 48 test files, convention plugins)
+**Codebase Metrics**: 12 modules, 292 source + 48 test files, ~17.6K source + ~13K test LOC | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -46,6 +46,7 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 | Module | Files | Responsibility |
 |--------|-------|----------------|
+| **build-logic** | - | Convention plugins (Android, Compose, JaCoCo, Kotlin config) |
 | **app** | 19 | Entry point, DI bootstrap, feature discovery |
 | **core** | 17 | Infrastructure (DI, navigation, dispatchers) |
 | **data** | 66 | Repositories, Supabase client, DataStore, Firebase services (Analytics, Remote Config) |

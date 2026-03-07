@@ -3,10 +3,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.aiquiz.jacoco)
 }
 
-// Apply JaCoCo configuration from separate file
-apply(from = "jacoco.gradle.kts")
+// App module uses 65% threshold (mostly UI wiring, navigation, DI glue)
+extra["jacocoMinCoverage"] = "0.65"
 
 android {
     namespace = "com.creative.aiquiz"

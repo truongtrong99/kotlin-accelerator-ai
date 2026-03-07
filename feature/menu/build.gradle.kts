@@ -1,37 +1,11 @@
 plugins {
-    alias(libs.plugins.android.dynamic.feature)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.aiquiz.android.feature)
+    alias(libs.plugins.aiquiz.android.compose)
+    alias(libs.plugins.aiquiz.jacoco)
 }
-
-// JaCoCo coverage
-apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
 
 android {
     namespace = "com.creative.aiquiz.feature.menu"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 26
-    }
-
-    buildTypes {
-        debug {
-            enableUnitTestCoverage = true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
-    buildFeatures {
-        compose = true
-    }
 }
 
 dependencies {

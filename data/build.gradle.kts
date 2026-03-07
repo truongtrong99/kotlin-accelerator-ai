@@ -1,20 +1,11 @@
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.aiquiz.android.library)
+    alias(libs.plugins.aiquiz.jacoco)
     alias(libs.plugins.kotlinx.serialization)
 }
 
-// JaCoCo coverage
-apply(from = rootProject.file("gradle/jacoco-convention.gradle.kts"))
-
 android {
     namespace = "com.creative.aiquiz.data"
-    compileSdk = 36
-
-    defaultConfig {
-        minSdk = 26
-
-        consumerProguardFiles("consumer-rules.pro")
-    }
 
     buildFeatures {
         buildConfig = true
@@ -29,17 +20,6 @@ android {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("Boolean", "IS_DEBUG", "false")
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }

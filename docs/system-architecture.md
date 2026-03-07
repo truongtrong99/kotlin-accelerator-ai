@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: March 7, 2026 (Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
-**Architecture**: Modular MVVM + Clean Architecture (11 Gradle modules, dynamic feature loading)
+**Date**: March 7, 2026 (Build Logic Convention Plugins + Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
+**Architecture**: Modular MVVM + Clean Architecture (12 Gradle modules with convention plugins, dynamic feature loading)
 **UI**: 100% Jetpack Compose 2026.01.00 (55+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 644+ methods | **Status**: Production-ready
+**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 710+ methods | **Status**: Production-ready
 
 ---
 
@@ -11,6 +11,12 @@
 
 ```
 ┌─────────────────────────────────────────────────────┐
+│ BUILD LOGIC MODULE (:build-logic)                   │
+│ ├─ AndroidApplicationConventionPlugin               │
+│ ├─ AndroidComposeConventionPlugin                   │
+│ ├─ JacocoConventionPlugin                          │
+│ └─ KotlinAndroidProjectExtension                    │
+├─────────────────────────────────────────────────────┤
 │ APP MODULE (:app)                                   │
 │ ├─ LauncherActivity (entry point)                  │
 │ ├─ App.kt (Koin bootstrap, feature discovery)      │
@@ -684,7 +690,7 @@ suspend fun loadNewGame(): Result<GameState> = try {
 ## 8. Testing Architecture
 
 **Test Pyramid**:
-- Unit tests: 41 files, 644 test methods, 11,662 LOC
+- Unit tests: 48 files, 710+ test methods, ~13K LOC
 - Integration tests: SyncManager, AuthService, OverlayQueueManager tests
 - UI tests: Manual, leveraged Compose preview, GameViewModel lifecycle tests
 
@@ -790,10 +796,5 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ## 12. Future Improvements
 
-- Instrumented UI tests
-- Performance profiling (battery, memory)
-- Accessibility audit (WCAG AA)
-- Real Vietnamese question database
-- Push notifications for game events
-- In-app notification center
-
+- Instrumented UI tests, performance profiling, accessibility audit (WCAG AA)
+- Real Vietnamese question database, push notifications, in-app notification center

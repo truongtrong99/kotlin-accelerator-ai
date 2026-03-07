@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -19,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AI Quiz"
+rootProject.name = "Kotlin Accelerator AI"
 include(":app")
 include(":core")
 include(":data")

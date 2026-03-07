@@ -26,7 +26,7 @@ class App : Application() {
             Timber.plant(Timber.DebugTree())
         }
 
-        Timber.d("Initializing AI Quiz application")
+        Timber.d("Initializing Kotlin Accelerator AI application")
 
         startKoin {
             androidLogger(Level.INFO)

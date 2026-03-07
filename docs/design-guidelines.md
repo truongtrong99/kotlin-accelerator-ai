@@ -459,13 +459,13 @@ Before merging UI changes:
 
 ### Design Files
 - **Status**: All components implemented in Compose (100% UI complete)
-- **Design System**: Qzds component library (40+ reusable components)
+- **Design System**: Qzds component library (55+ reusable components)
 - **Specifications**: Measurements in dp (design pixels)
 - **Colors**: Named color tokens via Theme.kt (not hardcoded hex)
 
 ### Code References
 - **Theme**: `ui/theme/Theme.kt`, `ui/theme/Color.kt`
-- **Components**: `ui/component/Qzds*.kt` (40+ files)
+- **Components**: `ui/component/Qzds*.kt` (55+ files)
 - **Screens**: `ui/launcher/{screen_name}/`
 - **Navigation**: `ui/navigation/Navigation.kt`
 

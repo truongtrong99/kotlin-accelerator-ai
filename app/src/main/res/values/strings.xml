@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AI Quiz</string>
+    <string name="app_name">Kotlin Accelerator AI</string>
     <string name="total_earned_reward">Total Earned Reward</string>
     <string name="level">Level %1$d</string>
     <string name="select_time_limit">SELECT TIME LIMIT</string>

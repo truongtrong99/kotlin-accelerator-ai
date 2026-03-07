@@ -1,10 +1,10 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: March 7, 2026 | **Status**: Email Auth + Notification Scheduling, 11 modules, 250 source files
-**Metrics**: 11 Gradle modules | 250 source files + 48 test files | ~17.6K LOC source + 24K LOC tests
+**Last Updated**: March 7, 2026 | **Status**: Build Logic Convention Plugins + Email Auth + Notification Scheduling, 12 modules, 292 source files
+**Metrics**: 12 Gradle modules | 292 source files + 48 test files | ~17.6K LOC source + ~13K LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose BOM 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | Firebase BOM 34.8.0 | WorkManager 2.11.0 | AGP 9.0.0
-**Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes
+**Stack**: Kotlin 2.3.0 | Compose BOM 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | Firebase BOM 34.8.0 | WorkManager 2.11.0 | AGP 9.0.0 | Gradle 8.13.2
+**Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes, convention plugins for Gradle, JaCoCo, Compose
 
 ---
 
@@ -13,6 +13,8 @@
 ### 1.1 Module Dependency Graph
 
 ```
+build-logic/ (Convention plugins for Gradle configuration)
+  └─ convention/ (Android, Compose, JaCoCo, Kotlin configs)
 app/ (Entry point, bootstraps all modules)
   ├─ core/ (Infrastructure - no deps)
   ├─ data/ (Data layer → core)
@@ -26,7 +28,20 @@ app/ (Entry point, bootstraps all modules)
       └─ leaderboard/
 ```
 
-### 1.2 Core Module (:core - 17 files, 795 LOC)
+### 1.2 Build Logic Module (:build-logic - convention plugins, ~303 LOC)
+
+**Responsibility**: Gradle convention plugins for shared build configuration across modules
+
+| Component | Purpose |
+|-----------|---------|
+| **AndroidApplicationConventionPlugin** | Shared Android app config (SDK versions, compileSdk, minSdk) |
+| **AndroidComposeConventionPlugin** | Compose compiler configuration (metrics, strong skipping) |
+| **JacocoConventionPlugin** | JaCoCo coverage setup with AGP 9/Gradle 9 compatibility |
+| **KotlinAndroidProjectExtension** | Shared Kotlin compiler configuration across all Android modules |
+
+**Files**: `src/main/kotlin/convention/` with plugin registrations in `build.gradle.kts`
+
+### 1.3 Core Module (:core - 17 files, 795 LOC)
 
 **Responsibility**: Cross-cutting infrastructure, reusable across all modules
 
@@ -42,7 +57,7 @@ app/ (Entry point, bootstraps all modules)
 | **UseCase / FlowUseCase** | Base classes for business logic |
 | **Utilities** | DeviceIdProvider, NumberFormatting, BadgeType |
 
-### 1.3 Data Module (:data - 66 files, 4,513 LOC)
+### 1.4 Data Module (:data - 66 files, 4,513 LOC)
 
 **Responsibility**: Remote (Supabase) and local (DataStore) data access, Firebase services, AI hints
 
@@ -57,7 +72,7 @@ app/ (Entry point, bootstraps all modules)
 | **AI Hint Service** | AIHintServiceImpl, GeminiHintProvider (Ktor REST), LocalHintProvider fallback |
 | **AI Models** | GeminiHintRequest, GeminiHintResponse with token counting & usage metadata |
 
-### 1.4 Domain Module (:domain - 30 files, ~1,500 LOC)
+### 1.5 Domain Module (:domain - 30 files, ~1,500 LOC)
 
 **Responsibility**: Business logic, use cases, auth error handling
 
@@ -71,7 +86,7 @@ app/ (Entry point, bootstraps all modules)
 | **AuthErrorMapper** | Maps Supabase errors to user-friendly strings |
 | **Email Auth Use Cases** | SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase |
 
-### 1.5 Theme Module (:theme - 5 files, 373 LOC)
+### 1.6 Theme Module (:theme - 5 files, 373 LOC)
 
 **Responsibility**: Material 3 design system, reusable across all modules
 
@@ -82,7 +97,7 @@ app/ (Entry point, bootstraps all modules)
 | **Dimens** | Spacing, padding, sizes |
 | **Compose Theme** | Application theme setup |
 
-### 1.6 UI Components Module (:ui-components - 58 files, ~5,800 LOC)
+### 1.7 UI Components Module (:ui-components - 58 files, ~5,800 LOC)
 
 **Responsibility**: 55+ reusable Qzds* components used by all features
 
@@ -96,7 +111,7 @@ app/ (Entry point, bootstraps all modules)
 | **Auth Components** | 15+ | QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, QzdsForgotPasswordFields, QzdsResetPasswordFields, QzdsEmailAuthDialog, QzdsSignOutConfirmDialog |
 | **Other** | 25+ | Modal, overlay, dialog, utility components |
 
-### 1.7 Feature Modules (feature/game|menu|settings|leaderboard)
+### 1.8 Feature Modules (feature/game|menu|settings|leaderboard)
 
 Each feature module follows a consistent pattern with autonomous DI & navigation:
 
@@ -114,7 +129,7 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 - `ViewModel` classes: StateFlow-based state management
 - `Screen` composables: Pure UI rendering (no business logic)
 
-### 1.8 App Module (:app - 17 files, 950 LOC)
+### 1.9 App Module (:app - 17 files, 950 LOC)
 
 **Responsibility**: Application entry point, bootstrap, global routing, background sync
 
@@ -283,12 +298,12 @@ if (!session.isInitialized()) return  // Check instead of null
 
 | Metric | Value |
 |--------|-------|
-| **Gradle Modules** | 11 (app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 250 source + 48 test files |
-| **Total LOC** | ~17.6K source + ~24K test |
+| **Gradle Modules** | 12 (build-logic, app, core, data, domain, theme, ui-components, feature/*, secrets) |
+| **Kotlin Files** | 292 source + 48 test files |
+| **Total LOC** | ~17.6K source + ~13K test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
 | **Qzds Components** | 55+ (includes 15+ email auth components) |
-| **Test Files** | 48 files |
+| **Test Files** | 48 files (710+ test methods) |
 | **Audio Files** | 10 production files (1.8 MB) |
 | **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |

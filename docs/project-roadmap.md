@@ -1,19 +1,27 @@
 # Millionaire AI Quiz - Project Roadmap
 
-**Last Updated**: March 7, 2026 (Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
-**Current Status**: 98% Complete - Email Auth complete, Notification Scheduling complete, Production-Ready
-**Version**: 1.0.0-beta (branch: claude/add-notification-scheduling-KzgW9)
+**Last Updated**: March 7, 2026 (Build Logic Convention Plugins + Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
+**Current Status**: 98% Complete - Build Logic plugins complete, Email Auth complete, Notification Scheduling complete, Production-Ready
+**Version**: 1.0.0-beta (branch: copilot/add-build-logic-module)
 **Recent Changes** (Mar 5 → Mar 7): WheelPicker component with smooth animations, Time picker dialog state moved to ViewModel, QzDispatchers added to LocalDataStoreManagerImpl for IO thread safety, Debug delay removed from notification scheduler, Animated icon gradient in switch items, Hardcoded strings moved to resources, 250 source files + 48 test files total.
 
 ---
 
 ## Phase Overview
 
-### Current Phase: Feature Finalization - Complete (Feb 1 - Mar 1, 2026)
-**Status**: 97% Complete (All features complete, ready for production testing phase)
-**Release Gate**: Gemini API tested, audio verified (10 files), charging sync implemented, ScopeQualifier pattern applied, 41 test files passing (644 methods)
+### Current Phase: Feature Finalization - Complete (Feb 1 - Mar 7, 2026)
+**Status**: 98% Complete (All features complete, convention plugins added, ready for production testing phase)
+**Release Gate**: Gemini API tested, audio verified (10 files), charging sync implemented, ScopeQualifier pattern applied, 48 test files passing (710+ methods), convention plugins for build config
 
-#### Completed Components (Mar 4, 2026 - Feature Finalization Complete)
+#### Completed Components (Mar 7, 2026 - Feature Finalization Complete)
+- **Build Logic Convention Plugins (NEW - Mar 7)**:
+  - AndroidApplicationConventionPlugin for shared Android app configuration
+  - AndroidComposeConventionPlugin for Compose compiler settings
+  - JacocoConventionPlugin with AGP 9/Gradle 9 compatibility fixes
+  - KotlinAndroidProjectExtension for shared Kotlin configuration
+  - Migrated from script-based Gradle (app/jacoco.gradle.kts) to plugin-based approach
+  - build-logic module using includeBuild("build-logic") in settings.gradle.kts
+  - Documentation updated (system-architecture.md, codebase-summary.md)
 - **Email Auth (NEW - Mar 4)**:
   - SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
   - AuthErrorMapper maps Supabase errors to user-friendly strings
@@ -43,7 +51,7 @@
   - Updated AI hint service architecture with Remote Config integration
   - Documentation updated (system-architecture.md, code-standards.md, codebase-summary.md)
 - **Full Modularization (Jan 24)**:
-  - 11 Gradle modules: app, core, data, domain, theme, ui-components, secrets, feature/game, feature/menu, feature/settings, feature/leaderboard
+  - 12 Gradle modules: build-logic, app, core, data, domain, theme, ui-components, secrets, feature/game, feature/menu, feature/settings, feature/leaderboard
   - FeatureRegistry for dynamic DI discovery
   - FeatureNavigationRegistry for cross-module routing
   - FeatureModuleInitializer pattern for feature modules
@@ -67,7 +75,7 @@
 - Daily quiz notifications via WorkManager (8 PM scheduling, question content in BigTextStyle)
 - AndroidX SplashScreen API with cold start optimization
 - Pre-Android 12 centered icon support for splash screen
-- 644 test methods passing (41 test files, 11,662 LOC)
+- 710+ test methods passing (48 test files, ~13K LOC)
 - Comprehensive documentation (9 files, consolidated under 800 LOC limit with NDK patterns)
 - GamePhaseTransitions FSM validation
 - MoneyCalculator centralized money logic
@@ -77,7 +85,7 @@
 - Timer API standardization and simplified scope management
 
 #### Production Readiness (Mar 7, 2026 Status)
-- Codebase modularized: 11 modules, 250 source files + 48 test files, ~17.6K LOC source + ~24K LOC test
+- Codebase modularized: 12 modules, 292 source files + 48 test files, ~17.6K LOC source + ~13K LOC test
 - Test suite comprehensive: 644 test methods across all modules
 - Gemini integration complete: Ktor REST client, token counting, confidence badges
 - Audio system production: 10 real MP3 files (1.8MB), all audio tested and working

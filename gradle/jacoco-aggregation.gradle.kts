@@ -3,17 +3,17 @@
  *
  * Usage: ./gradlew jacocoTestReportAll
  * Reports: build/reports/jacoco/all/html/index.html
+ *
+ * Note: Exclusion list mirrors JacocoConventionPlugin.JACOCO_EXCLUSIONS.
+ * Keep in sync when updating the convention plugin.
  */
 
 import org.gradle.testing.jacoco.tasks.JacocoReport
 
-// Import shared JaCoCo configuration
-apply(from = rootProject.file("gradle/jacoco-shared.gradle.kts"))
-
 apply(plugin = "jacoco")
 
 configure<JacocoPluginExtension> {
-    toolVersion = extra["jacocoVersion"] as String
+    toolVersion = "0.8.12"
 }
 
 val coverageModules = listOf(
@@ -21,8 +21,31 @@ val coverageModules = listOf(
     ":feature:game", ":feature:menu", ":feature:settings", ":feature:leaderboard", ":app"
 )
 
-@Suppress("UNCHECKED_CAST")
-val jacocoExclusions = extra["jacocoExclusions"] as List<String>
+// Mirrors JacocoConventionPlugin.JACOCO_EXCLUSIONS — keep in sync
+val jacocoExclusions = listOf(
+    "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
+    "**/*BuildConfig*.*", "android/**/*.*",
+    "**/*Test*.*",
+    "**/di/**", "**/*Module*.*", "**/*_Factory*.*",
+    "**/*\$ViewInjector*.*", "**/*\$ViewBinder*.*", "**/*_MembersInjector.class",
+    "**/Dagger*Component*.*", "**/*Module_*Factory.class", "**/di/module/*",
+    "**/*Dagger*.*", "**/*Hilt*.*", "**/hilt_aggregated_deps/*",
+    "**/*_HiltModules*", "**/*_Impl*.*",
+    "**/Lambda$*.class", "**/Lambda.class", "**/*Lambda.class", "**/*Lambda*.class",
+    "**/*\$DefaultImpls*.*", "**/*\$Companion*.*", "**/*\$WhenMappings*.*",
+    "**/*\$Creator*.*", "**/*\$inlined$*.*", "**/*\$sam$*.*",
+    "**/*\$suspendImpl*.*", "**/*\$\$inlined*.*", "**/continuation/**",
+    "**/ui/**", "**/*Screen*.*", "**/*Route*.*", "**/*Preview*.*",
+    "**/component/**", "**/theme/**", "**/popup/**", "**/dialog/**", "**/screen/**",
+    "**/*Activity*.*", "**/*Fragment*.*", "**/*App*.*",
+    "**/*ComposableSingletons*.*", "**/ComposableLambda*.*",
+    "**/*\$Composable*.*", "**/*Kt\$*.*", "**/*\$stableprop*.*", "**/*\$lambda*.*",
+    "**/usecase/UseCase.*", "**/usecase/FlowUseCase.*",
+    "**/dispatchers/QzDispatchers.*", "**/dispatchers/QzDispatchersImpl.*",
+    "**/navigation/FeatureNavigationRegistrar.*", "**/navigation/FeatureNavigationCallbacks.*",
+    "**/navigation/FeatureNavigationProvider.*", "**/di/FeatureModuleInitializer.*",
+    "**/*NavigationProvider.*"
+)
 
 tasks.register<JacocoReport>("jacocoTestReportAll") {
     group = "verification"

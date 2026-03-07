@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: March 7, 2026 | **Status**: Email Auth + @Stable + Memoized Callbacks + Notification Scheduling
-**Scope**: 11 Gradle modules, 250 source files, ~17.6K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
+**Last Updated**: March 7, 2026 | **Status**: Build Logic Convention Plugins + Email Auth + @Stable + Memoized Callbacks + Notification Scheduling
+**Scope**: 12 Gradle modules, 292 source files, ~17.6K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
 
 ---
 

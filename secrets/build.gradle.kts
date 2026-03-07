@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.aiquiz.android.library)
 }
 
 // Task to encode secrets - only runs when local.properties changes or secrets.cpp missing (clean build)
@@ -35,16 +35,11 @@ tasks.matching { it.name.contains("configureCMake") || it.name.contains("generat
 
 android {
     namespace = "com.creative.aiquiz.secrets"
-    compileSdk = 36
 
     defaultConfig {
-        minSdk = 26
-
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
-
-        consumerProguardFiles("consumer-rules.pro")
     }
 
     externalNativeBuild {
@@ -58,17 +53,6 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
     }
 }
