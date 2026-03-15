@@ -40,7 +40,8 @@ internal val gameFeatureModule = module {
             gameManager = get(),
             textContentRepository = get(),
             audioManager = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            hapticManager = get()
         )
     }
 }

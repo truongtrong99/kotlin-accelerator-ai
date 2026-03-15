@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,27 +26,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.creative.aiquiz.theme.IconSizeXL
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 
 @Composable
 fun QzdsSkeletonRow(modifier: Modifier = Modifier) {
     val shimmerColors = listOf(
-        White.copy(alpha = 0.1f),
-        White.copy(alpha = 0.25f),
-        White.copy(alpha = 0.1f),
+        QzdsPrimitiveColors.White.copy(alpha = 0.1f),
+        QzdsPrimitiveColors.White.copy(alpha = 0.25f),
+        QzdsPrimitiveColors.White.copy(alpha = 0.1f),
     )
     val transition = rememberInfiniteTransition(label = "shimmer")
     val translateAnim = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1000f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            animation = tween(durationMillis = QzdsPrimitiveMotion.VerySlow, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "shimmer_translate"
@@ -61,20 +58,20 @@ fun QzdsSkeletonRow(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
-            .clip(RoundedCornerShape(RadiusLarge))
-            .background(White.copy(alpha = 0.05f))
-            .padding(SpaceSmall),
+            .height(QzdsPrimitiveSpacing.HugePlus)
+            .clip(QzdsPrimitiveShape.Lg)
+            .background(QzdsPrimitiveColors.White.copy(alpha = 0.05f))
+            .padding(QzdsPrimitiveSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        Box(Modifier.size(IconSizeXL).clip(CircleShape).background(brush))
-        Spacer(Modifier.width(SpaceXS))
-        Box(Modifier.size(IconSizeXXL).clip(CircleShape).background(brush))
-        Spacer(Modifier.width(SpaceXS))
-        Column(verticalArrangement = Arrangement.spacedBy(SpaceXXS)) {
-            Box(Modifier.width(120.dp).height(14.dp).clip(RoundedCornerShape(4.dp)).background(brush))
-            Box(Modifier.width(80.dp).height(12.dp).clip(RoundedCornerShape(4.dp)).background(brush))
+        Box(Modifier.size(QzdsPrimitiveIconSize.Xl).clip(CircleShape).background(brush))
+        Spacer(Modifier.width(QzdsPrimitiveSpacing.Xs))
+        Box(Modifier.size(QzdsPrimitiveIconSize.Xxl).clip(CircleShape).background(brush))
+        Spacer(Modifier.width(QzdsPrimitiveSpacing.Xs))
+        Column(verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xxs)) {
+            Box(Modifier.width(QzdsPrimitiveSpacing.Massive).height(14.dp).clip(QzdsPrimitiveShape.Sm).background(brush))
+            Box(Modifier.width(QzdsPrimitiveSpacing.Giant).height(QzdsPrimitiveSpacing.Md2).clip(QzdsPrimitiveShape.Sm).background(brush))
         }
     }
 }
@@ -82,5 +79,5 @@ fun QzdsSkeletonRow(modifier: Modifier = Modifier) {
 @Preview
 @Composable
 private fun QzdsSkeletonRowPreview() {
-    QzdsSkeletonRow(Modifier.fillMaxWidth().padding(SpaceSmall))
+    QzdsSkeletonRow(Modifier.fillMaxWidth().padding(QzdsPrimitiveSpacing.Sm))
 }

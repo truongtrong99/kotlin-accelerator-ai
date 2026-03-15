@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -31,31 +30,17 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
-import com.creative.aiquiz.theme.Black600
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow100
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyBody1
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -65,7 +50,7 @@ data class QzdsInfoDialogContent(
     val title: String,
     val message: String,
     val buttonText: String = "OK",
-    val buttonColor: Color = Blue500,
+    val buttonColor: Color = QzdsPrimitiveColors.Blue500,
     val iconRes: Int = R.drawable.ic_sparkle
 ) {
     companion object {
@@ -92,7 +77,7 @@ fun QzdsInfoDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
                 .clickable {  },
             content = safeContent,
             onDismiss = onDismiss
@@ -106,51 +91,51 @@ fun QzdsInfoDialogBody(
     content: QzdsInfoDialogContent,
     onDismiss: () -> Unit = {}
 ) {
-    Box(modifier.padding(SpaceSmall)) {
+    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         // Outer purple gradient container
         Box(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Purple600, Purple50)),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                    shape = QzdsPrimitiveShape.Lg
                 )
                 .border(
-                    SpaceXXXS,
+                    QzdsPrimitiveSpacing.Xxxs,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            White.copy(alpha = 0.3F),
-                            White.copy(alpha = 0.1F)
+                            QzdsPrimitiveColors.White.copy(alpha = 0.3F),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.1F)
                         )
                     ),
-                    RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             // Inner white content container
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 // Yellow header strip with title
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
+                        .height(QzdsPrimitiveSpacing.Xxl)
                         .background(
-                            Yellow500,
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp)
+                            QzdsPrimitiveColors.Yellow500,
+                            shape = QzdsTheme.bottomSheet.containerShape
                         )
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(
@@ -159,8 +144,8 @@ fun QzdsInfoDialogBody(
                                     val biggerDimension = maxOf(size.height, size.width)
                                     return RadialGradientShader(
                                         colors = listOf(
-                                            Yellow100.copy(alpha = 0.42F),
-                                            Transparent
+                                            QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F),
+                                            QzdsPrimitiveColors.Transparent
                                         ),
                                         center = size.center,
                                         radius = biggerDimension / 2.5f,
@@ -175,19 +160,19 @@ fun QzdsInfoDialogBody(
                     Text(
                         content.title.uppercase(),
                         Modifier,
-                        color = White,
-                        style = typographySubtitle2.copy(
+                        color = QzdsPrimitiveColors.White,
+                        style = QzdsTheme.typography.subtitle2.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(
-                                color = White,
+                                color = QzdsPrimitiveColors.White,
                                 blurRadius = 4f
                             )
                         )
                     )
-                    Spacer(Modifier.size(SpaceXS))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = content.iconRes,
                         contentDescription = null,
-                        modifier = Modifier.size(IconSizeSmallPlus)
+                        modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
 
@@ -196,32 +181,31 @@ fun QzdsInfoDialogBody(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceXXL)
-                        .padding(top = SpaceMedium)
-                        .padding(horizontal = SpaceMedium)
+                        .padding(top = QzdsPrimitiveSpacing.Xxl)
+                        .padding(top = QzdsPrimitiveSpacing.Md)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
                 ) {
-
                     Text(
                         content.message,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = SpaceSmall),
-                        style = typographyBody1,
-                        color = Black600,
+                            .padding(vertical = QzdsPrimitiveSpacing.Sm),
+                        style = QzdsTheme.typography.body1,
+                        color = QzdsPrimitiveColors.Black600,
                         textAlign = TextAlign.Center
                     )
 
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(SpaceMedium),
-                        verticalArrangement = Arrangement.spacedBy(SpaceSmall),
+                            .padding(QzdsPrimitiveSpacing.Md),
+                        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         QzdsGameButton(
                             Modifier
                                 .fillMaxWidth()
-                                .height(IconSizeXXL),
+                                .height(QzdsPrimitiveIconSize.Xxl),
                             QzdsGameButtonUiState(
                                 text = content.buttonText.uppercase(),
                                 iconUrl = null,

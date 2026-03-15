@@ -20,66 +20,46 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Blue900
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.Purple400
-import com.creative.aiquiz.theme.Purple900
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.RadiusXL
-import com.creative.aiquiz.theme.SpaceMassivePlus
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow600
-import com.creative.aiquiz.theme.typographySubtitle1
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveBorder
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
-private val QuestPanelRoundedCornerShape = RoundedCornerShape(RadiusXL)
+private val QuestPanelRoundedCornerShape = QzdsPrimitiveShape.Xl
 
 @Composable
 fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
-    Box(modifier.padding(SpaceMedium)) {
+    Box(modifier.padding(QzdsPrimitiveSpacing.Md)) {
         Box(
             Modifier
-                .padding(bottom = SpaceMedium)
+                .padding(bottom = QzdsPrimitiveSpacing.Md)
                 .dropShadow(
                     QuestPanelRoundedCornerShape,
                     shadow = Shadow(
-                        radius = SpaceSmall,
-                        color = Black.copy(alpha = 0.5F),
+                        radius = QzdsPrimitiveSpacing.Sm,
+                        color = QzdsPrimitiveColors.Black.copy(alpha = 0.5F),
                     )
                 )
                 .border(
-                    width = SpaceXXS,
+                    width = QzdsPrimitiveSpacing.Xxs,
                     brush = Brush.verticalGradient(
-                        0.0f to White.copy(alpha = 0.68f),
-                        0.9f to White.copy(alpha = 0.2f),
-                        1f to White.copy(alpha = 0.01f),
+                        0.0f to QzdsPrimitiveColors.White.copy(alpha = 0.68f),
+                        0.9f to QzdsPrimitiveColors.White.copy(alpha = 0.2f),
+                        1f to QzdsPrimitiveColors.White.copy(alpha = 0.01f),
                     ),
                     shape = QuestPanelRoundedCornerShape
                 )
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Blue900, Purple900)),
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Blue900, QzdsPrimitiveColors.Purple900)),
                     shape = QuestPanelRoundedCornerShape
                 )
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .heightIn(min = SpaceMassivePlus)
-//                .innerShadow(
-//                    shape = RoundedCornerShape(RadiusXL),
-//                    shadow = Shadow(
-//                        radius = 8.dp,
-//                        spread = 8.dp,
-//                        color = Purple500.copy(alpha = 0.4F),
-//                    )
-//                )
-
+                .heightIn(min = QzdsPrimitiveSpacing.MassivePlus)
                 .align(Alignment.TopCenter)
         ) {
             Text(
@@ -88,9 +68,9 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
                     .align(Alignment.Center)
                     .fillMaxWidth()
                     .wrapContentSize()
-                    .padding(SpaceMedium),
-                color = White,
-                style = typographySubtitle2
+                    .padding(QzdsPrimitiveSpacing.Md),
+                color = QzdsPrimitiveColors.White,
+                style = QzdsTheme.typography.subtitle2
             )
         }
 
@@ -98,59 +78,52 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
             Modifier
                 .align(Alignment.BottomCenter)
                 .dropShadow(
-                    RoundedCornerShape(RadiusLarge),
+                    QzdsPrimitiveShape.Lg,
                     shadow = Shadow(
-                        radius = SpaceSmall,
-                        color = White.copy(alpha = 0.1F),
+                        radius = QzdsPrimitiveSpacing.Sm,
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.1F),
                     )
                 )
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Purple900,
-                            Purple400,
+                            QzdsPrimitiveColors.Purple900,
+                            QzdsPrimitiveColors.Purple400,
                         )
-                    ), shape = RoundedCornerShape(RadiusLarge)
+                    ), shape = QzdsPrimitiveShape.Lg
                 )
-//                .innerShadow(
-//                    shape = RoundedCornerShape(RadiusLarge),
-//                    shadow = Shadow(
-//                        radius = 8.dp,
-//                        spread = 2.dp,
-//                        color = White.copy(alpha = 0.4F),
-
                 .border(
-                    width = 2.dp,
+                    width = QzdsPrimitiveBorder.Medium,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            White.copy(alpha = 0.1f),
-                            White.copy(alpha = 0.2f),
-                            White.copy(alpha = 0.3f),
-                            White.copy(alpha = 0.5f),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.1f),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.2f),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.3f),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.5f),
                         )
                     ),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    shape = QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceXS)
-                .padding(horizontal = SpaceSmall),
+                .padding(QzdsPrimitiveSpacing.Xs)
+                .padding(horizontal = QzdsPrimitiveSpacing.Sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
                 model = R.drawable.ic_lightning,
                 null,
-                colorFilter = ColorFilter.tint(color = Yellow600),
-                modifier = Modifier.size(IconSizeMedium)
+                colorFilter = ColorFilter.tint(color = QzdsPrimitiveColors.Yellow600),
+                modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
             )
             Text(
                 "${uiState.currentQuestionIndex + 1}/${uiState.totalQuestions}",
-                color = White,
-                style = typographySubtitle1,
-                modifier = Modifier.padding(horizontal = SpaceXS)
+                color = QzdsPrimitiveColors.White,
+                style = QzdsTheme.typography.subtitle1,
+                modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Xs)
             )
             AsyncImage(
                 model = R.drawable.ic_lightning, null,
-                colorFilter = ColorFilter.tint(color = Yellow600),
-                modifier = Modifier.size(IconSizeMedium)
+                colorFilter = ColorFilter.tint(color = QzdsPrimitiveColors.Yellow600),
+                modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
             )
         }
     }

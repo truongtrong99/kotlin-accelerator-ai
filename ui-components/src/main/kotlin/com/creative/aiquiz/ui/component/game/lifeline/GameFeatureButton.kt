@@ -21,10 +21,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.theme.Blue400
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Mint500
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.cos
 import kotlin.math.sin
@@ -53,7 +51,6 @@ fun GameFeatureButton(
             .let {
                 when {
                     uiState.gradientColors != null -> {
-
                         it.drawBehind {
                             val angleInRadians = Math.toRadians(gradientRotation.toDouble())
                             val startOffset = Offset(
@@ -77,7 +74,7 @@ fun GameFeatureButton(
                 AsyncImage(
                     model = uiState.iconUrl,
                     contentDescription = null,
-                    modifier = Modifier.size(IconSizeMedium).align(Alignment.Center)
+                    modifier = Modifier.size(QzdsPrimitiveIconSize.Md).align(Alignment.Center)
                 )
             }
 
@@ -85,7 +82,7 @@ fun GameFeatureButton(
                 AsyncImage(
                     model = uiState.iconRes,
                     contentDescription = null,
-                    modifier = Modifier.size(IconSizeMedium).align(Alignment.Center)
+                    modifier = Modifier.size(QzdsPrimitiveIconSize.Md).align(Alignment.Center)
                 )
             }
         }
@@ -96,10 +93,10 @@ fun GameFeatureButton(
 @Composable
 fun GameFeatureButtonPreview() {
     GameFeatureButton(
-        modifier = Modifier.size(IconSizeXXL),
+        modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl),
         uiState = GameFeatureButtonUiState(
             iconRes = R.drawable.ic_bell_notification,
-            gradientColors = persistentListOf(Mint500, Blue400),
+            gradientColors = persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400),
             isEnable = true
         )
     )

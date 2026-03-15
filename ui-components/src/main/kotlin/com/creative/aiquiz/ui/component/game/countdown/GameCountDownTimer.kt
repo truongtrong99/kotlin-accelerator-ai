@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,13 +16,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceMassive
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyH5
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.util.progressBorder
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
@@ -38,19 +34,19 @@ fun GameCountDownTimer(
     if (uiState == null) return
     Box(
         modifier = modifier
-            .widthIn(min = SpaceMassive)
-            .clip(RoundedCornerShape(RadiusFull))
+            .widthIn(min = QzdsPrimitiveSpacing.Massive)
+            .clip(QzdsPrimitiveShape.Full)
             .hazeEffect(hazeState, defaultHazeStyle)
             .background(
-                color = White.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(RadiusFull)
+                color = QzdsPrimitiveColors.White.copy(alpha = 0.1f),
+                shape = QzdsPrimitiveShape.Full
             )
             .progressBorder(
                 progress = uiState.progress,
                 colors = listOf(
-                    White.copy(alpha = 0.1f),
-                    White.copy(alpha = 1f),
-                    White.copy(alpha = 0.5f)
+                    QzdsPrimitiveColors.White.copy(alpha = 0.1f),
+                    QzdsPrimitiveColors.White.copy(alpha = 1f),
+                    QzdsPrimitiveColors.White.copy(alpha = 0.5f)
                 )
             ).animateContentSize()
     ) {
@@ -58,11 +54,11 @@ fun GameCountDownTimer(
             uiState.formattedTime,
             modifier = Modifier.align(Alignment.Center)
                 .padding(
-                    vertical = SpaceSmall,
-                    horizontal = SpaceXXL
+                    vertical = QzdsPrimitiveSpacing.Sm,
+                    horizontal = QzdsPrimitiveSpacing.Xxl
                 ),
-            color = White,
-            style = typographyH5,
+            color = QzdsPrimitiveColors.White,
+            style = QzdsTheme.typography.h5,
             textAlign = TextAlign.Center
         )
     }
@@ -72,15 +68,15 @@ fun GameCountDownTimer(
 @Composable
 fun GameCountDownTimerPreview() {
     Column(
-        modifier = Modifier.wrapContentSize().padding(SpaceMedium),
-        verticalArrangement = Arrangement.spacedBy(SpaceMedium)
+        modifier = Modifier.wrapContentSize().padding(QzdsPrimitiveSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Md)
     ) {
         val hazeState = rememberHazeState()
         GameCountDownTimer(
             modifier = Modifier.wrapContentSize(),
             uiState = GameCountDownTimerUiState(
-                totalTime = 30000L, // 30 seconds
-                remainingTime = 30000L // Full time
+                totalTime = 30000L,
+                remainingTime = 30000L
             ), hazeState
         )
         GameCountDownTimer(

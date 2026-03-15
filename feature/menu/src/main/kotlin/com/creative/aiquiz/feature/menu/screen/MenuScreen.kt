@@ -42,11 +42,9 @@ import com.creative.aiquiz.ui.component.menu.TotalGamePlayedUiState
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Purple700
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceXXXL
-import com.creative.aiquiz.theme.White
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 internal fun MenuScreenContent(
@@ -91,7 +89,7 @@ internal fun MenuScreenContent(
             Column(Modifier.align(Alignment.TopCenter)) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 MenuTopCompose(
-                    Modifier.fillMaxWidth().padding(horizontal = SpaceLarge),
+                    Modifier.fillMaxWidth().padding(horizontal = QzdsPrimitiveSpacing.Lg),
                     onLeaderboardClick = onLeaderboardClick,
                     onSettingsClick = onSettingsClick
                 )
@@ -99,8 +97,8 @@ internal fun MenuScreenContent(
 
             MenuUserPanel(
                 Modifier.align(Alignment.Center)
-                    .padding(horizontal = SpaceLarge)
-                    .offset(y = -SpaceXXXL),
+                    .padding(horizontal = QzdsPrimitiveSpacing.Lg)
+                    .offset(y = -QzdsPrimitiveSpacing.Xxxl),
                 menuUserPanelUiState,
                 onAuthClick = onAuthClick
             )
@@ -114,10 +112,11 @@ internal fun MenuScreenContent(
             ) {
                 val loadingText = stringResource(R.string.loading)
                 val startGameText = stringResource(R.string.start_game)
-                val buttonUiState = remember(isLoading) {
+                val primaryColor = QzdsTheme.colors.primary
+                val buttonUiState = remember(isLoading, primaryColor) {
                     QzdsGameButtonUiState(
                         text = (if (isLoading) loadingText else startGameText).uppercase(),
-                        color = Purple700,
+                        color = primaryColor,
                         textGlow = true,
                         isEnable = !isLoading
                     )
@@ -125,22 +124,22 @@ internal fun MenuScreenContent(
                 QzdsGameButton(
                     Modifier.width(342.dp)
                         .height(60.dp)
-                        .offset(y = -SpaceLarge),
+                        .offset(y = -QzdsPrimitiveSpacing.Lg),
                     buttonUiState,
                     onClick = onStartGameClick
                 )
-                Spacer(Modifier.size(SpaceLarge))
+                Spacer(Modifier.size(QzdsPrimitiveSpacing.Lg))
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
             }
 
             if (isLoading) {
                 val loadingDescription = stringResource(R.string.loading)
                 Box(
-                    modifier = Modifier.fillMaxSize().background(color = Black.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxSize().background(color = QzdsPrimitiveColors.Black.copy(alpha = 0.25f)),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        color = White,
+                        color = QzdsPrimitiveColors.White,
                         modifier = Modifier.semantics { contentDescription = loadingDescription }
                     )
                 }

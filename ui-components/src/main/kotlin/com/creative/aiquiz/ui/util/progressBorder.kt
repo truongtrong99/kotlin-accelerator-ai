@@ -10,15 +10,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceXS
+import androidx.compose.ui.unit.dp
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import kotlin.math.PI
 
 fun Modifier.progressBorder(
     progress: Float,
     colors: List<Color>,
-    strokeWidth: Dp = SpaceXS,
-    cornerRadius: Dp = RadiusFull
+    strokeWidth: Dp = QzdsPrimitiveSpacing.Xs,
+    cornerRadius: Dp = 999.dp
 ): Modifier = this.drawBehind {
     // Only draw if progress is greater than 0
     if (progress > 0f) {

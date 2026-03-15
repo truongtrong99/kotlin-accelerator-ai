@@ -36,11 +36,8 @@ import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
 import com.creative.aiquiz.ui.component.game.money.GameMoneyAmount
 import com.creative.aiquiz.ui.component.game.question.QuestionPanel
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.theme.IconSizeXL
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.persistentListOf
@@ -66,7 +63,7 @@ fun GameScreenCompose(
                 .align(Alignment.Center)
                 .wrapContentHeight()
                 .fillMaxWidth()
-                .padding(horizontal = SpaceXS)
+                .padding(horizontal = QzdsPrimitiveSpacing.Xs)
         ) {
             GameMoneyAmount(
                 Modifier.fillMaxWidth().wrapContentHeight(),
@@ -82,7 +79,7 @@ fun GameScreenCompose(
             uiState.answerOptions.forEach { answerOptionUiState ->
                 key(answerOptionUiState.answerLabel) {
                     AnswerOption(
-                        Modifier.fillMaxWidth().wrapContentHeight().padding(vertical = SpaceXS),
+                        Modifier.fillMaxWidth().wrapContentHeight().padding(vertical = QzdsPrimitiveSpacing.Xs),
                         uiState = answerOptionUiState,
                         hazeState = hazeState
                     ) {
@@ -97,12 +94,12 @@ fun GameScreenCompose(
                 .align(Alignment.BottomCenter).safeGesturesPadding()
                 .animateContentSize(alignment = Alignment.Center),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SpaceSmall)
+            horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
         ) {
             uiState.gameFeatureButtons.forEach { buttonState ->
                 key(buttonState.type) {
                     GameFeatureButton(
-                        modifier = Modifier.size(IconSizeXXL),
+                        modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl),
                         uiState = buttonState,
                         onClick = { onGameFeatureClick(buttonState.type) }
                     )
@@ -113,12 +110,12 @@ fun GameScreenCompose(
         Column(
             Modifier.align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = SpaceMedium)
+                .padding(horizontal = QzdsPrimitiveSpacing.Md)
         ) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             Box(Modifier.fillMaxWidth()) {
                 QzdsActionButton(
-                    modifier = Modifier.size(IconSizeXL).align(Alignment.CenterStart),
+                    modifier = Modifier.size(QzdsPrimitiveIconSize.Xl).align(Alignment.CenterStart),
                     iconRes = R.drawable.ic_back,
                     contentDescription = "Exit game"
                 ) {

@@ -3,7 +3,6 @@ package com.creative.aiquiz.ui.component.auth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -15,11 +14,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import com.creative.aiquiz.theme.Grey700
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.typographyBody1
-import com.creative.aiquiz.theme.typographyCaption1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 internal fun QzdsVerifyOtpFields(
@@ -37,16 +35,16 @@ internal fun QzdsVerifyOtpFields(
             "Enter the 6-digit code sent to $resetEmail",
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = SpaceXS),
-            style = typographyCaption1,
-            color = Grey700,
+                .padding(bottom = QzdsPrimitiveSpacing.Xs),
+            style = QzdsTheme.typography.caption1,
+            color = QzdsPrimitiveColors.Grey700,
             textAlign = TextAlign.Center
         )
 
         OutlinedTextField(
             value = otpCode,
             onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) onOtpCodeChange(it) },
-            label = { Text("Verification Code", style = typographyCaption1) },
+            label = { Text("Verification Code", style = QzdsTheme.typography.caption1) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -59,9 +57,9 @@ internal fun QzdsVerifyOtpFields(
                     onVerify()
                 }
             ),
-            shape = RoundedCornerShape(RadiusMedium),
+            shape = QzdsPrimitiveShape.Md,
             colors = textFieldColors,
-            textStyle = typographyBody1.copy(textAlign = TextAlign.Center),
+            textStyle = QzdsTheme.typography.body1.copy(textAlign = TextAlign.Center),
             enabled = !isLoading
         )
     }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -24,24 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.settings.SettingType
-import com.creative.aiquiz.theme.Black600
-import com.creative.aiquiz.theme.Grey100
-import com.creative.aiquiz.theme.Purple100
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.Yellow600
-import com.creative.aiquiz.theme.typographyBody1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun SettingItemSwitch(
@@ -52,33 +42,33 @@ fun SettingItemSwitch(
     Row(
         modifier
             .background(
-                color = Grey100.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(RadiusMedium)
+                color = QzdsPrimitiveColors.Grey100.copy(alpha = 0.5f),
+                shape = QzdsPrimitiveShape.Md
             )
             .border(
-                SpaceXXXS,
-                color = Purple100.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(RadiusMedium)
+                QzdsPrimitiveSpacing.Xxxs,
+                color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.3f),
+                shape = QzdsPrimitiveShape.Md
             )
-            .padding(horizontal = SpaceSmall, vertical = SpaceXS),
+            .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SpaceSmall)
+        horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
         // Premium icon with gradient background
         val gradientStart by animateColorAsState(
-            targetValue = if (uiState.isEnabled) Purple500 else Grey100,
-            animationSpec = tween(durationMillis = 300),
+            targetValue = if (uiState.isEnabled) QzdsPrimitiveColors.Purple500 else QzdsPrimitiveColors.Grey100,
+            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.Long),
             label = "gradientStart"
         )
         val gradientEnd by animateColorAsState(
-            targetValue = if (uiState.isEnabled) Purple600 else Grey100.copy(alpha = 0.8f),
-            animationSpec = tween(durationMillis = 300),
+            targetValue = if (uiState.isEnabled) QzdsPrimitiveColors.Purple600 else QzdsPrimitiveColors.Grey100.copy(alpha = 0.8f),
+            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.Long),
             label = "gradientEnd"
         )
 
         Box(
             Modifier
-                .size(40.dp)
+                .size(QzdsPrimitiveIconSize.Xl)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.verticalGradient(
@@ -90,27 +80,27 @@ fun SettingItemSwitch(
             AsyncImage(
                 model = uiState.iconRes,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
             )
         }
 
         Text(
             uiState.text,
             Modifier.weight(1F),
-            style = typographyBody1,
-            color = Black600
+            style = QzdsTheme.typography.body1,
+            color = QzdsPrimitiveColors.Black600
         )
 
         Switch(
             checked = uiState.isEnabled,
             onCheckedChange = { onClick(uiState) },
             colors = SwitchDefaults.colors(
-                checkedThumbColor = White,
-                uncheckedThumbColor = White,
-                checkedTrackColor = Yellow500,
-                uncheckedTrackColor = Grey100,
-                checkedBorderColor = Yellow600,
-                uncheckedBorderColor = Grey100,
+                checkedThumbColor = QzdsPrimitiveColors.White,
+                uncheckedThumbColor = QzdsPrimitiveColors.White,
+                checkedTrackColor = QzdsPrimitiveColors.Yellow500,
+                uncheckedTrackColor = QzdsPrimitiveColors.Grey100,
+                checkedBorderColor = QzdsPrimitiveColors.Yellow600,
+                uncheckedBorderColor = QzdsPrimitiveColors.Grey100,
             )
         )
     }
@@ -121,9 +111,9 @@ fun SettingItemSwitch(
 fun SettingItemSwitchPreview() {
     Column(
         Modifier
-            .background(White)
-            .padding(SpaceMedium),
-        verticalArrangement = Arrangement.spacedBy(SpaceSmall)
+            .background(QzdsPrimitiveColors.White)
+            .padding(QzdsPrimitiveSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
         SettingItemSwitch(
             Modifier

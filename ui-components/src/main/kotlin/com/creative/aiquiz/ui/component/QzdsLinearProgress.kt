@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -31,18 +31,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.creative.aiquiz.data.config.LevelConfig
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.MilestoneGold
-import com.creative.aiquiz.theme.MilestoneGoldLight
-import com.creative.aiquiz.theme.MilestoneOrange
-import com.creative.aiquiz.theme.MilestoneOrangeLight
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.White500
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.util.pxToDp
 
 enum class ProgressBarState {
@@ -87,7 +80,7 @@ fun QzdsLinearProgress(
         targetValue = if (progressBarState == ProgressBarState.MILESTONE) 0.7f else 1f,
         animationSpec = if (progressBarState == ProgressBarState.MILESTONE) {
             infiniteRepeatable(
-                animation = tween(500, easing = LinearEasing),
+                animation = tween(QzdsPrimitiveMotion.Slow, easing = LinearEasing),
                 repeatMode = RepeatMode.Reverse
             )
         } else {
@@ -99,26 +92,26 @@ fun QzdsLinearProgress(
     // State-based gradient brush
     val gradientBrush = remember(progressBarState) {
         when (progressBarState) {
-            ProgressBarState.NORMAL -> Brush.horizontalGradient(listOf(Blue500, Mint500))
-            ProgressBarState.APPROACHING -> Brush.horizontalGradient(listOf(MilestoneOrange, MilestoneOrangeLight))
-            ProgressBarState.MILESTONE -> Brush.horizontalGradient(listOf(MilestoneGold, MilestoneGoldLight))
+            ProgressBarState.NORMAL -> Brush.horizontalGradient(listOf(QzdsPrimitiveColors.Blue500, QzdsPrimitiveColors.Mint500))
+            ProgressBarState.APPROACHING -> Brush.horizontalGradient(listOf(QzdsPrimitiveColors.MilestoneOrange, QzdsPrimitiveColors.MilestoneOrangeLight))
+            ProgressBarState.MILESTONE -> Brush.horizontalGradient(listOf(QzdsPrimitiveColors.MilestoneGold, QzdsPrimitiveColors.MilestoneGoldLight))
         }
     }
 
     Box(
         modifier
-            .background(color = White500.copy(alpha = 0.1f), shape = RoundedCornerShape(100F))
-            .border(BorderStroke(SpaceXXXS, White.copy(alpha = 0.1f)), RoundedCornerShape(RadiusFull))
+            .background(color = QzdsPrimitiveColors.White500.copy(alpha = 0.1f), shape = QzdsPrimitiveShape.Full)
+            .border(BorderStroke(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.1f)), QzdsPrimitiveShape.Full)
             .onGloballyPositioned { maxProgressWidth = it.size.width.toFloat() }
-            .clip(RoundedCornerShape(RadiusFull))
+            .clip(QzdsPrimitiveShape.Full)
     ) {
         Box(
             modifier = Modifier
                 .width((maxProgressWidth * animatedProgress).pxToDp(density.density))
                 .fillMaxHeight()
                 .alpha(pulseAlpha)
-                .background(brush = gradientBrush, shape = RoundedCornerShape(RadiusFull))
-                .border(BorderStroke(SpaceXXXS, White.copy(alpha = 0.1f)), RoundedCornerShape(RadiusFull))
+                .background(brush = gradientBrush, shape = QzdsPrimitiveShape.Full)
+                .border(BorderStroke(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.1f)), QzdsPrimitiveShape.Full)
         )
     }
 }
@@ -126,49 +119,49 @@ fun QzdsLinearProgress(
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E)
 @Composable
 private fun QzdsLinearProgressEmptyPreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
-        QzdsLinearProgress(Modifier.fillMaxWidth().height(24.dp), progress = 0f)
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
+        QzdsLinearProgress(Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg), progress = 0f)
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E)
 @Composable
 private fun QzdsLinearProgressQuarterPreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
-        QzdsLinearProgress(Modifier.fillMaxWidth().height(24.dp), progress = 0.25f)
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
+        QzdsLinearProgress(Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg), progress = 0.25f)
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E)
 @Composable
 private fun QzdsLinearProgressHalfPreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
-        QzdsLinearProgress(Modifier.fillMaxWidth().height(24.dp), progress = 0.5f)
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
+        QzdsLinearProgress(Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg), progress = 0.5f)
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E)
 @Composable
 private fun QzdsLinearProgressFullPreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
-        QzdsLinearProgress(Modifier.fillMaxWidth().height(24.dp), progress = 1f)
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
+        QzdsLinearProgress(Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg), progress = 1f)
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E, name = "Large Size")
 @Composable
 private fun QzdsLinearProgressLargePreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
-        QzdsLinearProgress(Modifier.fillMaxWidth().height(48.dp), progress = 0.7f)
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
+        QzdsLinearProgress(Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Xxxl), progress = 0.7f)
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E, name = "Approaching Milestone")
 @Composable
 private fun QzdsLinearProgressApproachingPreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
         QzdsLinearProgress(
-            Modifier.fillMaxWidth().height(24.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg),
             progress = 0.85f,
             progressBarState = ProgressBarState.APPROACHING
         )
@@ -178,9 +171,9 @@ private fun QzdsLinearProgressApproachingPreview() {
 @Preview(showBackground = true, backgroundColor = 0xFF1A1A2E, name = "At Milestone")
 @Composable
 private fun QzdsLinearProgressMilestonePreview() {
-    Box(modifier = Modifier.padding(12.dp)) {
+    Box(modifier = Modifier.padding(QzdsPrimitiveSpacing.Md2)) {
         QzdsLinearProgress(
-            Modifier.fillMaxWidth().height(24.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Lg),
             progress = 0.5f,
             progressBarState = ProgressBarState.MILESTONE
         )

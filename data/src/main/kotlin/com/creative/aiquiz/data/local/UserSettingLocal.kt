@@ -9,6 +9,7 @@ data class UserSettingLocal(
     val notificationEnabled: Boolean,
     val notificationHour: Int = DEFAULT_NOTIFICATION_HOUR,
     val notificationMinute: Int = DEFAULT_NOTIFICATION_MINUTE,
+    val hapticEnabled: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_NOTIFICATION_HOUR = 20
@@ -19,5 +20,6 @@ data class UserSettingLocal(
         val KEY_NOTIFICATION_ENABLED = booleanPreferencesKey("notification_enabled")
         val KEY_NOTIFICATION_HOUR = intPreferencesKey("notification_hour")
         val KEY_NOTIFICATION_MINUTE = intPreferencesKey("notification_minute")
+        val KEY_HAPTIC_ENABLED = booleanPreferencesKey("haptic_enabled")
     }
 }

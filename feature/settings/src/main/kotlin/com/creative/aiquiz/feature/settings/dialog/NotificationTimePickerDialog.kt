@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,28 +37,14 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.settings.screen.WheelPicker
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.Purple700
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow100
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyH4
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
@@ -96,7 +81,7 @@ fun NotificationTimePickerDialog(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .padding(SpaceMedium)
+                    .padding(QzdsPrimitiveSpacing.Md)
             ) {
                 // Outer purple gradient container
                 Box(
@@ -105,21 +90,21 @@ fun NotificationTimePickerDialog(
                         .wrapContentHeight()
                         .background(
                             brush = Brush.verticalGradient(
-                                colors = listOf(Purple600, Purple50)
+                                colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)
                             ),
-                            shape = RoundedCornerShape(RadiusLarge)
+                            shape = QzdsPrimitiveShape.Lg
                         )
                         .border(
-                            SpaceXXXS,
+                            QzdsPrimitiveSpacing.Xxxs,
                             brush = Brush.verticalGradient(
                                 colors = listOf(
-                                    White.copy(alpha = 0.3F),
-                                    White.copy(alpha = 0.1F)
+                                    QzdsPrimitiveColors.White.copy(alpha = 0.3F),
+                                    QzdsPrimitiveColors.White.copy(alpha = 0.1F)
                                 )
                             ),
-                            RoundedCornerShape(RadiusLarge)
+                            QzdsPrimitiveShape.Lg
                         )
-                        .padding(SpaceMedium)
+                        .padding(QzdsPrimitiveSpacing.Md)
                 ) {
                     // Inner white content container
                     Box(
@@ -127,13 +112,13 @@ fun NotificationTimePickerDialog(
                             .fillMaxWidth()
                             .wrapContentHeight()
                             .background(
-                                color = White,
-                                shape = RoundedCornerShape(RadiusLarge)
+                                color = QzdsPrimitiveColors.White,
+                                shape = QzdsPrimitiveShape.Lg
                             )
                             .border(
-                                SpaceXXXS,
-                                White.copy(alpha = 0.2F),
-                                RoundedCornerShape(RadiusLarge)
+                                QzdsPrimitiveSpacing.Xxxs,
+                                QzdsPrimitiveColors.White.copy(alpha = 0.2F),
+                                QzdsPrimitiveShape.Lg
                             )
                     ) {
                         // Yellow header strip
@@ -141,20 +126,16 @@ fun NotificationTimePickerDialog(
                             Modifier
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
-                                .height(SpaceXXL)
+                                .height(QzdsPrimitiveSpacing.Xxl)
                                 .background(
-                                    Yellow500,
-                                    shape = RoundedCornerShape(
-                                        RadiusLarge, RadiusLarge, 0.dp, 0.dp
-                                    )
+                                    QzdsPrimitiveColors.Yellow500,
+                                    shape = QzdsTheme.bottomSheet.containerShape
                                 )
                                 .innerShadow(
-                                    shape = RoundedCornerShape(
-                                        RadiusLarge, RadiusLarge, 0.dp, 0.dp
-                                    ),
+                                    shape = QzdsTheme.bottomSheet.containerShape,
                                     shadow = Shadow(
-                                        radius = 8.dp,
-                                        color = White.copy(alpha = 0.64F),
+                                        radius = QzdsPrimitiveSpacing.Sm2,
+                                        color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                                     )
                                 )
                                 .background(
@@ -164,8 +145,8 @@ fun NotificationTimePickerDialog(
                                                 maxOf(size.height, size.width)
                                             return RadialGradientShader(
                                                 colors = listOf(
-                                                    Yellow100.copy(alpha = 0.42F),
-                                                    Transparent
+                                                    QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F),
+                                                    QzdsPrimitiveColors.Transparent
                                                 ),
                                                 center = size.center,
                                                 radius = biggerDimension / 2.5f,
@@ -179,19 +160,19 @@ fun NotificationTimePickerDialog(
                         ) {
                             Text(
                                 stringResource(com.creative.aiquiz.feature.settings.R.string.notification_time),
-                                color = White,
-                                style = typographySubtitle2.copy(
+                                color = QzdsPrimitiveColors.White,
+                                style = QzdsTheme.typography.subtitle2.copy(
                                     shadow = androidx.compose.ui.graphics.Shadow(
-                                        color = White,
+                                        color = QzdsPrimitiveColors.White,
                                         blurRadius = 4f
                                     )
                                 )
                             )
-                            Spacer(Modifier.size(SpaceXS))
+                            Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                             AsyncImage(
                                 model = R.drawable.ic_bell_notification,
                                 contentDescription = null,
-                                modifier = Modifier.size(IconSizeSmallPlus)
+                                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                             )
                         }
 
@@ -200,17 +181,17 @@ fun NotificationTimePickerDialog(
                             Modifier
                                 .fillMaxWidth()
                                 .wrapContentHeight()
-                                .padding(top = SpaceXXL)
-                                .padding(top = SpaceMedium)
-                                .padding(horizontal = SpaceMedium)
-                                .padding(bottom = SpaceSmall),
+                                .padding(top = QzdsPrimitiveSpacing.Xxl)
+                                .padding(top = QzdsPrimitiveSpacing.Md)
+                                .padding(horizontal = QzdsPrimitiveSpacing.Md)
+                                .padding(bottom = QzdsPrimitiveSpacing.Sm),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             // Time wheel pickers
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = SpaceSmall),
+                                    .padding(vertical = QzdsPrimitiveSpacing.Sm),
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -218,40 +199,40 @@ fun NotificationTimePickerDialog(
                                     items = remember { (0..23).map { "%02d".format(it) }.toPersistentList() },
                                     initialIndex = currentHour,
                                     onSelectedChanged = { selectedHour = it },
-                                    modifier = Modifier.width(80.dp)
+                                    modifier = Modifier.width(QzdsPrimitiveSpacing.Giant)
                                 )
 
                                 Text(
                                     ":",
-                                    style = typographyH4,
-                                    color = Purple600,
-                                    modifier = Modifier.padding(horizontal = SpaceSmall)
+                                    style = QzdsTheme.typography.h4,
+                                    color = QzdsPrimitiveColors.Purple600,
+                                    modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Sm)
                                 )
 
                                 WheelPicker(
                                     items = remember { (0..59).map { "%02d".format(it) }.toPersistentList() },
                                     initialIndex = currentMinute,
                                     onSelectedChanged = { selectedMinute = it },
-                                    modifier = Modifier.width(80.dp)
+                                    modifier = Modifier.width(QzdsPrimitiveSpacing.Giant)
                                 )
                             }
 
-                            Spacer(Modifier.height(SpaceSmall))
+                            Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
 
                             // Action buttons
                             Column(
                                 Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(SpaceSmall)
+                                verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
                             ) {
                                 QzdsGameButton(
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(IconSizeXXL),
+                                        .height(QzdsPrimitiveIconSize.Xxl),
                                     QzdsGameButtonUiState(
                                         text = stringResource(com.creative.aiquiz.feature.settings.R.string.confirm),
                                         iconUrl = null,
                                         iconRes = null,
-                                        color = Purple700,
+                                        color = QzdsTheme.colors.primary,
                                         textGlow = true
                                     )
                                 ) {
@@ -261,12 +242,12 @@ fun NotificationTimePickerDialog(
                                 QzdsGameButton(
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(IconSizeXXL),
+                                        .height(QzdsPrimitiveIconSize.Xxl),
                                     QzdsGameButtonUiState(
                                         text = stringResource(com.creative.aiquiz.feature.settings.R.string.cancel),
                                         iconUrl = null,
                                         iconRes = null,
-                                        color = Red500,
+                                        color = QzdsPrimitiveColors.Red500,
                                         textGlow = false
                                     )
                                 ) {
@@ -287,7 +268,7 @@ private fun NotificationTimePickerDialogPreview() {
     Box(
         Modifier
             .fillMaxSize()
-            .background(White)
+            .background(QzdsPrimitiveColors.White)
     ) {
         val haze = rememberHazeState()
         Box(

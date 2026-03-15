@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.repo.audio.AudioManager
+import com.creative.aiquiz.data.repo.haptic.HapticManager
 import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.R
@@ -22,6 +23,7 @@ import timber.log.Timber
 @SuppressLint("StaticFieldLeak")
 class SettingViewModel(
     private val audioManager: AudioManager,
+    private val hapticManager: HapticManager,
     private val localDataManager: LocalDataManager,
     private val notificationScheduler: NotificationScheduler,
     private val notificationPermissionChecker: NotificationPermissionChecker,
@@ -39,6 +41,8 @@ class SettingViewModel(
                 context.getString(com.creative.aiquiz.feature.settings.R.string.sound), setting.soundEnabled, SettingType.SOUND))
             add(SettingItem.SettingItemSwitchUiState(R.drawable.ic_music,
                 context.getString(com.creative.aiquiz.feature.settings.R.string.music), setting.musicEnabled, SettingType.MUSIC))
+            add(SettingItem.SettingItemSwitchUiState(R.drawable.ic_vibration,
+                context.getString(com.creative.aiquiz.feature.settings.R.string.haptic), setting.hapticEnabled, SettingType.HAPTIC))
             add(SettingItem.SettingItemSwitchUiState(
                 R.drawable.ic_bell_notification, context.getString(com.creative.aiquiz.feature.settings.R.string.notifications),
                 notificationsEnabled,
@@ -109,6 +113,7 @@ class SettingViewModel(
         when (type) {
             SettingType.SOUND -> audioManager.setSoundEnabled(isEnabled)
             SettingType.MUSIC -> audioManager.setMusicEnabled(isEnabled)
+            SettingType.HAPTIC -> hapticManager.setHapticEnabled(isEnabled)
             SettingType.NOTIFICATIONS -> {
                 if (isEnabled) {
                     // Check permission before enabling notifications

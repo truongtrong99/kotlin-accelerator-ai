@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -45,30 +44,12 @@ import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.creative.aiquiz.theme.Black600
-import com.creative.aiquiz.theme.Black900
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.Green500
-import com.creative.aiquiz.theme.Grey700
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow100
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyBody2
-import com.creative.aiquiz.theme.typographyCaption1
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
@@ -78,7 +59,7 @@ internal val headerRadialGradient = object : ShaderBrush() {
     override fun createShader(size: Size): Shader {
         val biggerDimension = maxOf(size.height, size.width)
         return RadialGradientShader(
-            colors = listOf(Yellow100.copy(alpha = 0.42F), Transparent),
+            colors = listOf(QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent),
             center = size.center,
             radius = biggerDimension / 2.5f,
             colorStops = listOf(0f, 0.95f)
@@ -87,11 +68,11 @@ internal val headerRadialGradient = object : ShaderBrush() {
 }
 
 internal val cardBackgroundGradient = Brush.verticalGradient(
-    colors = listOf(Purple600, Purple50)
+    colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)
 )
 
 internal val cardBorderGradient = Brush.verticalGradient(
-    colors = listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.1F))
+    colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))
 )
 
 @Composable
@@ -134,49 +115,49 @@ internal fun QzdsEmailAuthForm(
     }
 
     val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = Black900,
-        unfocusedTextColor = Black900,
-        focusedBorderColor = Purple500,
-        unfocusedBorderColor = Black600.copy(alpha = 0.3f),
-        focusedLabelColor = Purple500,
-        unfocusedLabelColor = Black600,
-        focusedPlaceholderColor = Black600,
-        unfocusedPlaceholderColor = Black600,
-        cursorColor = Purple500
+        focusedTextColor = QzdsPrimitiveColors.Black900,
+        unfocusedTextColor = QzdsPrimitiveColors.Black900,
+        focusedBorderColor = QzdsPrimitiveColors.Purple500,
+        unfocusedBorderColor = QzdsPrimitiveColors.Black600.copy(alpha = 0.3f),
+        focusedLabelColor = QzdsPrimitiveColors.Purple500,
+        unfocusedLabelColor = QzdsPrimitiveColors.Black600,
+        focusedPlaceholderColor = QzdsPrimitiveColors.Black600,
+        unfocusedPlaceholderColor = QzdsPrimitiveColors.Black600,
+        cursorColor = QzdsPrimitiveColors.Purple500
     )
 
-    Box(modifier.padding(SpaceSmall)) {
+    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .background(brush = cardBackgroundGradient, shape = RoundedCornerShape(RadiusLarge))
-                .border(SpaceXXXS, brush = cardBorderGradient, RoundedCornerShape(RadiusLarge))
-                .padding(SpaceMedium)
+                .background(brush = cardBackgroundGradient, shape = QzdsPrimitiveShape.Lg)
+                .border(QzdsPrimitiveSpacing.Xxxs, brush = cardBorderGradient, QzdsPrimitiveShape.Lg)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .clip(RoundedCornerShape(RadiusLarge))
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .clip(QzdsPrimitiveShape.Lg)
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 // Yellow header strip
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
+                        .height(QzdsPrimitiveSpacing.Xxl)
                         .background(
-                            Yellow500,
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp)
+                            QzdsPrimitiveColors.Yellow500,
+                            shape = QzdsTheme.bottomSheet.containerShape
                         )
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(brush = headerRadialGradient),
@@ -189,10 +170,10 @@ internal fun QzdsEmailAuthForm(
                         ) { char ->
                             Text(
                                 char.toString(),
-                                color = White,
-                                style = typographySubtitle2.copy(
+                                color = QzdsPrimitiveColors.White,
+                                style = QzdsTheme.typography.subtitle2.copy(
                                     shadow = androidx.compose.ui.graphics.Shadow(
-                                        color = White,
+                                        color = QzdsPrimitiveColors.White,
                                         blurRadius = 4f
                                     )
                                 ),
@@ -207,9 +188,9 @@ internal fun QzdsEmailAuthForm(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceXXL)
-                        .padding(top = SpaceMedium)
-                        .padding(horizontal = SpaceMedium)
+                        .padding(top = QzdsPrimitiveSpacing.Xxl)
+                        .padding(top = QzdsPrimitiveSpacing.Md)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
                 ) {
                     AnimatedVisibility(
                         visible = uiState.errorMessage != null,
@@ -220,9 +201,9 @@ internal fun QzdsEmailAuthForm(
                             uiState.errorMessage.orEmpty(),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = SpaceXS),
-                            style = typographyBody2,
-                            color = Red500,
+                                .padding(vertical = QzdsPrimitiveSpacing.Xs),
+                            style = QzdsTheme.typography.body2,
+                            color = QzdsPrimitiveColors.Red500,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -236,9 +217,9 @@ internal fun QzdsEmailAuthForm(
                             uiState.successMessage.orEmpty(),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = SpaceXS),
-                            style = typographyBody2,
-                            color = Green500,
+                                .padding(vertical = QzdsPrimitiveSpacing.Xs),
+                            style = QzdsTheme.typography.body2,
+                            color = QzdsPrimitiveColors.Green500,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -248,7 +229,7 @@ internal fun QzdsEmailAuthForm(
                         targetState = uiState.mode,
                         transitionSpec = {
                             (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
-                                    fadeOut(tween(90))) using
+                                    fadeOut(tween(QzdsPrimitiveMotion.Short))) using
                                     SizeTransform(clip = false)
                         },
                         label = "auth_mode_transition"
@@ -312,7 +293,7 @@ internal fun QzdsEmailAuthForm(
                     AnimatedContent(
                         targetState = uiState.isLoading,
                         transitionSpec = {
-                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                            fadeIn(tween(QzdsPrimitiveMotion.Medium)) togetherWith fadeOut(tween(QzdsPrimitiveMotion.Medium))
                         },
                         label = "loading_transition"
                     ) { isLoading ->
@@ -320,41 +301,41 @@ internal fun QzdsEmailAuthForm(
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = SpaceMedium),
+                                    .padding(vertical = QzdsPrimitiveSpacing.Md),
                                 contentAlignment = Alignment.Center
                             ) {
                                 CircularProgressIndicator(
-                                    color = Purple500,
-                                    modifier = Modifier.size(48.dp)
+                                    color = QzdsPrimitiveColors.Purple500,
+                                    modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
                                 )
                             }
                         } else {
                             Column(
                                 Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = SpaceMedium),
-                                verticalArrangement = Arrangement.spacedBy(SpaceSmall),
+                                    .padding(vertical = QzdsPrimitiveSpacing.Md),
+                                verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 val (buttonText, buttonColor, buttonAction) = when (uiState.mode) {
                                     EmailAuthMode.SIGN_IN -> Triple(
-                                        "SIGN IN", Purple500
+                                        "SIGN IN", QzdsPrimitiveColors.Purple500
                                     ) { onSignIn(email.trim(), password) }
 
                                     EmailAuthMode.SIGN_UP -> Triple(
-                                        "CREATE ACCOUNT", Green500
+                                        "CREATE ACCOUNT", QzdsPrimitiveColors.Green500
                                     ) { onSignUp(email.trim(), password, confirmPassword) }
 
                                     EmailAuthMode.FORGOT_PASSWORD -> Triple(
-                                        "SEND OTP", Blue500
+                                        "SEND OTP", QzdsPrimitiveColors.Blue500
                                     ) { onForgotPassword(email.trim()) }
 
                                     EmailAuthMode.VERIFY_OTP -> Triple(
-                                        "VERIFY", Blue500
+                                        "VERIFY", QzdsPrimitiveColors.Blue500
                                     ) { onVerifyOtp(email, otpCode) }
 
                                     EmailAuthMode.RESET_PASSWORD -> Triple(
-                                        "RESET PASSWORD", Green500
+                                        "RESET PASSWORD", QzdsPrimitiveColors.Green500
                                     ) {
                                         onResetPassword(
                                             email, newPassword, confirmNewPassword
@@ -365,7 +346,7 @@ internal fun QzdsEmailAuthForm(
                                 QzdsGameButton(
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(IconSizeXXL),
+                                        .height(QzdsPrimitiveIconSize.Xxl),
                                     QzdsGameButtonUiState(
                                         text = buttonText,
                                         iconUrl = null,
@@ -393,21 +374,21 @@ internal fun QzdsEmailAuthForm(
                                         .clickable(enabled = !uiState.isLoading) {
                                             handleModeChange(modeSwitchText.second)
                                         }
-                                        .padding(vertical = SpaceXS),
-                                    style = typographyCaption1,
-                                    color = Blue500,
+                                        .padding(vertical = QzdsPrimitiveSpacing.Xs),
+                                    style = QzdsTheme.typography.caption1,
+                                    color = QzdsPrimitiveColors.Blue500,
                                     textAlign = TextAlign.Center
                                 )
 
                                 QzdsGameButton(
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(IconSizeXXL),
+                                        .height(QzdsPrimitiveIconSize.Xxl),
                                     QzdsGameButtonUiState(
                                         text = "BACK",
                                         iconUrl = null,
                                         iconRes = null,
-                                        color = Grey700,
+                                        color = QzdsPrimitiveColors.Grey700,
                                         textGlow = false
                                     )
                                 ) {

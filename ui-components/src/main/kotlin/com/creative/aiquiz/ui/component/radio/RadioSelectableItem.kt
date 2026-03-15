@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -16,11 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyBody1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 data class RadioSelectableItemUiState(
     val isSelected: Boolean,
@@ -36,14 +34,14 @@ fun RadioSelectableItem(
     Box(
         modifier.background(
             brush = Brush.verticalGradient(
-                colors = listOf(White.copy(alpha = 0.1F), White.copy(alpha = 0.31F))
-            ), shape = RoundedCornerShape(RadiusLarge)
+                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveColors.White.copy(alpha = 0.31F))
+            ), shape = QzdsPrimitiveShape.Lg
         ).border(
-            SpaceXXXS, brush = Brush.verticalGradient(
+            QzdsPrimitiveSpacing.Xxxs, brush = Brush.verticalGradient(
                 colors = listOf(
-                    White.copy(alpha = 0.3F), White.copy(alpha = 0.1F)
+                    QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F)
                 )
-            ), shape = RoundedCornerShape(RadiusLarge)
+            ), shape = QzdsPrimitiveShape.Lg
         )
     ) {
         Row(
@@ -55,16 +53,16 @@ fun RadioSelectableItem(
                 },
                 Modifier,
                 colors = RadioButtonDefaults.colors().copy(
-                    selectedColor = White,
-                    unselectedColor = White
+                    selectedColor = QzdsPrimitiveColors.White,
+                    unselectedColor = QzdsPrimitiveColors.White
                 )
             )
             Text(
                 uiState.text, Modifier
                     .wrapContentHeight()
-                    .padding(end = SpaceMedium)
+                    .padding(end = QzdsPrimitiveSpacing.Md)
                     .align(Alignment.CenterVertically),
-                color = White, style = typographyBody1
+                color = QzdsPrimitiveColors.White, style = QzdsTheme.typography.body1
             )
         }
     }
@@ -76,7 +74,7 @@ fun RadioSelectableItemPreview() {
     RadioSelectableItem(
         Modifier
             .fillMaxWidth()
-            .wrapContentHeight().padding(SpaceMedium),
+            .wrapContentHeight().padding(QzdsPrimitiveSpacing.Md),
         RadioSelectableItemUiState(true, "5 Minutes")
     ) {}
 }

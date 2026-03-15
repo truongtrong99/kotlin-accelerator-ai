@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,26 +28,14 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.settings.SettingType
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.Purple700
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow100
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
@@ -71,7 +58,7 @@ fun SettingScreen(
                 .align(Alignment.Center)
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(horizontal = SpaceMedium)
+                .padding(horizontal = QzdsPrimitiveSpacing.Md)
         ) {
             SettingsCard(
                 uiState = uiState,
@@ -90,51 +77,51 @@ private fun SettingsCard(
     onTimePickerClick: (SettingItem.SettingItemTimePickerUiState) -> Unit = {},
     onSaveSettings: () -> Unit = {}
 ) {
-    Box(Modifier.padding(SpaceSmall)) {
+    Box(Modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         // Outer purple gradient container
         Box(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Purple600, Purple50)),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                    shape = QzdsPrimitiveShape.Lg
                 )
                 .border(
-                    SpaceXXXS,
+                    QzdsPrimitiveSpacing.Xxxs,
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            White.copy(alpha = 0.3F),
-                            White.copy(alpha = 0.1F)
+                            QzdsPrimitiveColors.White.copy(alpha = 0.3F),
+                            QzdsPrimitiveColors.White.copy(alpha = 0.1F)
                         )
                     ),
-                    RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             // Inner white content container
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 // Yellow header strip with title
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
+                        .height(QzdsPrimitiveSpacing.Xxl)
                         .background(
-                            Yellow500,
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp)
+                            QzdsPrimitiveColors.Yellow500,
+                            shape = QzdsTheme.bottomSheet.containerShape
                         )
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(
@@ -143,8 +130,8 @@ private fun SettingsCard(
                                     val biggerDimension = maxOf(size.height, size.width)
                                     return RadialGradientShader(
                                         colors = listOf(
-                                            Yellow100.copy(alpha = 0.42F),
-                                            Transparent
+                                            QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F),
+                                            QzdsPrimitiveColors.Transparent
                                         ),
                                         center = size.center,
                                         radius = biggerDimension / 2.5f,
@@ -159,19 +146,19 @@ private fun SettingsCard(
                     Text(
                         stringResource(R.string.settings).uppercase(),
                         Modifier,
-                        color = White,
-                        style = typographySubtitle2.copy(
+                        color = QzdsPrimitiveColors.White,
+                        style = QzdsTheme.typography.subtitle2.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(
-                                color = White,
+                                color = QzdsPrimitiveColors.White,
                                 blurRadius = 4f
                             )
                         )
                     )
-                    Spacer(Modifier.size(SpaceXS))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_setting,
                         contentDescription = null,
-                        modifier = Modifier.size(IconSizeSmallPlus)
+                        modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
 
@@ -180,10 +167,10 @@ private fun SettingsCard(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceXXL)
-                        .padding(top = SpaceMedium)
-                        .padding(horizontal = SpaceMedium)
-                        .padding(bottom = SpaceSmall)
+                        .padding(top = QzdsPrimitiveSpacing.Xxl)
+                        .padding(top = QzdsPrimitiveSpacing.Md)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
+                        .padding(bottom = QzdsPrimitiveSpacing.Sm)
                 ) {
                     uiState.listSettingItems.forEach { item ->
                         when (item) {
@@ -191,7 +178,7 @@ private fun SettingsCard(
                                 SettingItemSwitch(
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = SpaceXS),
+                                        .padding(vertical = QzdsPrimitiveSpacing.Xs),
                                     item
                                 ) { toggledItem ->
                                     onSettingToggle(toggledItem)
@@ -202,7 +189,7 @@ private fun SettingsCard(
                                 SettingItemTimePicker(
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = SpaceXS),
+                                        .padding(vertical = QzdsPrimitiveSpacing.Xs),
                                     item
                                 ) {
                                     onTimePickerClick(item)
@@ -212,17 +199,17 @@ private fun SettingsCard(
                         }
                     }
 
-                    Spacer(Modifier.height(SpaceSmall))
+                    Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
 
                     QzdsGameButton(
                         Modifier
                             .fillMaxWidth()
-                            .height(IconSizeXXL),
+                            .height(QzdsPrimitiveIconSize.Xxl),
                         QzdsGameButtonUiState(
                             text = stringResource(R.string.save_settings).uppercase(),
                             iconUrl = null,
                             iconRes = null,
-                            color = Purple700,
+                            color = QzdsTheme.colors.primary,
                             textGlow = true
                         )
                     ) {
@@ -241,6 +228,7 @@ fun SettingScreenPreview() {
         listSettingItems = persistentListOf(
             SettingItem.SettingItemSwitchUiState(R.drawable.ic_speaker, "Sound Effects", true, SettingType.SOUND),
             SettingItem.SettingItemSwitchUiState(R.drawable.ic_music, "Background Music", false, SettingType.MUSIC),
+            SettingItem.SettingItemSwitchUiState(R.drawable.ic_vibration, "Haptic Feedback", true, SettingType.HAPTIC),
             SettingItem.SettingItemSwitchUiState(R.drawable.ic_bell_notification, "Notifications", true, SettingType.NOTIFICATIONS),
             SettingItem.SettingItemTimePickerUiState(R.drawable.ic_filter, "Notification Time", 20, 0, SettingType.NOTIFICATIONS),
         )

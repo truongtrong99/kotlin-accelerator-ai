@@ -15,7 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.creative.aiquiz.feature.game.dialog.GameDialogHost
-import com.creative.aiquiz.theme.SpaceMedium
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.feature.game.viewmodel.GameEvent
 import com.creative.aiquiz.feature.game.viewmodel.GameViewModel
 import com.creative.aiquiz.feature.game.viewmodel.IGameViewModel
@@ -71,7 +71,7 @@ fun GameRoute(
 
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(SpaceMedium)
+            modifier = Modifier.align(Alignment.BottomCenter).padding(QzdsPrimitiveSpacing.Md)
         )
     }
 }

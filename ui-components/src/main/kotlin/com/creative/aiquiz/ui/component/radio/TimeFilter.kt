@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,17 +16,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.UiComponentsTheme
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyH5
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 data class TimeFilterUiState(
     val listSelectable: List<RadioSelectableItemUiState>
@@ -39,28 +31,28 @@ fun TimeFilter(modifier: Modifier, uiState: TimeFilterUiState) {
         modifier
             .background(
                 brush = Brush.verticalGradient(
-                    listOf(Blue500, Purple500)
-                ), shape = RoundedCornerShape(RadiusLarge)
+                    listOf(QzdsPrimitiveColors.Blue500, QzdsPrimitiveColors.Purple500)
+                ), shape = QzdsPrimitiveShape.Lg
             )
             .border(
-                SpaceXXXS, brush = Brush.verticalGradient(
-                    listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.1F))
-                ), shape = RoundedCornerShape(RadiusLarge)
-            ).padding(SpaceSmall)
+                QzdsPrimitiveSpacing.Xxxs, brush = Brush.verticalGradient(
+                    listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))
+                ), shape = QzdsPrimitiveShape.Lg
+            ).padding(QzdsPrimitiveSpacing.Sm)
     ) {
         Text(
             stringResource(R.string.select_time_limit), Modifier
-                .padding(start = SpaceLarge, top = SpaceMedium)
+                .padding(start = QzdsPrimitiveSpacing.Lg, top = QzdsPrimitiveSpacing.Md)
                 .fillMaxWidth(),
-            color = White, style = typographyH5.copy(
-                shadow = Shadow(White, blurRadius = 2f)
+            color = QzdsPrimitiveColors.White, style = QzdsTheme.typography.h5.copy(
+                shadow = Shadow(QzdsPrimitiveColors.White, blurRadius = 2f)
             ),
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.padding(SpaceXS))
+        Spacer(Modifier.padding(QzdsPrimitiveSpacing.Xs))
         repeat(uiState.listSelectable.size) {
             RadioSelectableItem(
-                Modifier.fillMaxWidth().wrapContentHeight().padding(SpaceXS),
+                Modifier.fillMaxWidth().wrapContentHeight().padding(QzdsPrimitiveSpacing.Xs),
                 uiState.listSelectable[it]
             ) {
 
@@ -72,16 +64,14 @@ fun TimeFilter(modifier: Modifier, uiState: TimeFilterUiState) {
 @Preview
 @Composable
 fun TimeFilterPreview() {
-    UiComponentsTheme {
-        TimeFilter(
-            Modifier.fillMaxWidth().wrapContentHeight(),
-            uiState = TimeFilterUiState(
-                listSelectable = listOf(
-                    RadioSelectableItemUiState(true, "Weekly"),
-                    RadioSelectableItemUiState(false, "Monthly"),
-                    RadioSelectableItemUiState(false, "All Time"),
-                )
+    TimeFilter(
+        Modifier.fillMaxWidth().wrapContentHeight(),
+        uiState = TimeFilterUiState(
+            listSelectable = listOf(
+                RadioSelectableItemUiState(true, "Weekly"),
+                RadioSelectableItemUiState(false, "Monthly"),
+                RadioSelectableItemUiState(false, "All Time"),
             )
         )
-    }
+    )
 }

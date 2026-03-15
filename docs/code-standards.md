@@ -26,7 +26,7 @@
 | **data** | `com.creative.aiquiz.data.*` | repository, datasource, model |
 | **domain** | `com.creative.aiquiz.domain.*` | manager, service, model |
 | **theme** | `com.creative.aiquiz.theme.*` | color, type, dimens |
-| **ui-components** | `com.creative.aiquiz.component.*` | button, avatar, card, effect |
+| **ui-components** | `com.creative.aiquiz.ui.component.*` | button, avatar, card, effect |
 | **feature/game** | `com.creative.aiquiz.feature.game.*` | screen, domain, dialog, navigation, di |
 
 ### 2.2 Files & Naming
@@ -255,7 +255,7 @@ dependencies {
 // In GameRoute.kt
 import com.creative.aiquiz.core.* // Core infrastructure
 import com.creative.aiquiz.domain.* // Domain managers
-import com.creative.aiquiz.component.* // Qzds components
+import com.creative.aiquiz.ui.component.* // Qzds components
 import com.creative.aiquiz.theme.* // Theme
 ```
 
@@ -319,7 +319,7 @@ _navigationEvents.emit(NavigationEvent.GoToMenu)
 @Composable
 fun GameRoute(navController: NavController) {
     val gameViewModel: GameViewModel = koinViewModel()  // NOT parameter
-    val gameState by gameViewModel.gameState.collectAsState()
+    val gameState by gameViewModel.gameState.collectAsStateWithLifecycle()
 
     GameScreen(
         gameState = gameState,

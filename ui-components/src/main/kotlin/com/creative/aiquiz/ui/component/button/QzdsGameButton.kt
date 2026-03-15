@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,16 +29,11 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.Purple100
-import com.creative.aiquiz.theme.Purple700
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 data class QzdsGameButtonUiState(
     val text: String,
@@ -59,25 +53,25 @@ fun QzdsGameButton(
     Box(
         modifier
             .dropShadow(
-                shape = RoundedCornerShape(RadiusFull),
+                shape = QzdsPrimitiveShape.Full,
                 shadow = Shadow(
-                    radius = RadiusFull,
-                    spread = SpaceXXS,
+                    radius = 999.dp,
+                    spread = QzdsPrimitiveSpacing.Xxs,
                     color = uiState.color.copy(alpha = 0.42F),
                 )
             )
-            .background(uiState.color, RoundedCornerShape(RadiusFull))
+            .background(uiState.color, QzdsPrimitiveShape.Full)
             .innerShadow(
-                shape = RoundedCornerShape(RadiusFull),
+                shape = QzdsPrimitiveShape.Full,
                 shadow = Shadow(
-                    radius = 12.dp,
-                    color = Purple100.copy(alpha = 0.64F),
+                    radius = QzdsPrimitiveSpacing.Md2,
+                    color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
                 )
             )
             .border(
-                SpaceXXXS, White.copy(alpha = 0.24F), RoundedCornerShape(RadiusFull)
+                QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.24F), QzdsPrimitiveShape.Full
             )
-            .clip(RoundedCornerShape(RadiusFull))
+            .clip(QzdsPrimitiveShape.Full)
             .clickable(uiState.isEnable) {
                 onClick()
             }
@@ -89,7 +83,7 @@ fun QzdsGameButton(
                         override fun createShader(size: Size): Shader {
                             val biggerDimension = maxOf(size.height, size.width)
                             return RadialGradientShader(
-                                colors = listOf(White.copy(alpha = 0.32F), Transparent),
+                                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.32F), QzdsPrimitiveColors.Transparent),
                                 center = size.center,
                                 radius = biggerDimension / 2.5f,
                                 colorStops = listOf(0f, 0.95f)
@@ -104,18 +98,18 @@ fun QzdsGameButton(
                 horizontalArrangement = Arrangement.Center
             ) {
                 if (uiState.text.isNotEmpty()) {
-                    Text(uiState.text, style = typographySubtitle2.copy(
+                    Text(uiState.text, style = QzdsTheme.typography.subtitle2.copy(
                         shadow = if (uiState.textGlow) {
                             androidx.compose.ui.graphics.Shadow(
-                                blurRadius = 8F, color = White
+                                blurRadius = 8F, color = QzdsPrimitiveColors.White
                             )
                         } else null
-                    ), color = White)
+                    ), color = QzdsPrimitiveColors.White)
                 }
                 if (uiState.iconUrl?.isNotEmpty() == true) {
-                    AsyncImage(uiState.iconUrl, null, Modifier.size(IconSizeMedium))
+                    AsyncImage(uiState.iconUrl, null, Modifier.size(QzdsPrimitiveIconSize.Md))
                 } else if (uiState.iconRes != null) {
-                    AsyncImage(uiState.iconRes, null, Modifier.size(IconSizeMedium))
+                    AsyncImage(uiState.iconRes, null, Modifier.size(QzdsPrimitiveIconSize.Md))
                 }
             }
         }
@@ -125,7 +119,7 @@ fun QzdsGameButton(
 @Preview
 @Composable
 fun QzdsGameButtonPreview() {
-    Box(Modifier.background(Black).fillMaxSize())
+    Box(Modifier.background(QzdsPrimitiveColors.Black).fillMaxSize())
     {
         QzdsGameButton(
             Modifier.align(Alignment.Center)
@@ -134,7 +128,7 @@ fun QzdsGameButtonPreview() {
                 text = "CHƠI NGAY",
                 iconUrl = null,
                 iconRes = null,
-                color = Purple700,
+                color = QzdsPrimitiveColors.Purple700,
                 isEnable = true,
                 textGlow = true
             )

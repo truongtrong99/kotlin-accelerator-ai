@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -35,19 +34,11 @@ import coil3.request.ImageRequest
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.Grey200
-import com.creative.aiquiz.theme.IconSizeHuge
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple700
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.White300
-import com.creative.aiquiz.theme.Yellow200
-import com.creative.aiquiz.theme.Yellow600
-import com.creative.aiquiz.theme.Yellow900
+import androidx.compose.ui.unit.dp
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.util.progressBorder
 import com.creative.aiquiz.ui.util.pxToDp
 
@@ -72,16 +63,16 @@ fun QzdsAvatar(
     LaunchedEffect(uiState.percentile) {
         animatedProgress.animateTo(
             targetValue = uiState.percentile,
-            animationSpec = tween(durationMillis = 500, delayMillis = 100)
+            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.Slow, delayMillis = 100)
         )
     }
 
     val tierColors = when (uiState.tier) {
-        UserProfileTier.MY_PROFILE.displayName -> listOf(Mint500, Blue500)
-        UserProfileTier.GOLD.displayName -> listOf(Yellow600, Yellow200, Yellow900)
-        UserProfileTier.SILVER.displayName -> listOf(Grey200, White300)
-        UserProfileTier.BRONZE.displayName -> listOf(Color(0xFFFDA13F), Color(0xFFFF6A01))
-        else -> listOf(White.copy(alpha = 0.2F), White.copy(alpha = 0.1F))
+        UserProfileTier.MY_PROFILE.displayName -> listOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue500)
+        UserProfileTier.GOLD.displayName -> listOf(QzdsPrimitiveColors.Yellow600, QzdsPrimitiveColors.Yellow200, QzdsPrimitiveColors.Yellow900)
+        UserProfileTier.SILVER.displayName -> listOf(QzdsPrimitiveColors.Grey200, QzdsPrimitiveColors.White300)
+        UserProfileTier.BRONZE.displayName -> listOf(QzdsPrimitiveColors.Bronze, QzdsPrimitiveColors.BronzeDark)
+        else -> listOf(QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))
     }
 
     Box(
@@ -90,23 +81,21 @@ fun QzdsAvatar(
                 fullAvatarSize = it.size.width * 1F
                 gradientBorder = (fullAvatarSize * 0.08F).coerceAtLeast(5F).coerceAtMost(12F)
             }
-
             .border(
                 BorderStroke(gradientBorder.pxToDp(density.density), Brush.verticalGradient(tierColors.map { it.copy(alpha = 0.25F) })),
                 CircleShape
             )
-
             .progressBorder(
                 progress = animatedProgress.value,
                 colors = tierColors,
                 strokeWidth = gradientBorder.pxToDp(density.density),
-                cornerRadius = RadiusFull
+                cornerRadius = 999.dp
             )
             .padding((gradientBorder * 1.8F).pxToDp(density.density))
     ) {
         Box(
             Modifier.fillMaxSize().background(
-                brush = Brush.linearGradient(listOf(Purple700, Purple50)), shape = CircleShape
+                brush = Brush.linearGradient(listOf(QzdsPrimitiveColors.Purple700, QzdsPrimitiveColors.Purple50)), shape = CircleShape
             ).clip(CircleShape)
         )
 
@@ -138,11 +127,11 @@ fun QzdsAvatar(
 @Composable
 fun QzdsAvatarPreview() {
     Column(
-        modifier = Modifier.padding(SpaceXS),
-        verticalArrangement = Arrangement.spacedBy(SpaceXS)
+        modifier = Modifier.padding(QzdsPrimitiveSpacing.Xs),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs)
     ) {
         QzdsAvatar(
-            Modifier.size(IconSizeHuge), UserProfileUiState(
+            Modifier.size(QzdsPrimitiveIconSize.Huge), UserProfileUiState(
                 avatarUrl = null,
                 name = "Dan",
                 level = "CẤP 100",
@@ -151,28 +140,28 @@ fun QzdsAvatarPreview() {
             )
         )
         QzdsAvatar(
-            Modifier.size(IconSizeHuge), UserProfileUiState(
+            Modifier.size(QzdsPrimitiveIconSize.Huge), UserProfileUiState(
                 avatarUrl = null,
                 name = "Dan", level = "CẤP 100", tier = UserProfileTier.GOLD.displayName,
                 percentile = 0.5F, totalMoney = ""
             )
         )
         QzdsAvatar(
-            Modifier.size(IconSizeHuge), UserProfileUiState(
+            Modifier.size(QzdsPrimitiveIconSize.Huge), UserProfileUiState(
                 avatarUrl = null,
                 name = "Dan", level = "CẤP 100", tier = UserProfileTier.SILVER.displayName,
                 percentile = 0.5F, totalMoney = ""
             )
         )
         QzdsAvatar(
-            Modifier.size(IconSizeHuge), UserProfileUiState(
+            Modifier.size(QzdsPrimitiveIconSize.Huge), UserProfileUiState(
                 avatarUrl = null,
                 name = "Dan", level = "CẤP 100", tier = UserProfileTier.BRONZE.displayName,
                 percentile = 0.5F, totalMoney = ""
             )
         )
         QzdsAvatar(
-            Modifier.size(IconSizeHuge), UserProfileUiState(
+            Modifier.size(QzdsPrimitiveIconSize.Huge), UserProfileUiState(
                 avatarUrl = null,
                 name = "Dan", level = "CẤP 100", tier = UserProfileTier.NORMAL.displayName,
                 percentile = 0.5F, totalMoney = ""

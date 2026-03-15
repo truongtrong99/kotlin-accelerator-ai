@@ -41,7 +41,7 @@
 ├─────────────────────────────────────────────────────┤
 │ DOMAIN MODULE (:domain)                             │
 │ ├─ Managers (game, user, auth, sync)               │
-│ └─ LifelineHelper + AudioManager                   │
+│ └─ LifelineHelper + AudioManager + HapticManager   │
 ├─────────────────────────────────────────────────────┤
 │ THEME MODULE (:theme)                               │
 │ └─ Material 3 design system                        │
@@ -117,7 +117,7 @@ when (val dialog = uiState.dialog) {
 |---------|--------|---------|
 | **Game** | feature/game | FSM orchestration (GamePhase 6 states + UIOverlay 8), lifelines, 9 dialog types |
 | **Menu** | feature/menu | Quiz selection, Google OAuth, main navigation hub |
-| **Settings** | feature/settings | Preferences, permission handling (notifications, audio) |
+| **Settings** | feature/settings | Preferences, permission handling (notifications, audio, haptics) |
 | **Leaderboard** | feature/leaderboard | Rankings, profile display, time-based filters |
 
 **Common Patterns** (all features):
@@ -140,6 +140,7 @@ when (val dialog = uiState.dialog) {
 | **QuestionRepository** | data | Question fetching, difficulty-based selection |
 | **LeaderboardRepository** | data | Rankings with Result<T> + stale-while-revalidate caching |
 | **AudioManager** | domain | SFX + background music |
+| **HapticManager** | data | Vibrator API integration for haptic feedback patterns |
 | **Notification** | app | WorkManager daily quizzes at 8 PM |
 | **AIHintService** | data | AI-powered hint generation with provider abstraction |
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -39,28 +38,11 @@ import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.AIExplanationContent
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.Green500
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyBody1Bold
-import com.creative.aiquiz.theme.typographyBody2
-import com.creative.aiquiz.theme.typographyCaption1
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -76,7 +58,7 @@ internal fun AIExplanationDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(SpaceMedium),
+                .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent,
             onButtonClick = onDismiss
         )
@@ -89,39 +71,39 @@ internal fun AIExplanationPopupContent(
     content: AIExplanationContent,
     onButtonClick: () -> Unit = {}
 ) {
-    Box(modifier.padding(SpaceSmall)) {
+    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Purple600, Purple50)),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                    shape = QzdsPrimitiveShape.Lg
                 )
                 .border(
-                    SpaceXXXS, brush = Brush.verticalGradient(colors = listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.1F))),
-                    RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveSpacing.Xxxs, brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))),
+                    QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
-                        .background(Blue500, shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp))
+                        .height(QzdsPrimitiveSpacing.Xxl)
+                        .background(QzdsPrimitiveColors.Blue500, shape = QzdsTheme.bottomSheet.containerShape)
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(
@@ -129,7 +111,7 @@ internal fun AIExplanationPopupContent(
                                 override fun createShader(size: Size): Shader {
                                     val biggerDimension = maxOf(size.height, size.width)
                                     return RadialGradientShader(
-                                        colors = listOf(Mint500.copy(alpha = 0.86F), Transparent),
+                                        colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
                                         center = size.center,
                                         radius = biggerDimension / 2.5f,
                                         colorStops = listOf(0f, 0.95f)
@@ -142,18 +124,18 @@ internal fun AIExplanationPopupContent(
                     Text(
                         stringResource(R.string.ai_explanations).uppercase(),
                         Modifier,
-                        color = White,
-                        style = typographySubtitle2.copy(
+                        color = QzdsPrimitiveColors.White,
+                        style = QzdsTheme.typography.subtitle2.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(
-                                color = White,
+                                color = QzdsPrimitiveColors.White,
                                 blurRadius = 4f
                             )
                         )
                     )
-                    Spacer(Modifier.size(SpaceXS))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.spark_colorful, null, Modifier.size(
-                            IconSizeSmallPlus
+                            QzdsPrimitiveIconSize.SmPlus
                         )
                     )
                 }
@@ -162,56 +144,56 @@ internal fun AIExplanationPopupContent(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceXXL)
-                        .padding(top = SpaceMedium)
-                        .padding(horizontal = SpaceMedium)
+                        .padding(top = QzdsPrimitiveSpacing.Xxl)
+                        .padding(top = QzdsPrimitiveSpacing.Md)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
                 ) {
                     Text(
                         content.question,
                         Modifier
                             .fillMaxWidth(),
-                        color = Black,
-                        style = typographyBody1Bold,
+                        color = QzdsPrimitiveColors.Black,
+                        style = QzdsTheme.typography.body1Bold,
                         textAlign = TextAlign.Start
                     )
 
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(vertical = SpaceSmall),
+                            .padding(vertical = QzdsPrimitiveSpacing.Sm),
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AsyncImage(
                             model = R.drawable.ic_lightning, null,
-                            colorFilter = ColorFilter.tint(color = Green500),
-                            modifier = Modifier.size(IconSizeMedium)
+                            colorFilter = ColorFilter.tint(color = QzdsPrimitiveColors.Green500),
+                            modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
                         )
-                        Spacer(Modifier.size(SpaceXS))
+                        Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                         Text(
                             content.correctAnswer,
                             Modifier.wrapContentWidth(),
-                            color = Black,
-                            style = typographyBody2,
+                            color = QzdsPrimitiveColors.Black,
+                            style = QzdsTheme.typography.body2,
                             textAlign = TextAlign.Center,
                         )
                     }
 
                     Box(Modifier.height(1.dp).fillMaxWidth().background(
-                        color = Black.copy(alpha = 0.1F), shape = RoundedCornerShape(RadiusFull)
+                        color = QzdsPrimitiveColors.Black.copy(alpha = 0.1F), shape = QzdsPrimitiveShape.Full
                     ))
 
                     Text(
                         content.explanation,
-                        Modifier.padding(vertical = SpaceSmall),
-                        color = Black,
-                        style = typographyCaption1
+                        Modifier.padding(vertical = QzdsPrimitiveSpacing.Sm),
+                        color = QzdsPrimitiveColors.Black,
+                        style = QzdsTheme.typography.caption1
                     )
                     QzdsGameButton(
                         Modifier
-                            .padding(SpaceMedium)
+                            .padding(QzdsPrimitiveSpacing.Md)
                             .fillMaxWidth()
-                            .height(IconSizeXXL),
+                            .height(QzdsPrimitiveIconSize.Xxl),
                         QzdsGameButtonUiState(
                             text = content.buttonText,
                             iconUrl = null,

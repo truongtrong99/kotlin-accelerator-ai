@@ -32,7 +32,8 @@ class LocalDataStoreManagerImpl(
                 notificationHour = pref[UserSettingLocal.KEY_NOTIFICATION_HOUR]
                     ?: UserSettingLocal.DEFAULT_NOTIFICATION_HOUR,
                 notificationMinute = pref[UserSettingLocal.KEY_NOTIFICATION_MINUTE]
-                    ?: UserSettingLocal.DEFAULT_NOTIFICATION_MINUTE
+                    ?: UserSettingLocal.DEFAULT_NOTIFICATION_MINUTE,
+                hapticEnabled = pref[UserSettingLocal.KEY_HAPTIC_ENABLED] ?: true
             )
         }
 
@@ -114,6 +115,7 @@ class LocalDataStoreManagerImpl(
             preferences[UserSettingLocal.KEY_NOTIFICATION_ENABLED] = setting.notificationEnabled
             preferences[UserSettingLocal.KEY_NOTIFICATION_HOUR] = setting.notificationHour
             preferences[UserSettingLocal.KEY_NOTIFICATION_MINUTE] = setting.notificationMinute
+            preferences[UserSettingLocal.KEY_HAPTIC_ENABLED] = setting.hapticEnabled
         }
         Timber.tag(TAG).d("Saving user setting: $setting")
     }

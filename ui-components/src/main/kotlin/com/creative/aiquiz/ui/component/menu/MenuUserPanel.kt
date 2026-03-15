@@ -11,14 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.component.avatar.MenuProfile
-import com.creative.aiquiz.theme.SpaceMassive
-import com.creative.aiquiz.theme.SpaceSmall
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 
 @Composable
 fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick: () -> Unit) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(SpaceSmall),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         MenuProfile(
@@ -27,11 +26,11 @@ fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick
         )
 
         TotalRewardAmount(
-            Modifier.fillMaxWidth().height(SpaceMassive),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Massive),
             uiState.totalReward
         )
         TotalGamePlayed(
-            Modifier.fillMaxWidth().height(SpaceMassive),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Massive),
             uiState.totalGamesPlayed
         )
     }
@@ -41,7 +40,7 @@ fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick
 @Composable
 fun MenuUserPanelGuestPreview() {
     MenuUserPanel(
-        Modifier.padding(SpaceSmall),
+        Modifier.padding(QzdsPrimitiveSpacing.Sm),
         MenuUserPanelUiState(
             userProfile = UserProfileUiState(
                 name = "Guest",
@@ -66,7 +65,7 @@ fun MenuUserPanelGuestPreview() {
 @Composable
 fun MenuUserPanelAuthenticatedPreview() {
     MenuUserPanel(
-        Modifier.padding(SpaceSmall),
+        Modifier.padding(QzdsPrimitiveSpacing.Sm),
         MenuUserPanelUiState(
             userProfile = UserProfileUiState(
                 name = "John Doeeeeeeeeeeeeee",

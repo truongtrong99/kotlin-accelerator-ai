@@ -31,7 +31,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -39,12 +40,12 @@ data class QzdsGlitchConfig(
     val slices: Int = 20,
     val durationMillis: Int = 500,
     val glitchColors: List<Color> = listOf(
-        Color.Cyan.copy(alpha = 0.5f),
-        Color.Magenta.copy(alpha = 0.5f),
-        Color.Yellow.copy(alpha = 0.5f),
-        Color.Red.copy(alpha = 0.3f),
-        Color.Green.copy(alpha = 0.3f),
-        Color.Blue.copy(alpha = 0.3f)
+        QzdsPrimitiveColors.Cyan.copy(alpha = 0.5f),
+        QzdsPrimitiveColors.Magenta.copy(alpha = 0.5f),
+        QzdsPrimitiveColors.Yellow.copy(alpha = 0.5f),
+        QzdsPrimitiveColors.Red.copy(alpha = 0.3f),
+        QzdsPrimitiveColors.Green.copy(alpha = 0.3f),
+        QzdsPrimitiveColors.Blue.copy(alpha = 0.3f)
     ),
     val maxTranslation: Float = 20f,
     val maxScale: Float = 0.3f
@@ -154,7 +155,7 @@ private fun QzdsGlitchEffectPreview() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(32.dp),
+            .padding(QzdsPrimitiveSpacing.Xl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Preview with default config
@@ -167,13 +168,13 @@ private fun QzdsGlitchEffectPreview() {
             )
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(QzdsPrimitiveSpacing.Xl))
 
         // Preview with custom config (more intense)
         Text(
             text = "INTENSE GLITCH",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.Cyan,
+            color = QzdsPrimitiveColors.Cyan,
             modifier = Modifier.qzdsGlitchEffect(
                 trigger = glitchTrigger,
                 config = QzdsGlitchConfig(
@@ -185,12 +186,12 @@ private fun QzdsGlitchEffectPreview() {
             )
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(QzdsPrimitiveSpacing.Xl))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(100.dp)
+                .height(QzdsPrimitiveSpacing.Enormous)
                 .qzdsGlitchEffect(
                     trigger = glitchTrigger,
                     config = QzdsGlitchConfig(slices = 25)
@@ -209,7 +210,7 @@ private fun QzdsGlitchEffectPreview() {
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(QzdsPrimitiveSpacing.Xl))
 
         Button(onClick = { glitchTrigger++ }) {
             Text("TRIGGER GLITCH ($glitchTrigger)")
@@ -225,28 +226,28 @@ private fun QzdsGlitchEffectDarkPreview() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(32.dp),
+            .padding(QzdsPrimitiveSpacing.Xl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = "CYBERPUNK GLITCH",
             style = MaterialTheme.typography.headlineLarge,
-            color = Color.Cyan,
+            color = QzdsPrimitiveColors.Cyan,
             modifier = Modifier.qzdsGlitchEffect(
                 trigger = glitchTrigger,
                 config = QzdsGlitchConfig(
                     slices = 30,
                     durationMillis = 600,
                     glitchColors = listOf(
-                        Color.Cyan.copy(alpha = 0.7f),
-                        Color.Magenta.copy(alpha = 0.7f),
-                        Color(0xFFFF00FF).copy(alpha = 0.6f)
+                        QzdsPrimitiveColors.Cyan.copy(alpha = 0.7f),
+                        QzdsPrimitiveColors.Magenta.copy(alpha = 0.7f),
+                        QzdsPrimitiveColors.Magenta.copy(alpha = 0.6f)
                     )
                 )
             )
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(QzdsPrimitiveSpacing.Xxxl))
 
         Button(onClick = { glitchTrigger++ }) {
             Text("ACTIVATE")

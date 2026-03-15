@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,16 +20,12 @@ import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
-import com.creative.aiquiz.theme.Blue100
-import com.creative.aiquiz.theme.IconSizeSmallPlus
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.theme.UiComponentsTheme
-import com.creative.aiquiz.theme.Mint200
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyBody2Bold
 
 @Composable
 fun QzdsAvatarLevel(
@@ -41,20 +36,20 @@ fun QzdsAvatarLevel(
         modifier
             .background(
                 Brush.linearGradient(
-                    listOf(Mint200.copy(alpha = 0.6F), Blue100.copy(alpha = 0.2F))
-                ), RoundedCornerShape(RadiusFull)
+                    listOf(QzdsPrimitiveColors.Mint200.copy(alpha = 0.6F), QzdsPrimitiveColors.Blue100.copy(alpha = 0.2F))
+                ), QzdsPrimitiveShape.Full
             )
             .border(
-                SpaceXXS, Brush.linearGradient(
-                    listOf(Blue100.copy(alpha = 0.6F), Mint200.copy(alpha = 0.2F))
-                ), RoundedCornerShape(RadiusFull)
+                QzdsPrimitiveSpacing.Xxs, Brush.linearGradient(
+                    listOf(QzdsPrimitiveColors.Blue100.copy(alpha = 0.6F), QzdsPrimitiveColors.Mint200.copy(alpha = 0.2F))
+                ), QzdsPrimitiveShape.Full
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        AsyncImage(R.drawable.ic_level, null, modifier = Modifier.size(IconSizeSmallPlus))
-        Spacer(Modifier.size(SpaceXS))
-        Text(uiState.level, style = typographyBody2Bold, color = White)
+        AsyncImage(R.drawable.ic_level, null, modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus))
+        Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
+        Text(uiState.level, style = QzdsTheme.typography.body2Bold, color = QzdsPrimitiveColors.White)
     }
 }
 
@@ -64,7 +59,7 @@ fun AvatarLevelPreview() {
     UiComponentsTheme {
         QzdsAvatarLevel(
             Modifier
-                .padding(SpaceSmall)
+                .padding(QzdsPrimitiveSpacing.Sm)
                 .width(200.dp)
                 .height(35.dp),
             UserProfileUiState(

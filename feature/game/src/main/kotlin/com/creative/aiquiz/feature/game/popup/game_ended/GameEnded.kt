@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,31 +36,11 @@ import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.GameEndedContent
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Black600
-import com.creative.aiquiz.theme.Green500
-import com.creative.aiquiz.theme.IconSizeLarge
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.Red100
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow300
-import com.creative.aiquiz.theme.Yellow600
-import com.creative.aiquiz.theme.typographyH3
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -78,7 +57,7 @@ internal fun GameEndedDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(SpaceMedium),
+                .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent,
             onPlayAgain = onPlayAgain,
             onBackToMenu = onBackToMenu
@@ -93,42 +72,42 @@ internal fun GameEndedPopupContent(
     onPlayAgain: () -> Unit = {},
     onBackToMenu: () -> Unit = {}
 ) {
-    Box(modifier.padding(SpaceSmall)) {
+    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Purple600, Purple50)),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                    shape = QzdsPrimitiveShape.Lg
                 )
                 .border(
-                    SpaceXXXS, brush = Brush.verticalGradient(colors = listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.1F))),
-                    RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveSpacing.Xxxs, brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))),
+                    QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
+                        .height(QzdsPrimitiveSpacing.Xxl)
                         .background(
-                            Red500,
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp)
+                            QzdsPrimitiveColors.Red500,
+                            shape = QzdsTheme.bottomSheet.containerShape
                         )
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(
@@ -137,8 +116,8 @@ internal fun GameEndedPopupContent(
                                     val biggerDimension = maxOf(size.height, size.width)
                                     return RadialGradientShader(
                                         colors = listOf(
-                                            Red100.copy(alpha = 0.42F),
-                                            Transparent
+                                            QzdsPrimitiveColors.Red100.copy(alpha = 0.42F),
+                                            QzdsPrimitiveColors.Transparent
                                         ),
                                         center = size.center,
                                         radius = biggerDimension / 2.5f,
@@ -152,19 +131,19 @@ internal fun GameEndedPopupContent(
                     Text(
                         content.title.uppercase(),
                         Modifier,
-                        color = White,
-                        style = typographySubtitle2.copy(
+                        color = QzdsPrimitiveColors.White,
+                        style = QzdsTheme.typography.subtitle2.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(
-                                color = White,
+                                color = QzdsPrimitiveColors.White,
                                 blurRadius = 4f
                             )
                         )
                     )
-                    Spacer(Modifier.size(SpaceXS))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_lose,
                         null,
-                        Modifier.size(IconSizeSmallPlus)
+                        Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
 
@@ -172,14 +151,14 @@ internal fun GameEndedPopupContent(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceLarge)
-                        .padding(vertical = SpaceMedium)
-                        .padding(horizontal = SpaceMedium)
+                        .padding(top = QzdsPrimitiveSpacing.Lg)
+                        .padding(vertical = QzdsPrimitiveSpacing.Md)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
                 ) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(vertical = SpaceSmall),
+                            .padding(vertical = QzdsPrimitiveSpacing.Sm),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -187,59 +166,59 @@ internal fun GameEndedPopupContent(
                             Modifier
                                 .weight(0.3F)
                                 .height(1.dp)
-                                .background(color = Black.copy(alpha = 0.2F), shape = RoundedCornerShape(RadiusFull))
+                                .background(color = QzdsPrimitiveColors.Black.copy(alpha = 0.2F), shape = QzdsPrimitiveShape.Full)
                         )
                         Text(
                             content.subtitle,
                             Modifier
                                 .wrapContentWidth()
-                                .padding(horizontal = SpaceXS),
-                            color = Black600,
-                            style = typographySubtitle2,
+                                .padding(horizontal = QzdsPrimitiveSpacing.Xs),
+                            color = QzdsPrimitiveColors.Black600,
+                            style = QzdsTheme.typography.subtitle2,
                             textAlign = TextAlign.Center,
                         )
                         Box(
                             Modifier
                                 .weight(0.3F)
                                 .height(1.dp)
-                                .background(color = Black.copy(alpha = 0.35F), shape = RoundedCornerShape(RadiusFull))
+                                .background(color = QzdsPrimitiveColors.Black.copy(alpha = 0.35F), shape = QzdsPrimitiveShape.Full)
                         )
                     }
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = SpaceXS).padding(bottom = SpaceSmall),
+                        Modifier.fillMaxWidth().padding(vertical = QzdsPrimitiveSpacing.Xs).padding(bottom = QzdsPrimitiveSpacing.Sm),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
                         AsyncImage(
                             model = R.drawable.ic_money,
                             null,
-                            modifier = Modifier.size(IconSizeLarge)
+                            modifier = Modifier.size(QzdsPrimitiveIconSize.Lg)
                         )
-                        Spacer(Modifier.size(SpaceXS))
+                        Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                         Text(
                             content.earnedAmount,
-                            style = typographyH3.copy(
+                            style = QzdsTheme.typography.h3.copy(
                                 shadow = androidx.compose.ui.graphics.Shadow(
-                                    blurRadius = 6F, color = Yellow300
+                                    blurRadius = 6F, color = QzdsPrimitiveColors.Yellow300
                                 )
-                            ), color = Yellow600,
+                            ), color = QzdsPrimitiveColors.Yellow600,
                             modifier = Modifier.wrapContentWidth().wrapContentHeight(),
                             textAlign = TextAlign.Center
                         )
                     }
                     Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(SpaceSmall)
+                        horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
                     ) {
                         QzdsGameButton(
                             Modifier
                                 .weight(1f)
-                                .height(IconSizeXXL),
+                                .height(QzdsPrimitiveIconSize.Xxl),
                             QzdsGameButtonUiState(
                                 text = content.backToMenuButtonText.uppercase(),
                                 iconUrl = null,
                                 iconRes = null,
-                                color = Purple500.copy(alpha = 0.7f),
+                                color = QzdsPrimitiveColors.Purple500.copy(alpha = 0.7f),
                                 textGlow = false
                             )
                         ) {
@@ -248,12 +227,12 @@ internal fun GameEndedPopupContent(
                         QzdsGameButton(
                             Modifier
                                 .weight(1f)
-                                .height(IconSizeXXL),
+                                .height(QzdsPrimitiveIconSize.Xxl),
                             QzdsGameButtonUiState(
                                 text = content.playAgainButtonText.uppercase(),
                                 iconUrl = null,
                                 iconRes = null,
-                                color = Green500,
+                                color = QzdsPrimitiveColors.Green500,
                                 textGlow = true
                             )
                         ) {

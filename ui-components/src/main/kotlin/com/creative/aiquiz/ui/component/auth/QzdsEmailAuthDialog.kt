@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.creative.aiquiz.theme.SpaceMedium
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
@@ -50,7 +50,7 @@ fun QzdsEmailAuthDialog(
                         .align(Alignment.Center)
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(SpaceMedium)
+                        .padding(QzdsPrimitiveSpacing.Md)
                         .clickable { },
                     uiState = it,
                     onSignIn = onSignIn,

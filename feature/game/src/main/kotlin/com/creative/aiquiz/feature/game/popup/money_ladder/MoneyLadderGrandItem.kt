@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,20 +26,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderItemContent
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.IconSizeXL
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.Red400
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyH3
-import com.creative.aiquiz.theme.typographySubtitle1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun MoneyLadderGrandItem(modifier: Modifier, content: MoneyLadderItemContent) {
@@ -49,68 +38,68 @@ fun MoneyLadderGrandItem(modifier: Modifier, content: MoneyLadderItemContent) {
         modifier = modifier.fillMaxWidth()
             .background(
             brush = Brush.verticalGradient(
-                colors = listOf(White.copy(alpha = 0.1F), White.copy(alpha = 0.2F)),
-            ), shape = RoundedCornerShape(RadiusLarge)
+                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveColors.White.copy(alpha = 0.2F)),
+            ), shape = QzdsPrimitiveShape.Lg
         ).let {
             if (content.isCurrent) {
                 it.background(
                     brush = Brush.horizontalGradient(
-                        0.0F to Red500,
-                        0.42F to Red400.copy(alpha = 0.1F),
-                        1F to Transparent
+                        0.0F to QzdsPrimitiveColors.Red500,
+                        0.42F to QzdsPrimitiveColors.Red400.copy(alpha = 0.1F),
+                        1F to QzdsPrimitiveColors.Transparent
                     ),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    shape = QzdsPrimitiveShape.Lg
                 ).innerShadow(
-                    shape = RoundedCornerShape(RadiusLarge),
+                    shape = QzdsPrimitiveShape.Lg,
                     shadow = androidx.compose.ui.graphics.shadow.Shadow(
-                        radius = SpaceSmall, spread = 0.dp, color = White.copy(alpha = 0.6F),
-                        offset = DpOffset(x = 0.dp, -SpaceXS)
+                        radius = QzdsPrimitiveSpacing.Sm, spread = 0.dp, color = QzdsPrimitiveColors.White.copy(alpha = 0.6F),
+                        offset = DpOffset(x = 0.dp, -QzdsPrimitiveSpacing.Xs)
                     )
                 )
             } else if (content.isSpecial) {
                 it.background(
                     brush = Brush.horizontalGradient(
-                        0.0F to Yellow500,
-                        0.42F to Color(0xFFFFCC00).copy(alpha = 0.1F),
-                        1F to Transparent
+                        0.0F to QzdsPrimitiveColors.Yellow500,
+                        0.42F to QzdsPrimitiveColors.MilestoneGold.copy(alpha = 0.1F),
+                        1F to QzdsPrimitiveColors.Transparent
                     ),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    shape = QzdsPrimitiveShape.Lg
                 ).innerShadow(
-                    shape = RoundedCornerShape(RadiusLarge),
+                    shape = QzdsPrimitiveShape.Lg,
                     shadow = androidx.compose.ui.graphics.shadow.Shadow(
-                        radius = SpaceSmall, spread = 0.dp, color = White.copy(alpha = 0.6F),
-                        offset = DpOffset(x = 0.dp, -SpaceXS)
+                        radius = QzdsPrimitiveSpacing.Sm, spread = 0.dp, color = QzdsPrimitiveColors.White.copy(alpha = 0.6F),
+                        offset = DpOffset(x = 0.dp, -QzdsPrimitiveSpacing.Xs)
                     )
                 )
             } else {
                 it
             }
         }.border(
-                SpaceXXXS,
-                brush = Brush.verticalGradient(listOf(White.copy(alpha = 0.1F), White.copy(alpha = 0.3F))),
-                shape = RoundedCornerShape(RadiusLarge)
-        ).padding(horizontal = SpaceSmall, vertical = SpaceSmall),
+                QzdsPrimitiveSpacing.Xxxs,
+                brush = Brush.verticalGradient(listOf(QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveColors.White.copy(alpha = 0.3F))),
+                shape = QzdsPrimitiveShape.Lg
+        ).padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
         Text(
             "${content.index}",
-            style = typographySubtitle1,
-            modifier = Modifier.width(IconSizeMedium).wrapContentHeight(),
-            color = White,
+            style = QzdsTheme.typography.subtitle1,
+            modifier = Modifier.width(QzdsPrimitiveIconSize.Md).wrapContentHeight(),
+            color = QzdsPrimitiveColors.White,
             textAlign = TextAlign.Center
         )
         AsyncImage(
             model = R.drawable.ic_tropy_big,
             null,
-            modifier = Modifier.padding(horizontal = SpaceSmall).size(IconSizeXL)
+            modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Sm).size(QzdsPrimitiveIconSize.Xl)
         )
         Text(
             content.amount,
-            color = White,
-            style = typographyH3.copy(
+            color = QzdsPrimitiveColors.White,
+            style = QzdsTheme.typography.h3.copy(
                 shadow = Shadow(
-                    color = White.copy(alpha = 0.8f),
+                    color = QzdsPrimitiveColors.White.copy(alpha = 0.8f),
                     blurRadius = 16F
                 ),
                 fontWeight = FontWeight.Black
@@ -125,12 +114,12 @@ fun MoneyLadderGrandItem(modifier: Modifier, content: MoneyLadderItemContent) {
 @Composable
 fun MoneyLadderGrandItemPreview() {
     Column(
-        Modifier.fillMaxWidth().wrapContentHeight().padding(SpaceMedium),
+        Modifier.fillMaxWidth().wrapContentHeight().padding(QzdsPrimitiveSpacing.Md),
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        MoneyLadderGrandItem(Modifier.padding(vertical = SpaceXS), MoneyLadderItemContent(15, "$1,000,000", isCurrent = true, isSpecial = true))
-        MoneyLadderGrandItem(Modifier.padding(vertical = SpaceXS), MoneyLadderItemContent(15, "$1,000,000", isCurrent = false, isSpecial = true))
-        MoneyLadderGrandItem(Modifier.padding(vertical = SpaceXS), MoneyLadderItemContent(15, "$1,000,000", isCurrent = false, isSpecial = false))
+        MoneyLadderGrandItem(Modifier.padding(vertical = QzdsPrimitiveSpacing.Xs), MoneyLadderItemContent(15, "$1,000,000", isCurrent = true, isSpecial = true))
+        MoneyLadderGrandItem(Modifier.padding(vertical = QzdsPrimitiveSpacing.Xs), MoneyLadderItemContent(15, "$1,000,000", isCurrent = false, isSpecial = true))
+        MoneyLadderGrandItem(Modifier.padding(vertical = QzdsPrimitiveSpacing.Xs), MoneyLadderItemContent(15, "$1,000,000", isCurrent = false, isSpecial = false))
     }
 }

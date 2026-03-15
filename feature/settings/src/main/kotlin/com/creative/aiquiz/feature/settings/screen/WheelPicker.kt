@@ -35,11 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.creative.aiquiz.theme.BeVietnamPro
-import com.creative.aiquiz.theme.Grey400
-import com.creative.aiquiz.theme.Purple100
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -90,10 +88,10 @@ internal fun WheelPicker(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0f to Color.Transparent,
-                            (fadeRatio / size.height) to White,
-                            (1f - fadeRatio / size.height) to White,
-                            1f to Color.Transparent
+                            0f to QzdsPrimitiveColors.Transparent,
+                            (fadeRatio / size.height) to QzdsPrimitiveColors.White,
+                            (1f - fadeRatio / size.height) to QzdsPrimitiveColors.White,
+                            1f to QzdsPrimitiveColors.Transparent
                         )
                     ),
                     blendMode = BlendMode.DstIn
@@ -111,8 +109,8 @@ internal fun WheelPicker(
 
             items(items.size) { index ->
                 val isCenter = centerIndex == index
-                val animSpec = tween<Float>(durationMillis = 200)
-                val colorAnimSpec = tween<Color>(durationMillis = 200)
+                val animSpec = tween<Float>(durationMillis = QzdsPrimitiveMotion.Medium)
+                val colorAnimSpec = tween<Color>(durationMillis = QzdsPrimitiveMotion.Medium)
                 val fontSize by animateFloatAsState(
                     targetValue = if (isCenter) 32F else 15F,
                     animationSpec = animSpec
@@ -122,7 +120,7 @@ internal fun WheelPicker(
                     animationSpec = animSpec
                 )
                 val color by animateColorAsState(
-                    targetValue = if (isCenter) Purple600 else Grey400,
+                    targetValue = if (isCenter) QzdsPrimitiveColors.Purple600 else QzdsPrimitiveColors.Grey400,
                     animationSpec = colorAnimSpec
                 )
                 Box(
@@ -155,16 +153,16 @@ internal fun WheelPicker(
                 .align(Alignment.Center)
                 .fillMaxWidth()
                 .padding(bottom = itemHeightDp),
-            thickness = SpaceXXXS,
-            color = Purple100
+            thickness = QzdsPrimitiveSpacing.Xxxs,
+            color = QzdsPrimitiveColors.Purple100
         )
         HorizontalDivider(
             modifier = Modifier
                 .align(Alignment.Center)
                 .fillMaxWidth()
                 .padding(top = itemHeightDp),
-            thickness = SpaceXXXS,
-            color = Purple100
+            thickness = QzdsPrimitiveSpacing.Xxxs,
+            color = QzdsPrimitiveColors.Purple100
         )
     }
 }

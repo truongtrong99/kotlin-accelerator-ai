@@ -1,6 +1,7 @@
 package com.creative.aiquiz.feature.game.dialog.content
 
 import androidx.compose.ui.graphics.Color
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
 
 data class AIExplanationContent(
     val question: String,
@@ -15,7 +16,7 @@ data class AIExplanationContent(
             correctAnswer = "Paris",
             explanation = "Paris has been the capital of France since the 10th century.",
             buttonText = "UNDERSTAND",
-            buttonColor = Color(0xFF9C27B0)
+            buttonColor = QzdsPrimitiveColors.Purple500
         )
     }
 }

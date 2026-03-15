@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +31,6 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
@@ -41,25 +39,11 @@ import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.WatchAdContent
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.IconSizeSmallPlus
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.Purple400
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXL
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyBody1Bold
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -77,7 +61,7 @@ internal fun WatchAdDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(SpaceMedium),
+                .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent,
             onWatchAdClick = onWatchAd,
             onTimeout = onTimeout
@@ -102,7 +86,7 @@ internal fun WatchAdPopupContent(
         onTimeout()
     }
     Column (
-        modifier.padding(SpaceSmall),
+        modifier.padding(QzdsPrimitiveSpacing.Sm),
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -110,8 +94,8 @@ internal fun WatchAdPopupContent(
             QzdsLinearProgress(
                 Modifier
                     .fillMaxWidth()
-                    .padding(vertical = SpaceXS)
-                    .height(SpaceLarge),
+                    .padding(vertical = QzdsPrimitiveSpacing.Xs)
+                    .height(QzdsPrimitiveSpacing.Lg),
                 currentTimeout * 1F / content.timeout
             )
         }
@@ -120,33 +104,33 @@ internal fun WatchAdPopupContent(
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .background(
-                    brush = Brush.verticalGradient(colors = listOf(Purple600, Purple50)),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                    shape = QzdsPrimitiveShape.Lg
                 )
                 .border(
-                    SpaceXXXS, brush = Brush.verticalGradient(colors = listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.1F))),
-                    RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveSpacing.Xxxs, brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.1F))),
+                    QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             Box(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .background(color = White, shape = RoundedCornerShape(RadiusLarge))
-                    .border(SpaceXXXS, White.copy(alpha = 0.2F), RoundedCornerShape(RadiusLarge))
+                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
             ) {
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .height(SpaceXXL)
-                        .background(Blue500, shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp))
+                        .height(QzdsPrimitiveSpacing.Xxl)
+                        .background(QzdsPrimitiveColors.Blue500, shape = QzdsTheme.bottomSheet.containerShape)
                         .innerShadow(
-                            shape = RoundedCornerShape(RadiusLarge, RadiusLarge, 0.dp, 0.dp),
+                            shape = QzdsTheme.bottomSheet.containerShape,
                             shadow = Shadow(
-                                radius = 8.dp,
-                                color = White.copy(alpha = 0.64F),
+                                radius = QzdsPrimitiveSpacing.Sm2,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
                         .background(
@@ -154,7 +138,7 @@ internal fun WatchAdPopupContent(
                                 override fun createShader(size: Size): Shader {
                                     val biggerDimension = maxOf(size.height, size.width)
                                     return RadialGradientShader(
-                                        colors = listOf(Mint500.copy(alpha = 0.86F), Transparent),
+                                        colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
                                         center = size.center,
                                         radius = biggerDimension / 2.5f,
                                         colorStops = listOf(0f, 0.95f)
@@ -167,17 +151,17 @@ internal fun WatchAdPopupContent(
                     Text(
                         content.title.uppercase(),
                         Modifier,
-                        color = White,
-                        style = typographySubtitle2.copy(
+                        color = QzdsPrimitiveColors.White,
+                        style = QzdsTheme.typography.subtitle2.copy(
                             shadow = androidx.compose.ui.graphics.Shadow(
-                                color = White,
+                                color = QzdsPrimitiveColors.White,
                                 blurRadius = 4f
                             )
                         )
                     )
                     AsyncImage(
                         model = R.drawable.ic_lightning, null, Modifier.size(
-                            IconSizeSmallPlus
+                            QzdsPrimitiveIconSize.SmPlus
                         )
                     )
                 }
@@ -185,25 +169,25 @@ internal fun WatchAdPopupContent(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(top = SpaceXXL)
-                        .padding(top = SpaceSmall)
-                        .padding(horizontal = SpaceSmall)
+                        .padding(top = QzdsPrimitiveSpacing.Xxl)
+                        .padding(top = QzdsPrimitiveSpacing.Sm)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Sm)
                 ) {
                     Text(
                         content.message,
                         Modifier
                             .fillMaxWidth()
                             .wrapContentHeight(),
-                        color = Black, style = typographyBody1Bold,
+                        color = QzdsPrimitiveColors.Black, style = QzdsTheme.typography.body1Bold,
                         textAlign = TextAlign.Center
                     )
                     QzdsGameButton(
                         Modifier
-                            .padding(SpaceMedium)
+                            .padding(QzdsPrimitiveSpacing.Md)
                             .fillMaxWidth()
-                            .height(IconSizeXXL), QzdsGameButtonUiState(
+                            .height(QzdsPrimitiveIconSize.Xxl), QzdsGameButtonUiState(
                             text = content.buttonText.uppercase(), iconUrl = null,
-                            iconRes = R.drawable.ic_play, color = Purple400
+                            iconRes = R.drawable.ic_play, color = QzdsPrimitiveColors.Purple400
                         )
                     ) {
                         onWatchAdClick()

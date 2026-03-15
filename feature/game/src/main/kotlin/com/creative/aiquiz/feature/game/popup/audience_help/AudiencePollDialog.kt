@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
-import com.creative.aiquiz.theme.SpaceMedium
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.hazeEffect
@@ -49,7 +49,7 @@ fun AudiencePollDialog(
                         .align(Alignment.Center)
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(SpaceMedium),
+                        .padding(QzdsPrimitiveSpacing.Md),
                     uiState = it,
                     onUnderstandClick = onDismiss
                 )

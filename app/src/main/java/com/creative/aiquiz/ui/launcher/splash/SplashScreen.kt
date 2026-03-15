@@ -30,11 +30,9 @@ import com.creative.aiquiz.R
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyBody1Bold
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
@@ -64,7 +62,7 @@ internal fun SplashScreen(
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .offset(y = 100.dp)
+                .offset(y = QzdsPrimitiveSpacing.Enormous)
                 .width(300.dp)
                 .align(Alignment.Center).qzdsGlitchEffect(triggerGlitchLogo)
         )
@@ -72,19 +70,19 @@ internal fun SplashScreen(
             modifier = Modifier
                 .safeGesturesPadding()
                 .align(Alignment.BottomCenter)
-                .padding(SpaceMedium)
+                .padding(QzdsPrimitiveSpacing.Md)
         ) {
             Text(
                 stringResource(R.string.knowledge_is_power),
                 modifier = Modifier.align(Alignment.CenterHorizontally).qzdsGlitchEffect(triggerGlitchText),
-                color = White,
-                style = typographyBody1Bold
+                color = QzdsPrimitiveColors.White,
+                style = QzdsTheme.typography.body1Bold
             )
-            Spacer(modifier = Modifier.height(SpaceXS))
+            Spacer(modifier = Modifier.height(QzdsPrimitiveSpacing.Xs))
             QzdsLinearProgress(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(SpaceLarge),
+                    .height(QzdsPrimitiveSpacing.Lg),
                 progress = loadingProgress
             )
         }

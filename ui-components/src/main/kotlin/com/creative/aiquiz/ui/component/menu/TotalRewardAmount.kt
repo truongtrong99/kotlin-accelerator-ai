@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,15 +23,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedMoneyCounter
-import com.creative.aiquiz.theme.UiComponentsTheme
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMassive
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyH5
-import com.creative.aiquiz.theme.typographySubtitle1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun TotalRewardAmount(
@@ -46,27 +40,27 @@ fun TotalRewardAmount(
             modifier = Modifier
                 .fillMaxSize()
                 .border(
-                    SpaceXXS, color = White.copy(alpha = 0.2F),
-                    shape = RoundedCornerShape(RadiusLarge)
+                    QzdsPrimitiveSpacing.Xxs, color = QzdsPrimitiveColors.White.copy(alpha = 0.2F),
+                    shape = QzdsPrimitiveShape.Lg
                 )
-                .clip(RoundedCornerShape(RadiusLarge))
+                .clip(QzdsPrimitiveShape.Lg)
                 .clickable {}
         )
         Column(
             modifier = Modifier
                 .wrapContentHeight()
                 .align(Alignment.CenterStart)
-                .padding(SpaceLarge),
-            verticalArrangement = Arrangement.spacedBy(SpaceXS),
+                .padding(QzdsPrimitiveSpacing.Lg),
+            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
                 stringResource(R.string.total_earned_reward),
-                Modifier, style = typographySubtitle1.copy(
+                Modifier, style = QzdsTheme.typography.subtitle1.copy(
                     shadow = Shadow(
-                        blurRadius = 8F, color = White
+                        blurRadius = 8F, color = QzdsPrimitiveColors.White
                     )
-                ), color = White
+                ), color = QzdsPrimitiveColors.White
             )
             QzDsAnimatedMoneyCounter(
                 modifier = Modifier.wrapContentSize(),
@@ -77,8 +71,8 @@ fun TotalRewardAmount(
             ) { char ->
                 Text(
                     char.toString(),
-                    style = typographyH5,
-                    color = White
+                    style = QzdsTheme.typography.h5,
+                    color = QzdsPrimitiveColors.White
                 )
             }
         }
@@ -88,12 +82,10 @@ fun TotalRewardAmount(
 @Preview
 @Composable
 fun TotalRewardAmountPreview() {
-    UiComponentsTheme {
-        TotalRewardAmount(
-            Modifier.fillMaxWidth().height(SpaceMassive), TotalEarnedRewardUiState(
-                moneyAmount = 1245000000
-            )
+    TotalRewardAmount(
+        Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Massive), TotalEarnedRewardUiState(
+            moneyAmount = 1245000000
         )
-    }
+    )
 }
 

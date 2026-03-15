@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -20,11 +19,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.typographyBody2
-import com.creative.aiquiz.theme.typographyCaption1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 internal fun QzdsSignInFields(
@@ -43,7 +41,7 @@ internal fun QzdsSignInFields(
         OutlinedTextField(
             value = email,
             onValueChange = onEmailChange,
-            label = { Text("Email", style = typographyCaption1) },
+            label = { Text("Email", style = QzdsTheme.typography.caption1) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(
@@ -53,18 +51,18 @@ internal fun QzdsSignInFields(
             keyboardActions = KeyboardActions(
                 onNext = { focusManager.moveFocus(FocusDirection.Down) }
             ),
-            shape = RoundedCornerShape(RadiusMedium),
+            shape = QzdsPrimitiveShape.Md,
             colors = textFieldColors,
-            textStyle = typographyBody2,
+            textStyle = QzdsTheme.typography.body2,
             enabled = !isLoading
         )
 
-        Spacer(Modifier.height(SpaceXS))
+        Spacer(Modifier.height(QzdsPrimitiveSpacing.Xs))
 
         OutlinedTextField(
             value = password,
             onValueChange = onPasswordChange,
-            label = { Text("Password", style = typographyCaption1) },
+            label = { Text("Password", style = QzdsTheme.typography.caption1) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
@@ -78,9 +76,9 @@ internal fun QzdsSignInFields(
                     onSignIn()
                 }
             ),
-            shape = RoundedCornerShape(RadiusMedium),
+            shape = QzdsPrimitiveShape.Md,
             colors = textFieldColors,
-            textStyle = typographyBody2,
+            textStyle = QzdsTheme.typography.body2,
             enabled = !isLoading
         )
 
@@ -88,10 +86,10 @@ internal fun QzdsSignInFields(
             "Forgot Password?",
             modifier = Modifier
                 .align(Alignment.End)
-                .padding(top = SpaceXS)
+                .padding(top = QzdsPrimitiveSpacing.Xs)
                 .clickable(enabled = !isLoading) { onForgotPassword() },
-            style = typographyCaption1,
-            color = if (isLoading) Blue500.copy(alpha = 0.4f) else Blue500
+            style = QzdsTheme.typography.caption1,
+            color = if (isLoading) QzdsPrimitiveColors.Blue500.copy(alpha = 0.4f) else QzdsPrimitiveColors.Blue500
         )
     }
 }

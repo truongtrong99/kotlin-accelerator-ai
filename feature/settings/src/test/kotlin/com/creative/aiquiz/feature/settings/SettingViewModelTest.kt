@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.local.UserSettingLocal
 import com.creative.aiquiz.data.repo.audio.AudioManager
+import com.creative.aiquiz.data.repo.haptic.HapticManager
 import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.feature.settings.dialog.TimePickerDialogUiState
@@ -34,6 +35,7 @@ import org.junit.Test
 class SettingViewModelTest {
 
     private lateinit var mockAudioManager: AudioManager
+    private lateinit var mockHapticManager: HapticManager
     private lateinit var mockLocalDataManager: LocalDataManager
     private lateinit var mockNotificationScheduler: NotificationScheduler
     private lateinit var mockNotificationPermissionChecker: NotificationPermissionChecker
@@ -44,6 +46,7 @@ class SettingViewModelTest {
     private val defaultSetting = UserSettingLocal(
         soundEnabled = true,
         musicEnabled = true,
+        hapticEnabled = true,
         notificationEnabled = false
     )
 
@@ -51,6 +54,7 @@ class SettingViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         mockAudioManager = mockk(relaxed = true)
+        mockHapticManager = mockk(relaxed = true)
         mockLocalDataManager = mockk(relaxed = true)
         mockNotificationScheduler = mockk(relaxed = true)
         mockNotificationPermissionChecker = mockk(relaxed = true)
@@ -69,6 +73,7 @@ class SettingViewModelTest {
     private fun createViewModel(): SettingViewModel {
         return SettingViewModel(
             audioManager = mockAudioManager,
+            hapticManager = mockHapticManager,
             localDataManager = mockLocalDataManager,
             notificationScheduler = mockNotificationScheduler,
             notificationPermissionChecker = mockNotificationPermissionChecker,
@@ -98,27 +103,28 @@ class SettingViewModelTest {
     // region settingUiState Tests
 
     @Test
-    fun `settingUiState when notifications disabled then shows 3 items`() = runTest {
+    fun `settingUiState when notifications disabled then shows 4 items`() = runTest {
         val viewModel = createViewModel()
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(3, state.listSettingItems.size)
+            assertEquals(4, state.listSettingItems.size)
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `settingUiState contains sound music and notification switches`() = runTest {
+    fun `settingUiState contains sound music haptic and notification switches`() = runTest {
         val viewModel = createViewModel()
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
             val switchItems = state.listSettingItems.filterIsInstance<SettingItem.SettingItemSwitchUiState>()
-            assertEquals(3, switchItems.size)
+            assertEquals(4, switchItems.size)
             assertEquals(SettingType.SOUND, switchItems[0].settingType)
             assertEquals(SettingType.MUSIC, switchItems[1].settingType)
-            assertEquals(SettingType.NOTIFICATIONS, switchItems[2].settingType)
+            assertEquals(SettingType.HAPTIC, switchItems[2].settingType)
+            assertEquals(SettingType.NOTIFICATIONS, switchItems[3].settingType)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -146,7 +152,7 @@ class SettingViewModelTest {
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(4, state.listSettingItems.size)
+            assertEquals(5, state.listSettingItems.size)
             val timePickerItem = state.listSettingItems.filterIsInstance<SettingItem.SettingItemTimePickerUiState>()
             assertEquals(1, timePickerItem.size)
             cancelAndIgnoreRemainingEvents()
@@ -163,7 +169,7 @@ class SettingViewModelTest {
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(3, state.listSettingItems.size)
+            assertEquals(4, state.listSettingItems.size)
             val timePickerItems = state.listSettingItems.filterIsInstance<SettingItem.SettingItemTimePickerUiState>()
             assertTrue(timePickerItems.isEmpty())
             cancelAndIgnoreRemainingEvents()
@@ -212,6 +218,17 @@ class SettingViewModelTest {
         viewModel.toggleSetting(musicItem)
         advanceUntilIdle()
         coVerify { mockAudioManager.setMusicEnabled(false) }
+    }
+
+    @Test
+    fun `toggleSetting haptic calls hapticManager setHapticEnabled`() = runTest {
+        val viewModel = createViewModel()
+        val hapticItem = SettingItem.SettingItemSwitchUiState(
+            iconRes = 0, text = "Haptic", isEnabled = true, settingType = SettingType.HAPTIC
+        )
+        viewModel.toggleSetting(hapticItem)
+        advanceUntilIdle()
+        coVerify { mockHapticManager.setHapticEnabled(false) }
     }
 
     @Test

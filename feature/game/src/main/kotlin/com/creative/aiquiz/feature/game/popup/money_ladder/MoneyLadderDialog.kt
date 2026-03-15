@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
-import com.creative.aiquiz.theme.SpaceMedium
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -31,7 +31,7 @@ internal fun MoneyLadderDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(SpaceMedium),
+                .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent
         )
     }

@@ -18,12 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
-import com.creative.aiquiz.theme.IconSizeHuge
-import com.creative.aiquiz.theme.IconSizeLarge
-import com.creative.aiquiz.theme.IconSizeMassivePlus
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographyH3
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun MenuProfile(
@@ -35,8 +33,8 @@ fun MenuProfile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        QzdsAvatar(Modifier.size(IconSizeHuge), uiState)
-        Spacer(Modifier.padding(SpaceXS))
+        QzdsAvatar(Modifier.size(QzdsPrimitiveIconSize.Huge), uiState)
+        Spacer(Modifier.padding(QzdsPrimitiveSpacing.Xs))
         Column(
             Modifier.wrapContentSize(),
             verticalArrangement = Arrangement.Center,
@@ -48,13 +46,18 @@ fun MenuProfile(
             ) {
                 Text(
                     it.toString(), Modifier,
-                    style = typographyH3, color = White, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    style = QzdsTheme.typography.h3,
+                    color = QzdsPrimitiveColors.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Spacer(Modifier.height(SpaceXS))
+            Spacer(Modifier.height(QzdsPrimitiveSpacing.Xs))
             QzdsAvatarLevel(
-                Modifier.width(IconSizeMassivePlus).height(IconSizeLarge),
+                Modifier
+                    .width(QzdsPrimitiveIconSize.MassivePlus)
+                    .height(QzdsPrimitiveIconSize.Lg),
                 uiState
             )
         }

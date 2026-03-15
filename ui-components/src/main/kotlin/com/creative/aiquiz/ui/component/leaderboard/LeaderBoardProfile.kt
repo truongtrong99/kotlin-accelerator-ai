@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,21 +40,12 @@ import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.avatar.QzdsAvatar
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
-import com.creative.aiquiz.theme.Green
-import com.creative.aiquiz.theme.IconSizeMedium
-import com.creative.aiquiz.theme.IconSizeXL
-import com.creative.aiquiz.theme.IconSizeXXL
-import com.creative.aiquiz.theme.Purple100
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow400
-import com.creative.aiquiz.theme.Yellow700
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -68,55 +58,55 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
     Box(
         modifier
             .border(
-                SpaceXS, Brush.linearGradient(
-                    colors = listOf(White.copy(alpha = 0.1F), Purple100.copy(alpha = 0.1F))
+                QzdsPrimitiveSpacing.Xs, Brush.linearGradient(
+                    colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveColors.Purple100.copy(alpha = 0.1F))
                 ),
-                shape = RoundedCornerShape(RadiusLarge)
+                shape = QzdsPrimitiveShape.Lg
             )
             .background(
                 brush = Brush.linearGradient(
                     colors = when (tierName) {
                         UserProfileTier.GOLD.displayName -> listOf(
-                            Color(0xFFEA0600), Yellow700.copy(alpha = 0.3f), Transparent
+                            QzdsPrimitiveColors.Scarlet, QzdsPrimitiveColors.Yellow700.copy(alpha = 0.3f), QzdsPrimitiveColors.Transparent
                         )
 
                         UserProfileTier.SILVER.displayName -> listOf(
-                            Color(0xFF0036F9), Color(0xFF00E0FF).copy(alpha = 0.42F), Transparent
+                            QzdsPrimitiveColors.Blue, QzdsPrimitiveColors.Mint500.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent
                         )
 
                         UserProfileTier.BRONZE.displayName -> listOf(
-                            Color(0xFF745CFF), Color(0xFFD506FF).copy(alpha = 0.42F), Transparent
+                            QzdsPrimitiveColors.Purple, QzdsPrimitiveColors.Fuchsia.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent
                         )
 
                         UserProfileTier.MY_PROFILE.displayName -> listOf(
-                            Green,
-                            Color(0xFF6CE360).copy(alpha = 0.5F),
-                            Transparent
+                            QzdsPrimitiveColors.Green,
+                            QzdsPrimitiveColors.LimeGreen.copy(alpha = 0.5F),
+                            QzdsPrimitiveColors.Transparent
                         )
 
-                        else -> listOf(Purple100.copy(alpha = 0.1F), Transparent)
+                        else -> listOf(QzdsPrimitiveColors.Purple100.copy(alpha = 0.1F), QzdsPrimitiveColors.Transparent)
                     }
-                ), shape = RoundedCornerShape(RadiusLarge)
+                ), shape = QzdsPrimitiveShape.Lg
             )
             .background(brush = object : ShaderBrush() {
                 override fun createShader(size: Size): Shader {
                     val biggerDimension = maxOf(size.height, size.width)
                     return RadialGradientShader(
-                        colors = listOf(White.copy(alpha = 0.25F), Transparent),
+                        colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.25F), QzdsPrimitiveColors.Transparent),
                         center = size.center,
                         radius = biggerDimension / 2f,
                         colorStops = listOf(0f, 0.95f)
                     )
                 }
-            }, shape = RoundedCornerShape(RadiusLarge))
+            }, shape = QzdsPrimitiveShape.Lg)
             .innerShadow(
-                shape = RoundedCornerShape(RadiusLarge),
+                shape = QzdsPrimitiveShape.Lg,
                 shadow = Shadow(
                     radius = 42.dp,
-                    color = White.copy(alpha = 0.42F),
+                    color = QzdsPrimitiveColors.White.copy(alpha = 0.42F),
                 )
             )
-            .clip(RoundedCornerShape(RadiusLarge))
+            .clip(QzdsPrimitiveShape.Lg)
             .let {
                 if (hazeState == null) {
                     it
@@ -124,7 +114,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                     it.hazeEffect(
                         state = hazeState, style = HazeStyle(
                             blurRadius = 5.dp,
-                            tint = HazeTint(Color(0xFF6CE360).copy(alpha = 0.2f)),
+                            tint = HazeTint(QzdsPrimitiveColors.LimeGreen.copy(alpha = 0.2f)),
                         )
                     )
                 }
@@ -132,7 +122,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
     ) {
         Crossfade(
             targetState = uiState,
-            animationSpec = tween(durationMillis = 300),
+            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.Long),
             label = "profile_crossfade"
         ) { state ->
             if (state == null) {
@@ -142,7 +132,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                     modifier = Modifier
                         .fillMaxHeight()
                         .wrapContentWidth()
-                        .padding(SpaceSmall),
+                        .padding(QzdsPrimitiveSpacing.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Start
                 ) {
@@ -156,13 +146,13 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                             else -> R.drawable.ic_medal_normal
                         },
                         null,
-                        modifier = Modifier.size(IconSizeXL),
+                        modifier = Modifier.size(QzdsPrimitiveIconSize.Xl),
                         contentScale = ContentScale.Fit
                     )
                     QzdsAvatar(
-                        Modifier.size(IconSizeXXL), state
+                        Modifier.size(QzdsPrimitiveIconSize.Xxl), state
                     )
-                    Spacer(Modifier.padding(SpaceXS))
+                    Spacer(Modifier.padding(QzdsPrimitiveSpacing.Xs))
                     Column(
                         Modifier.wrapContentSize(),
                         verticalArrangement = Arrangement.Center,
@@ -170,12 +160,12 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                     ) {
                         Text(
                             state.name, Modifier,
-                            style = typographySubtitle2,
-                            color = White,
+                            style = QzdsTheme.typography.subtitle2,
+                            color = QzdsPrimitiveColors.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.height(SpaceXXS))
+                        Spacer(Modifier.height(QzdsPrimitiveSpacing.Xxs))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Start
@@ -183,16 +173,16 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                             AsyncImage(
                                 model = R.drawable.ic_money,
                                 null,
-                                modifier = Modifier.size(IconSizeMedium)
+                                modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
                             )
-                            Spacer(Modifier.width(SpaceXXS))
+                            Spacer(Modifier.width(QzdsPrimitiveSpacing.Xxs))
                             Text(
                                 state.totalMoney, Modifier.wrapContentSize(),
-                                style = typographySubtitle2.copy(
+                                style = QzdsTheme.typography.subtitle2.copy(
                                     shadow = androidx.compose.ui.graphics.Shadow(
-                                        blurRadius = 2F, color = Yellow400
+                                        blurRadius = 2F, color = QzdsPrimitiveColors.Yellow400
                                     )
-                                ), color = Yellow400,
+                                ), color = QzdsPrimitiveColors.Yellow400,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
@@ -207,77 +197,49 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
 @Composable
 fun LeaderBoardProfilePreview() {
     Column(
-        Modifier.fillMaxWidth().wrapContentSize().padding(SpaceMedium),
-        verticalArrangement = Arrangement.spacedBy(SpaceSmall)
+        Modifier.fillMaxWidth().wrapContentSize().padding(QzdsPrimitiveSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
-        // Skeleton preview
         LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             uiState = null
         )
-
         LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "Dan Tech",
-                "12",
+                "Dan Tech", "12",
                 avatarUrl = null, tier = UserProfileTier.GOLD.displayName, totalMoney = "9,000,000,000",
                 percentile = 0.5F,
             )
         )
-
         LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "Sơn Tùng M-TP",
-                "12",
-                avatarUrl = null,
-                tier = UserProfileTier.SILVER.displayName,
-                totalMoney = "5,000,000,000",
+                "Sơn Tùng M-TP", "12",
+                avatarUrl = null, tier = UserProfileTier.SILVER.displayName, totalMoney = "5,000,000,000",
                 percentile = 0.5F,
             )
         )
-
         LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "J97",
-                "12",
-                avatarUrl = null,
-                tier = UserProfileTier.BRONZE.displayName,
-                totalMoney = "3,000,000,000", percentile = 0F
-            )
-        )
-
-        LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
-            UserProfileUiState(
-                "Youtuber 0xFF",
-                "12",
-                avatarUrl = null,
-                tier = UserProfileTier.NORMAL.displayName,
-                totalMoney = "3,000,000,000",
+                "J97", "12",
+                avatarUrl = null, tier = UserProfileTier.BRONZE.displayName, totalMoney = "3,000,000,000",
                 percentile = 0F
             )
         )
-
         LeaderBoardProfile(
-            Modifier
-                .fillMaxWidth()
-                .height(72.dp),
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "MY PROFILE 0xFF",
-                "12",
+                "Youtuber 0xFF", "12",
+                avatarUrl = null, tier = UserProfileTier.NORMAL.displayName, totalMoney = "3,000,000,000",
+                percentile = 0F
+            )
+        )
+        LeaderBoardProfile(
+            Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
+            UserProfileUiState(
+                "MY PROFILE 0xFF", "12",
                 avatarUrl = null, tier = UserProfileTier.MY_PROFILE.displayName, totalMoney = "3,000,000,000",
                 percentile = 0F
             )

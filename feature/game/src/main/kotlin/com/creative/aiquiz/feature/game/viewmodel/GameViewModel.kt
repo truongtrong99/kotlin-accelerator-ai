@@ -7,6 +7,8 @@ import com.creative.aiquiz.feature.game.domain.manage.GameManager
 import com.creative.aiquiz.feature.game.domain.manage.GamePhase
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
+import com.creative.aiquiz.data.repo.haptic.HapticManager
+import com.creative.aiquiz.data.repo.haptic.HapticType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
 import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
 import com.creative.aiquiz.data.service.analytics.AnalyticsManager
@@ -14,6 +16,7 @@ import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
 import com.creative.aiquiz.feature.game.screen.GameScreenUiState
 import com.creative.aiquiz.feature.game.screen.toGameScreenUiState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -22,9 +25,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -33,6 +37,7 @@ class GameViewModel(
     private val textContentRepository: TextContentRepository,
     private val audioManager: AudioManager,
     private val analyticsManager: AnalyticsManager,
+    private val hapticManager: HapticManager,
 ) : ViewModel(), IGameViewModel {
 
     companion object {
@@ -42,8 +47,17 @@ class GameViewModel(
     // Track question index for sound triggers
     private var lastQuestionIndex = -1
 
+    // Track timer thresholds fired per question
+    private val firedTimerThresholds = mutableSetOf<Int>()
+
+    // Track delayed reveal haptic for cancellation
+    private var revealHapticJob: Job? = null
+
+    // Track last guaranteed amount for milestone detection
+    private var lastGuaranteedAmount = 0L
+
     init {
-        // Observe question changes to trigger sounds
+        // Observe question changes to trigger sounds and reset timer thresholds
         viewModelScope.launch {
             gameManager.currentSession
                 .map { session ->
@@ -52,32 +66,106 @@ class GameViewModel(
                 .distinctUntilChanged()
                 .collect { questionIndex ->
                     if (questionIndex >= 0) {
-                        // Play QuestionOpening for every new question display
+                        firedTimerThresholds.clear()
                         audioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening)
 
-                        // Play LevelUp when advancing (not on first question)
                         if (lastQuestionIndex in 0..<questionIndex) {
                             audioManager.playSoundEffect(AudioType.SoundEffect.LevelUp)
+                            hapticManager.playHaptic(HapticType.LevelUp)
                         }
                         lastQuestionIndex = questionIndex
                     }
                 }
         }
 
-        // Observe answer reveal to play correct/wrong sounds
+        // Observe answer reveal for correct/wrong sounds + correct-answer-reveal haptic
         viewModelScope.launch {
             gameManager.currentSession
                 .map { it.gamePhase }
                 .distinctUntilChanged()
                 .collect { phase ->
                     if (phase is GamePhase.Answered && phase.revealState == AnswerRevealState.REVEALED) {
-                        val sound = if (phase.isCorrect) {
-                            AudioType.SoundEffect.AnswerCorrect
+                        revealHapticJob?.cancel()
+                        if (phase.isCorrect) {
+                            audioManager.playSoundEffect(AudioType.SoundEffect.AnswerCorrect)
+                            hapticManager.playHaptic(HapticType.AnswerCorrect)
                         } else {
-                            AudioType.SoundEffect.AnswerWrong
+                            audioManager.playSoundEffect(AudioType.SoundEffect.AnswerWrong)
+                            hapticManager.playHaptic(HapticType.AnswerWrong)
+                            revealHapticJob = viewModelScope.launch {
+                                delay(400)
+                                hapticManager.playHaptic(HapticType.CorrectAnswerReveal)
+                            }
                         }
-                        audioManager.playSoundEffect(sound)
+                    } else if (phase is GamePhase.GameOver || phase is GamePhase.Victory) {
+                        revealHapticJob?.cancel()
                     }
+                }
+        }
+
+        // Observe game end phases for haptic feedback
+        viewModelScope.launch {
+            gameManager.currentSession
+                .map { it.gamePhase }
+                .distinctUntilChanged()
+                .collect { phase ->
+                    when (phase) {
+                        is GamePhase.GameOver -> {
+                            delay(500)
+                            hapticManager.playHaptic(HapticType.GameOver)
+                        }
+                        is GamePhase.Victory -> hapticManager.playHaptic(HapticType.Victory)
+                        else -> { /* no-op */ }
+                    }
+                }
+        }
+
+        // Reset tracking state on game phase transitions (handles Play Again Q0→Q0)
+        viewModelScope.launch {
+            gameManager.currentSession
+                .map { it.gamePhase }
+                .distinctUntilChanged()
+                .collect { phase ->
+                    if (phase is GamePhase.NotStarted || phase is GamePhase.Loaded) {
+                        firedTimerThresholds.clear()
+                        lastGuaranteedAmount = 0L
+                    }
+                }
+        }
+
+        // Timer tension haptics — map to seconds to avoid 60fps churn
+        viewModelScope.launch {
+            gameManager.timerData
+                .map { if (it.isInitialized()) (it.timeRemaining / 1000).toInt() else -1 }
+                .distinctUntilChanged()
+                .collect { secondsRemaining ->
+                    if (secondsRemaining < 0) return@collect
+
+                    when {
+                        secondsRemaining <= 3 && firedTimerThresholds.add(3) -> {
+                            hapticManager.playHaptic(HapticType.TimerCritical)
+                        }
+                        secondsRemaining <= 5 && firedTimerThresholds.add(5) -> {
+                            hapticManager.playHaptic(HapticType.TimerCritical)
+                        }
+                        secondsRemaining <= 10 && firedTimerThresholds.add(10) -> {
+                            hapticManager.playHaptic(HapticType.TimerWarning)
+                        }
+                    }
+                }
+        }
+
+        // Milestone haptics (safe haven reached)
+        viewModelScope.launch {
+            gameManager.currentSession
+                .map { it.guaranteedAmount }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { guaranteedAmount ->
+                    if (guaranteedAmount > lastGuaranteedAmount && guaranteedAmount > 0L) {
+                        hapticManager.playHaptic(HapticType.MilestoneReached)
+                    }
+                    lastGuaranteedAmount = guaranteedAmount
                 }
         }
     }
@@ -118,6 +206,7 @@ class GameViewModel(
     private inline fun withButtonClick(crossinline block: suspend () -> Unit) {
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
+            hapticManager.playHaptic(HapticType.ButtonClick)
             block()
         }
     }
@@ -134,6 +223,7 @@ class GameViewModel(
         Timber.tag(TAG).d("submitAnswer: $answer")
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.AnswerSelected)
+            hapticManager.playHaptic(HapticType.AnswerSelected)
             gameManager.submitAnswer(answer)
             analyticsManager.logEvent(AnalyticsEvent.ANSWER_SUBMITTED)
         }
@@ -143,6 +233,7 @@ class GameViewModel(
         Timber.tag(TAG).d("useFiftyFifty()")
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
+            hapticManager.playHaptic(HapticType.LifelineUsed)
             gameManager.useFiftyFifty()
             analyticsManager.logEvent(
                 AnalyticsEvent.LIFELINE_USED,
@@ -155,6 +246,7 @@ class GameViewModel(
         Timber.tag(TAG).d("useAudiencePoll()")
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
+            hapticManager.playHaptic(HapticType.LifelineUsed)
             gameManager.useAudiencePoll()
             analyticsManager.logEvent(
                 AnalyticsEvent.LIFELINE_USED,
@@ -167,6 +259,7 @@ class GameViewModel(
         Timber.tag(TAG).d("useAIAssistant()")
         viewModelScope.launch {
             audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
+            hapticManager.playHaptic(HapticType.LifelineUsed)
             gameManager.useAIAssistant()
             analyticsManager.logEvent(
                 AnalyticsEvent.LIFELINE_USED,
@@ -210,6 +303,7 @@ class GameViewModel(
     override fun onConfirmWalkAway() {
         Timber.tag(TAG).d("onConfirmWalkAway()")
         viewModelScope.launch {
+            hapticManager.playHaptic(HapticType.WalkAwayConfirm)
             gameManager.walkAway()
         }
     }
@@ -235,6 +329,7 @@ class GameViewModel(
     override fun onWatchAd() {
         Timber.tag(TAG).d("onWatchAd()")
         viewModelScope.launch {
+            hapticManager.playHaptic(HapticType.WatchAdContinue)
             gameManager.watchAdAndContinue()
         }
     }

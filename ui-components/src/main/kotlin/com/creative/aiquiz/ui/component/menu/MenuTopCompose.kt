@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.ui.component.button.QzdsActionButton
-import com.creative.aiquiz.theme.IconSizeXL
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 
 @Composable
 fun MenuTopCompose(
@@ -22,14 +22,14 @@ fun MenuTopCompose(
     Box(modifier) {
 
         QzdsActionButton(
-            Modifier.size(IconSizeXL),
+            Modifier.size(QzdsPrimitiveIconSize.Xl),
             iconRes = R.drawable.ic_trophy
         ) {
             onLeaderboardClick()
         }
 
         QzdsActionButton(
-            Modifier.align(Alignment.TopEnd).size(IconSizeXL),
+            Modifier.align(Alignment.TopEnd).size(QzdsPrimitiveIconSize.Xl),
             iconRes = R.drawable.ic_setting
         ) {
             onSettingsClick()

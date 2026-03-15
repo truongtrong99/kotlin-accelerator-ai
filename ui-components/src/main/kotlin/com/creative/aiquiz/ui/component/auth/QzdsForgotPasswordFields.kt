@@ -1,7 +1,6 @@
 package com.creative.aiquiz.ui.component.auth
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -12,9 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.typographyBody2
-import com.creative.aiquiz.theme.typographyCaption1
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 internal fun QzdsForgotPasswordFields(
@@ -29,7 +27,7 @@ internal fun QzdsForgotPasswordFields(
     OutlinedTextField(
         value = email,
         onValueChange = onEmailChange,
-        label = { Text("Email", style = typographyCaption1) },
+        label = { Text("Email", style = QzdsTheme.typography.caption1) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         keyboardOptions = KeyboardOptions(
@@ -42,9 +40,9 @@ internal fun QzdsForgotPasswordFields(
                 onSubmit()
             }
         ),
-        shape = RoundedCornerShape(RadiusMedium),
+        shape = QzdsPrimitiveShape.Md,
         colors = textFieldColors,
-        textStyle = typographyBody2,
+        textStyle = QzdsTheme.typography.body2,
         enabled = !isLoading
     )
 }

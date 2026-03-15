@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,24 +19,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.settings.SettingType
-import com.creative.aiquiz.theme.Black600
-import com.creative.aiquiz.theme.Grey100
-import com.creative.aiquiz.theme.Purple100
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.Purple600
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyBody1
-import com.creative.aiquiz.theme.typographySubtitle2
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun SettingItemTimePicker(
@@ -49,25 +38,25 @@ fun SettingItemTimePicker(
         modifier
             .clickable { onClick() }
             .background(
-                color = Grey100.copy(alpha = 0.5f),
-                shape = RoundedCornerShape(RadiusMedium)
+                color = QzdsPrimitiveColors.Grey100.copy(alpha = 0.5f),
+                shape = QzdsPrimitiveShape.Md
             )
             .border(
-                SpaceXXXS,
-                color = Purple100.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(RadiusMedium)
+                QzdsPrimitiveSpacing.Xxxs,
+                color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.3f),
+                shape = QzdsPrimitiveShape.Md
             )
-            .padding(horizontal = SpaceSmall, vertical = SpaceXS),
+            .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(SpaceSmall)
+        horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
         Box(
             Modifier
-                .size(40.dp)
+                .size(QzdsPrimitiveIconSize.Xl)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(Purple500, Purple600)
+                        colors = listOf(QzdsPrimitiveColors.Purple500, QzdsPrimitiveColors.Purple600)
                     )
                 ),
             contentAlignment = Alignment.Center
@@ -75,30 +64,30 @@ fun SettingItemTimePicker(
             AsyncImage(
                 model = uiState.iconRes,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
             )
         }
 
         Text(
             uiState.text,
             Modifier.weight(1F),
-            style = typographyBody1,
-            color = Black600
+            style = QzdsTheme.typography.body1,
+            color = QzdsPrimitiveColors.Black600
         )
 
         Box(
             Modifier
                 .background(
-                    color = Yellow500,
-                    shape = RoundedCornerShape(RadiusMedium)
+                    color = QzdsPrimitiveColors.Yellow500,
+                    shape = QzdsPrimitiveShape.Md
                 )
-                .padding(horizontal = SpaceSmall, vertical = SpaceXS),
+                .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xs),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 uiState.formattedTime,
-                style = typographySubtitle2,
-                color = White
+                style = QzdsTheme.typography.subtitle2,
+                color = QzdsPrimitiveColors.White
             )
         }
     }
@@ -109,9 +98,9 @@ fun SettingItemTimePicker(
 fun SettingItemTimePickerPreview() {
     Column(
         Modifier
-            .background(White)
-            .padding(SpaceMedium),
-        verticalArrangement = Arrangement.spacedBy(SpaceSmall)
+            .background(QzdsPrimitiveColors.White)
+            .padding(QzdsPrimitiveSpacing.Md),
+        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
         SettingItemTimePicker(
             Modifier

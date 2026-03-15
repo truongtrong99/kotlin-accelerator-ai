@@ -2,14 +2,18 @@ package com.creative.aiquiz.feature.game.viewmodel
 
 import app.cash.turbine.test
 import androidx.lifecycle.ViewModel
+import com.creative.aiquiz.feature.game.domain.manage.AnswerRevealState
 import com.creative.aiquiz.feature.game.domain.manage.CurrentGameSession
 import com.creative.aiquiz.feature.game.domain.manage.GameManager
+import com.creative.aiquiz.feature.game.domain.manage.GamePhase
 import com.creative.aiquiz.feature.game.domain.manage.TimerData
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
 import com.creative.aiquiz.data.service.analytics.AnalyticsManager
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
+import com.creative.aiquiz.data.repo.haptic.HapticManager
+import com.creative.aiquiz.data.repo.haptic.HapticType
 import io.mockk.clearAllMocks
 import io.mockk.coVerify
 import io.mockk.every
@@ -37,6 +41,7 @@ class GameViewModelTest {
     private lateinit var mockTextContentRepository: TextContentRepository
     private lateinit var mockAudioManager: AudioManager
     private lateinit var mockAnalyticsManager: AnalyticsManager
+    private lateinit var mockHapticManager: HapticManager
     private lateinit var viewModel: GameViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -51,6 +56,7 @@ class GameViewModelTest {
         mockTextContentRepository = mockk(relaxed = true)
         mockAudioManager = mockk(relaxed = true)
         mockAnalyticsManager = mockk(relaxed = true)
+        mockHapticManager = mockk(relaxed = true)
 
         // Setup default flows for GameManager
         every { mockGameManager.currentSession } returns sessionFlow
@@ -68,7 +74,8 @@ class GameViewModelTest {
             gameManager = mockGameManager,
             textContentRepository = mockTextContentRepository,
             audioManager = mockAudioManager,
-            analyticsManager = mockAnalyticsManager
+            analyticsManager = mockAnalyticsManager,
+            hapticManager = mockHapticManager
         )
     }
 
@@ -138,6 +145,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.AnswerSelected) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.AnswerSelected) }
         coVerify(exactly = 1) { mockGameManager.submitAnswer(answer) }
     }
 
@@ -154,6 +162,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.LifelineUsed) }
         coVerify(exactly = 1) { mockGameManager.useFiftyFifty() }
     }
 
@@ -168,6 +177,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.LifelineUsed) }
         coVerify(exactly = 1) { mockGameManager.useAudiencePoll() }
     }
 
@@ -182,6 +192,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.LifelineUsed) }
         coVerify(exactly = 1) { mockGameManager.useAIAssistant() }
     }
 
@@ -198,6 +209,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.ButtonClick) }
         coVerify(exactly = 1) { mockGameManager.showConfirmWalkAway() }
     }
 
@@ -212,6 +224,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.ButtonClick) }
         coVerify(exactly = 1) { mockGameManager.showConfirmExitGame() }
     }
 
@@ -228,6 +241,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.ButtonClick) }
         coVerify(exactly = 1) { mockGameManager.toggleMoneyLadder(true) }
     }
 
@@ -242,6 +256,7 @@ class GameViewModelTest {
 
         // Then
         coVerify(exactly = 1) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick) }
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.ButtonClick) }
         coVerify(exactly = 1) { mockGameManager.toggleMoneyLadder(false) }
     }
 
@@ -398,6 +413,117 @@ class GameViewModelTest {
         coVerify(exactly = 1) { mockGameManager.handleWatchAdTimeout() }
     }
 
+    // ========== Haptic Feedback Tests ==========
+
+    @Test
+    fun `when answer is correct then plays AnswerCorrect haptic`() = runTest(testDispatcher) {
+        // Given - create session with answered question
+        val sessionWithCorrectAnswer = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.Answered(
+                selectedAnswer = "Option A",
+                isCorrect = true,
+                revealState = AnswerRevealState.REVEALED
+            )
+        )
+
+        // When - create viewModel then emit session with correct answer
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = sessionWithCorrectAnswer
+        advanceUntilIdle()
+
+        // Then
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.AnswerCorrect) }
+    }
+
+    @Test
+    fun `when answer is wrong then plays AnswerWrong haptic`() = runTest(testDispatcher) {
+        // Given - create session with answered question
+        val sessionWithWrongAnswer = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.Answered(
+                selectedAnswer = "Option A",
+                isCorrect = false,
+                revealState = AnswerRevealState.REVEALED
+            )
+        )
+
+        // When - create viewModel then emit session with wrong answer
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = sessionWithWrongAnswer
+        advanceUntilIdle()
+
+        // Then
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.AnswerWrong) }
+    }
+
+    @Test
+    fun `when advancing to next question then plays LevelUp haptic`() = runTest(testDispatcher) {
+        // Given - start with question at index 0
+        val firstQuestion = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true), mockk(relaxed = true)),
+            currentQuestionIndex = 0
+        )
+        val secondQuestion = firstQuestion.copy(currentQuestionIndex = 1)
+
+        viewModel = createViewModel()
+        sessionFlow.value = firstQuestion
+        advanceUntilIdle()
+
+        // When - advance to next question
+        sessionFlow.value = secondQuestion
+        advanceUntilIdle()
+
+        // Then - LevelUp haptic should be called for advancement
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.LevelUp) }
+    }
+
+    @Test
+    fun `when game phase is Victory then plays Victory haptic`() = runTest(testDispatcher) {
+        // Given - create session with Victory phase
+        val sessionWithVictory = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.Victory(totalAmount = 1000000)
+        )
+
+        // When - create viewModel then emit session with Victory phase
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = sessionWithVictory
+        advanceUntilIdle()
+
+        // Then
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.Victory) }
+    }
+
+    @Test
+    fun `when game phase is GameOver then plays GameOver haptic`() = runTest(testDispatcher) {
+        // Given - create session with GameOver phase
+        val sessionWithGameOver = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.GameOver(finalAmount = 50000)
+        )
+
+        // When - create viewModel then emit session with GameOver phase
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = sessionWithGameOver
+        advanceUntilIdle()
+
+        // Then
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.GameOver) }
+    }
+
     // ========== timerUiState Tests ==========
 
     @Test
@@ -522,5 +648,223 @@ class GameViewModelTest {
 
         coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening) }
         coVerify(exactly = 0) { mockAudioManager.playSoundEffect(AudioType.SoundEffect.LevelUp) }
+    }
+
+    // ========== Timer Tension Haptic Tests ==========
+
+    @Test
+    fun `timer at 10s plays TimerWarning haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        timerFlow.value = TimerData(timeRemaining = 10000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.TimerWarning) }
+    }
+
+    @Test
+    fun `timer at 5s plays TimerCritical haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        timerFlow.value = TimerData(timeRemaining = 5000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.TimerCritical) }
+    }
+
+    @Test
+    fun `timer at 3s plays TimerCritical haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        timerFlow.value = TimerData(timeRemaining = 3000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.TimerCritical) }
+    }
+
+    @Test
+    fun `timer thresholds reset on new question`() = runTest(testDispatcher) {
+        val session = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true), mockk(relaxed = true)),
+            currentQuestionIndex = 0
+        )
+        sessionFlow.value = session
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        // Fire 10s threshold on Q1
+        timerFlow.value = TimerData(timeRemaining = 10000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.TimerWarning) }
+
+        // Advance to Q2 — resets thresholds
+        sessionFlow.value = session.copy(currentQuestionIndex = 1)
+        advanceUntilIdle()
+
+        // Reset timer to full, then cross 10s again on new question
+        timerFlow.value = TimerData(timeRemaining = 30000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        timerFlow.value = TimerData(timeRemaining = 10000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 2) { mockHapticManager.playHaptic(HapticType.TimerWarning) }
+    }
+
+    @Test
+    fun `timer above 10s does not play haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        timerFlow.value = TimerData(timeRemaining = 20000L, totalTime = 30000L)
+        advanceUntilIdle()
+
+        verify(exactly = 0) { mockHapticManager.playHaptic(HapticType.TimerWarning) }
+        verify(exactly = 0) { mockHapticManager.playHaptic(HapticType.TimerCritical) }
+    }
+
+    // ========== Correct Answer Reveal Haptic Tests ==========
+
+    @Test
+    fun `wrong answer fires CorrectAnswerReveal after delay`() = runTest(testDispatcher) {
+        val wrongAnswerSession = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.Answered(
+                selectedAnswer = "Option A",
+                isCorrect = false,
+                revealState = AnswerRevealState.REVEALED
+            )
+        )
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = wrongAnswerSession
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.AnswerWrong) }
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.CorrectAnswerReveal) }
+    }
+
+    @Test
+    fun `correct answer does not fire CorrectAnswerReveal`() = runTest(testDispatcher) {
+        val correctSession = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            gamePhase = GamePhase.Answered(
+                selectedAnswer = "Option A",
+                isCorrect = true,
+                revealState = AnswerRevealState.REVEALED
+            )
+        )
+
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = correctSession
+        advanceUntilIdle()
+
+        verify(exactly = 0) { mockHapticManager.playHaptic(HapticType.CorrectAnswerReveal) }
+    }
+
+    // ========== Walk Away & Watch Ad Haptic Tests ==========
+
+    @Test
+    fun `onConfirmWalkAway fires WalkAwayConfirm haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onConfirmWalkAway()
+        advanceUntilIdle()
+
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.WalkAwayConfirm) }
+    }
+
+    @Test
+    fun `onWatchAd fires WatchAdContinue haptic`() = runTest(testDispatcher) {
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onWatchAd()
+        advanceUntilIdle()
+
+        verify(exactly = 1) { mockHapticManager.playHaptic(HapticType.WatchAdContinue) }
+    }
+
+    // ========== Milestone Haptic Tests ==========
+
+    @Test
+    fun `milestone fires when guaranteedAmount increases`() = runTest(testDispatcher) {
+        val session = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            guaranteedAmount = 0L
+        )
+        sessionFlow.value = session
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        sessionFlow.value = session.copy(guaranteedAmount = 20000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.MilestoneReached) }
+    }
+
+    @Test
+    fun `milestone does not fire when guaranteedAmount stays same`() = runTest(testDispatcher) {
+        val session = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            guaranteedAmount = 20000L
+        )
+        sessionFlow.value = session
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        // Emit same guaranteedAmount — should not trigger
+        sessionFlow.value = session.copy(currentQuestionIndex = 0)
+        advanceUntilIdle()
+
+        verify(exactly = 0) { mockHapticManager.playHaptic(HapticType.MilestoneReached) }
+    }
+
+    // ========== Game Restart Reset Tests ==========
+
+    @Test
+    fun `game restart resets tracking state via NotStarted phase`() = runTest(testDispatcher) {
+        val session = CurrentGameSession.empty().copy(
+            questions = listOf(mockk(relaxed = true)),
+            currentQuestionIndex = 0,
+            guaranteedAmount = 0L,
+            gamePhase = GamePhase.Playing
+        )
+        sessionFlow.value = session
+        viewModel = createViewModel()
+        advanceUntilIdle()
+
+        // Simulate game restart — transition through NotStarted
+        sessionFlow.value = CurrentGameSession.empty().copy(
+            gamePhase = GamePhase.NotStarted
+        )
+        advanceUntilIdle()
+
+        // Start new game
+        val newSession = session.copy(
+            guaranteedAmount = 0L,
+            gamePhase = GamePhase.Playing
+        )
+        sessionFlow.value = newSession
+        advanceUntilIdle()
+
+        // Milestone should still fire on new game's safe haven
+        sessionFlow.value = newSession.copy(guaranteedAmount = 20000L)
+        advanceUntilIdle()
+
+        verify(atLeast = 1) { mockHapticManager.playHaptic(HapticType.MilestoneReached) }
     }
 }

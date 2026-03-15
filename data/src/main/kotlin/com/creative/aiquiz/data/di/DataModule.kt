@@ -6,6 +6,8 @@ import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.local.LocalDataStoreManagerImpl
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.SoundPoolAudioManager
+import com.creative.aiquiz.data.repo.haptic.HapticManager
+import com.creative.aiquiz.data.repo.haptic.VibratorHapticManager
 import com.creative.aiquiz.data.repo.leaderboard.LeaderboardRepository
 import com.creative.aiquiz.data.repo.leaderboard.LeaderboardRepositoryImpl
 import com.creative.aiquiz.data.repo.message.LocalTextContentRepositoryImpl
@@ -100,6 +102,7 @@ val dataModule = module {
     single<TextContentRepository> { LocalTextContentRepositoryImpl(get()) }
     single<LeaderboardRepository> { LeaderboardRepositoryImpl(get(), get()) }
     single<AudioManager> { SoundPoolAudioManager(androidApplication(), get(), get()) }
+    single<HapticManager> { VibratorHapticManager(androidApplication(), get()) }
 
     single<AuthService> { AuthServiceSupabaseImpl(get(), get()) }
     single<UserService> { UserServiceSupabaseImpl(get(), get()) }

@@ -28,7 +28,7 @@ import androidx.compose.ui.Alignment
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
@@ -224,8 +224,8 @@ private fun QzDsAnimatedMoneyCounterVndPreview() {
 private fun QzDsAnimatedMoneyCounterInteractivePreview() {
     var amount by remember { mutableLongStateOf(1000000L) }
     Row(
-        Modifier.wrapContentSize().padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.wrapContentSize().padding(QzdsPrimitiveSpacing.Md),
+        horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm2),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Button(onClick = { amount += 500000 }) { Text("+500K") }

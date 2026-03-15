@@ -33,12 +33,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.leaderboard.viewmodel.LeaderboardUiState
-import com.creative.aiquiz.theme.SpaceGiant
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographySubtitle1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.leaderboard.LeaderBoardTopbar
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import dev.chrisbanes.haze.hazeSource
@@ -70,7 +67,7 @@ fun LeaderBoardScreen(
         ) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             LeaderBoardTopbar(
-                Modifier.fillMaxWidth().padding(horizontal = SpaceSmall),
+                Modifier.fillMaxWidth().padding(horizontal = QzdsPrimitiveSpacing.Sm),
                 onNavigateBack
             )
         }
@@ -80,15 +77,15 @@ fun LeaderBoardScreen(
             is LeaderboardUiState.Empty -> {
                 Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
                     Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                    Spacer(Modifier.size(SpaceGiant))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Giant))
                     LeaderBoardFrame(
-                        Modifier.padding(bottom = SpaceMedium).padding(horizontal = SpaceSmall)
+                        Modifier.padding(bottom = QzdsPrimitiveSpacing.Md).padding(horizontal = QzdsPrimitiveSpacing.Sm)
                     ) {
                         Text(
                             text = "No leaderboard data yet",
                             modifier = Modifier.align(Alignment.Center),
-                            style = typographySubtitle1,
-                            color = White
+                            style = QzdsTheme.typography.subtitle1,
+                            color = QzdsPrimitiveColors.White
                         )
                     }
                 }
@@ -97,27 +94,27 @@ fun LeaderBoardScreen(
             is LeaderboardUiState.Error -> {
                 Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
                     Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                    Spacer(Modifier.size(SpaceGiant))
+                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Giant))
                     LeaderBoardFrame(
-                        Modifier.padding(bottom = SpaceMedium).padding(horizontal = SpaceSmall)
+                        Modifier.padding(bottom = QzdsPrimitiveSpacing.Md).padding(horizontal = QzdsPrimitiveSpacing.Sm)
                     ) {
                         Column(
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(SpaceSmall)
+                            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
                         ) {
                             Text(
                                 text = uiState.message,
-                                style = typographySubtitle1,
-                                color = White.copy(alpha = 0.8f),
+                                style = QzdsTheme.typography.subtitle1,
+                                color = QzdsPrimitiveColors.White.copy(alpha = 0.8f),
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = SpaceLarge)
+                                modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Lg)
                             )
                             Button(
                                 onClick = onRetry,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = White.copy(alpha = 0.15f),
-                                    contentColor = White
+                                    containerColor = QzdsPrimitiveColors.White.copy(alpha = 0.15f),
+                                    contentColor = QzdsPrimitiveColors.White
                                 )
                             ) {
                                 Text("Retry")
@@ -136,9 +133,9 @@ fun LeaderBoardScreen(
                     Box(Modifier.fillMaxSize()) {
                         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
                             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                            Spacer(Modifier.size(SpaceGiant))
+                            Spacer(Modifier.size(QzdsPrimitiveSpacing.Giant))
                             LeaderBoardList(
-                                Modifier.padding(bottom = SpaceMedium).padding(horizontal = SpaceSmall),
+                                Modifier.padding(bottom = QzdsPrimitiveSpacing.Md).padding(horizontal = QzdsPrimitiveSpacing.Sm),
                                 uiState.leaderboard
                             )
                         }
@@ -147,7 +144,7 @@ fun LeaderBoardScreen(
                             Snackbar(
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
-                                    .padding(SpaceMedium),
+                                    .padding(QzdsPrimitiveSpacing.Md),
                                 action = {
                                     TextButton(onClick = onRetry) {
                                         Text("Retry", color = SnackbarDefaults.actionColor)

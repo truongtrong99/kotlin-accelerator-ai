@@ -16,10 +16,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
-import com.creative.aiquiz.theme.Black
-import com.creative.aiquiz.theme.Purple50
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.typographyBody1Bold
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 data class AudienceHelpItemUiState(
     val option: String,
@@ -30,27 +29,27 @@ data class AudienceHelpItemUiState(
 @Composable
 fun AudienceHelpItem(modifier: Modifier, uiState: AudienceHelpItemUiState) {
     Row(
-        modifier = modifier.padding(horizontal = SpaceSmall),
+        modifier = modifier.padding(horizontal = QzdsPrimitiveSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
         Text(
             uiState.option,
             modifier = Modifier.wrapContentSize(),
-            style = typographyBody1Bold,
+            style = QzdsTheme.typography.body1Bold,
             textAlign = TextAlign.Center,
-            color = Black
+            color = QzdsPrimitiveColors.Black
         )
         QzdsLinearProgress(
-            Modifier.weight(1F).fillMaxHeight().padding(horizontal = SpaceSmall),
+            Modifier.weight(1F).fillMaxHeight().padding(horizontal = QzdsPrimitiveSpacing.Sm),
             uiState.progress
         )
         Text(
             uiState.percentage,
             modifier = Modifier.wrapContentSize(),
-            style = typographyBody1Bold,
+            style = QzdsTheme.typography.body1Bold,
             textAlign = TextAlign.Center,
-            color = Black
+            color = QzdsPrimitiveColors.Black
         )
     }
 }
@@ -59,7 +58,7 @@ fun AudienceHelpItem(modifier: Modifier, uiState: AudienceHelpItemUiState) {
 @Composable
 fun AudienceHelpItemPreview() {
     AudienceHelpItem(
-        Modifier.background(color = Purple50).fillMaxWidth().height(69.dp).padding(vertical = SpaceSmall),
+        Modifier.background(color = QzdsPrimitiveColors.Purple50).fillMaxWidth().height(69.dp).padding(vertical = QzdsPrimitiveSpacing.Sm),
         AudienceHelpItemUiState("A", "30%", 0.3F)
     )
 }

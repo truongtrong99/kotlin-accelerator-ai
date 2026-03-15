@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,16 +32,10 @@ import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
-import com.creative.aiquiz.theme.Blue500
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.typographySubtitle1
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
@@ -56,8 +49,8 @@ fun AnswerOption(
     hazeState: HazeState,
     onClick: () -> Unit = {}
 ) {
-    var backgroundColor by remember { mutableStateOf(White) }
-    var borderColor by remember { mutableStateOf(White) }
+    var backgroundColor by remember { mutableStateOf(QzdsPrimitiveColors.White) }
+    var borderColor by remember { mutableStateOf(QzdsPrimitiveColors.White) }
     LaunchedEffect(uiState) {
         when (uiState.state) {
             AnswerState.CORRECT -> {
@@ -88,29 +81,29 @@ fun AnswerOption(
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = SpaceMedium)
-                .clip(RoundedCornerShape(RadiusFull))
+                .padding(horizontal = QzdsPrimitiveSpacing.Md)
+                .clip(QzdsPrimitiveShape.Full)
                 .border(
-                    width = SpaceXXXS,
+                    width = QzdsPrimitiveSpacing.Xxxs,
                     color = borderColor,
-                    shape = RoundedCornerShape(RadiusFull)
+                    shape = QzdsPrimitiveShape.Full
                 )
                 .hazeEffect(hazeState, defaultHazeStyle)
                 .background(
                     color = backgroundColor,
-                    shape = RoundedCornerShape(RadiusFull)
+                    shape = QzdsPrimitiveShape.Full
                 )
                 .clickable(uiState.answerLabel.isNotEmpty()) {
                     onClick.invoke()
                 }
-                .padding(vertical = SpaceSmall, horizontal = SpaceLarge)
+                .padding(vertical = QzdsPrimitiveSpacing.Sm, horizontal = QzdsPrimitiveSpacing.Lg)
         ) {
             Text(
                 uiState.answerLabel,
-                style = typographySubtitle1,
-                modifier = Modifier.align(Alignment.CenterStart).padding(end = SpaceXS),
+                style = QzdsTheme.typography.subtitle1,
+                modifier = Modifier.align(Alignment.CenterStart).padding(end = QzdsPrimitiveSpacing.Xs),
                 textAlign = TextAlign.Center,
-                color = White
+                color = QzdsPrimitiveColors.White
             )
 
             var answerTextGlitchTrigger by remember { mutableIntStateOf(0) }
@@ -122,9 +115,9 @@ fun AnswerOption(
 
             Text(
                 uiState.answerText,
-                style = typographySubtitle1,
+                style = QzdsTheme.typography.subtitle1,
                 modifier = Modifier
-                    .padding(vertical = SpaceSmall)
+                    .padding(vertical = QzdsPrimitiveSpacing.Sm)
                     .align(Alignment.Center)
                     .qzdsGlitchEffect(
                         trigger = answerTextGlitchTrigger,
@@ -136,7 +129,7 @@ fun AnswerOption(
                         )
                     ),
                 textAlign = TextAlign.Center,
-                color = White
+                color = QzdsPrimitiveColors.White
             )
         }
 
@@ -150,20 +143,20 @@ fun AnswerOption(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(y = SpaceXS, x = -SpaceXS)
+                    .offset(y = QzdsPrimitiveSpacing.Xs, x = -QzdsPrimitiveSpacing.Xs)
                     .wrapContentSize()
-                    .clip(RoundedCornerShape(RadiusFull))
+                    .clip(QzdsPrimitiveShape.Full)
                     .background(
-                        brush = Brush.horizontalGradient(listOf(Blue500, Mint500)),
-                        shape = RoundedCornerShape(RadiusFull)
+                        brush = Brush.horizontalGradient(listOf(QzdsPrimitiveColors.Blue500, QzdsPrimitiveColors.Mint500)),
+                        shape = QzdsPrimitiveShape.Full
                     )
                     .border(
                         BorderStroke(
-                            SpaceXXXS, White.copy(alpha = 0.1f)
+                            QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.1f)
                         ),
-                        RoundedCornerShape(RadiusFull)
+                        QzdsPrimitiveShape.Full
                     )
-                    .padding(vertical = SpaceXS, horizontal = SpaceSmall)
+                    .padding(vertical = QzdsPrimitiveSpacing.Xs, horizontal = QzdsPrimitiveSpacing.Sm)
                     .qzdsGlitchEffect(
                         trigger = glitchTrigger,
                         config = QzdsGlitchConfig(
@@ -182,9 +175,9 @@ fun AnswerOption(
                 ) { char ->
                     Text(
                         text = char.toString(),
-                        style = typographySubtitle1,
+                        style = QzdsTheme.typography.subtitle1,
                         textAlign = TextAlign.Center,
-                        color = White
+                        color = QzdsPrimitiveColors.White
                     )
                 }
             }
@@ -201,12 +194,11 @@ fun AnswerOptionPreview() {
 
         Column(
             Modifier.fillMaxWidth().wrapContentHeight().align(Alignment.Center),
-            verticalArrangement = Arrangement.spacedBy(SpaceXS),
+            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AnswerOption(
-                modifier = Modifier.fillMaxWidth()
-                    .wrapContentHeight(),
+                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
                 uiState = AnswerOptionUiState(
                     answerLabel = "A",
                     answerText = "Answer Text Option"
@@ -229,9 +221,7 @@ fun AnswerOptionPreview() {
                 ), hazeState
             )
             AnswerOption(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight(),
+                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
                 uiState = AnswerOptionUiState(
                     answerLabel = "B",
                     answerText = "Wrong answer example",
@@ -239,9 +229,7 @@ fun AnswerOptionPreview() {
                 ), hazeState
             )
             AnswerOption(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight(),
+                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
                 uiState = AnswerOptionUiState(
                     answerLabel = "B",
                     answerText = "Wrong answer example",

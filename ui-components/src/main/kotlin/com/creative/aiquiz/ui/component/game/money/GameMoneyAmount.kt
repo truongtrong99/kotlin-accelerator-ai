@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,22 +29,15 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.component.effect.QzdsGlitchConfig
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
-import com.creative.aiquiz.theme.IconSizeXL
-import com.creative.aiquiz.theme.RadiusFull
-import com.creative.aiquiz.theme.SpaceLarge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.Transparent
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.Yellow800
-import com.creative.aiquiz.theme.Yellow900
-import com.creative.aiquiz.theme.typographyH3
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun GameMoneyAmount(
@@ -53,7 +45,6 @@ fun GameMoneyAmount(
     uiState: GameMoneyAmountUiState,
     onClick: () -> Unit = {}
 ) {
-
     var glitchTrigger by remember { mutableIntStateOf(0) }
     LaunchedEffect(uiState.amount) {
         glitchTrigger++
@@ -61,43 +52,41 @@ fun GameMoneyAmount(
 
     Box(modifier
         .clickable { onClick() }
-        .padding(bottom = SpaceLarge)
-        .padding(SpaceMedium).wrapContentSize()) {
+        .padding(bottom = QzdsPrimitiveSpacing.Lg)
+        .padding(QzdsPrimitiveSpacing.Md).wrapContentSize()) {
         Box(
             Modifier
                 .align(Alignment.TopCenter)
-                .offset(
-                    y = IconSizeXL * 0.8F
-                )
+                .offset(y = QzdsPrimitiveIconSize.Xl * 0.8F)
                 .dropShadow(
-                    shape = RoundedCornerShape(RadiusFull),
+                    shape = QzdsPrimitiveShape.Full,
                     shadow = Shadow(
-                        radius = SpaceXS,
-                        color = White.copy(alpha = 0.5F),
+                        radius = QzdsPrimitiveSpacing.Xs,
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.5F),
                     )
                 )
                 .background(
-                    color = Yellow500,
-                    shape = RoundedCornerShape(RadiusFull)
+                    color = QzdsPrimitiveColors.Yellow500,
+                    shape = QzdsPrimitiveShape.Full
                 ).wrapContentSize()
                 .background(
                     brush = object : ShaderBrush() {
                         override fun createShader(size: Size): Shader {
                             val biggerDimension = maxOf(size.height, size.width)
                             return RadialGradientShader(
-                                colors = listOf(White.copy(alpha = 0.42F), Transparent),
+                                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent),
                                 center = size.center,
                                 radius = biggerDimension / 2.5f,
                                 colorStops = listOf(0f, 0.95f)
                             )
                         }
-                    }, shape = RoundedCornerShape(RadiusFull)
+                    }, shape = QzdsPrimitiveShape.Full
                 ).innerShadow(
-                    shape = RoundedCornerShape(RadiusFull),
+                    shape = QzdsPrimitiveShape.Full,
                     shadow = Shadow(
-                        radius = 16.dp,
-                        spread = 4.dp,
-                        color = White.copy(alpha = 0.68F),
+                        radius = QzdsPrimitiveSpacing.Md,
+                        spread = QzdsPrimitiveSpacing.Xs,
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.68F),
                     )
                 )
                 .qzdsGlitchEffect(
@@ -109,7 +98,7 @@ fun GameMoneyAmount(
                         maxScale = 0.25f
                     )
                 )
-                .padding(horizontal = SpaceLarge, vertical = SpaceXS * 2)
+                .padding(horizontal = QzdsPrimitiveSpacing.Lg, vertical = QzdsPrimitiveSpacing.Xs * 2)
         ) {
             QzDsAnimatedText(
                 text = uiState.amount,
@@ -120,9 +109,9 @@ fun GameMoneyAmount(
                 Text(
                     text = char.toString(),
                     modifier = Modifier.wrapContentHeight(),
-                    style = typographyH3.copy(
+                    style = QzdsTheme.typography.h3.copy(
                         brush = Brush.verticalGradient(
-                            colors = listOf(Yellow900, Yellow800)
+                            colors = listOf(QzdsPrimitiveColors.Yellow900, QzdsPrimitiveColors.Yellow800)
                         ),
                         fontWeight = FontWeight.Black
                     ),
@@ -133,7 +122,7 @@ fun GameMoneyAmount(
 
         AsyncImage(
             model = uiState.iconRes, null,
-            modifier = Modifier.align(Alignment.TopCenter).size(IconSizeXL)
+            modifier = Modifier.align(Alignment.TopCenter).size(QzdsPrimitiveIconSize.Xl)
         )
     }
 }
@@ -146,6 +135,6 @@ fun GameMoneyAmountPreview() {
         uiState = GameMoneyAmountUiState(
             amount = "$ 1.000"
         ),
-        onClick = {  }
+        onClick = {}
     )
 }

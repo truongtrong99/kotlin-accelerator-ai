@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,17 +26,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.R
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
-import com.creative.aiquiz.theme.Green500
-import com.creative.aiquiz.theme.IconSizeLarge
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceHuge
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow50
-import com.creative.aiquiz.theme.typographyH5
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 internal fun MoneyLadderPopupContent(
@@ -51,15 +44,15 @@ internal fun MoneyLadderPopupContent(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .height(SpaceHuge)
-                .clip(RoundedCornerShape(RadiusLarge))
-                .background(color = Green500)
+                .height(QzdsPrimitiveSpacing.Huge)
+                .clip(QzdsPrimitiveShape.Lg)
+                .background(color = QzdsPrimitiveColors.Green500)
                 .innerShadow(
-                    shape = RoundedCornerShape(RadiusLarge),
+                    shape = QzdsPrimitiveShape.Lg,
                     shadow = Shadow(
-                        radius = 16.dp,
+                        radius = QzdsPrimitiveSpacing.Md,
                         spread = 4.dp,
-                        color = White.copy(alpha = 0.5F),
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.5F),
                     )
                 ),
             verticalAlignment = Alignment.CenterVertically,
@@ -68,32 +61,32 @@ internal fun MoneyLadderPopupContent(
             Text(
                 stringResource(R.string.money_ladder).uppercase(),
                 modifier = Modifier,
-                style = typographyH5.copy(
+                style = QzdsTheme.typography.h5.copy(
                     shadow = androidx.compose.ui.graphics.Shadow(
-                        blurRadius = 12F, color = Yellow50
+                        blurRadius = 12F, color = QzdsPrimitiveColors.Yellow50
                     )
                 ),
-                color = White,
+                color = QzdsPrimitiveColors.White,
             )
             AsyncImage(
                 model = R.drawable.ic_money_wave, null,
-                modifier = Modifier.size(IconSizeLarge).padding(SpaceXXS)
+                modifier = Modifier.size(QzdsPrimitiveIconSize.Lg).padding(QzdsPrimitiveSpacing.Xxs)
             )
         }
-        Spacer(Modifier.size(SpaceXS))
+        Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
         LazyColumn(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
                 .border(
-                    SpaceXXS,
+                    QzdsPrimitiveSpacing.Xxs,
                     brush = Brush.verticalGradient(
-                        listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.9F), White.copy(alpha = 0.3F))
-                    ), RoundedCornerShape(RadiusLarge)
+                        listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.9F), QzdsPrimitiveColors.White.copy(alpha = 0.3F))
+                    ), QzdsPrimitiveShape.Lg
                 )
-                .padding(SpaceSmall)
-                .clip(RoundedCornerShape(RadiusLarge)),
-            verticalArrangement = Arrangement.spacedBy(SpaceXS),
+                .padding(QzdsPrimitiveSpacing.Sm)
+                .clip(QzdsPrimitiveShape.Lg),
+            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs),
             horizontalAlignment = Alignment.Start
         ) {
             item {
@@ -123,7 +116,7 @@ private fun MoneyLadderPopupContentPreview() {
         Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .padding(SpaceMedium),
+            .padding(QzdsPrimitiveSpacing.Md),
         content = MoneyLadderContent.sample
     )
 }

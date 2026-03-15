@@ -25,7 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import kotlin.math.abs
 
 @OptIn(ExperimentalAnimationApi::class)
@@ -106,8 +106,8 @@ fun QzDsAnimatedTextCounter(
 fun QzDsAnimatedTextCounterPreview() {
     var number by remember { mutableLongStateOf(0L) }
     Row(
-        Modifier.wrapContentSize().padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.wrapContentSize().padding(QzdsPrimitiveSpacing.Md),
+        horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm2),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Button(onClick = { number += 3 }) {

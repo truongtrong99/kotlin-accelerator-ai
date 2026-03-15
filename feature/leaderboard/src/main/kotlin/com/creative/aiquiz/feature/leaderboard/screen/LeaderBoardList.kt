@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,16 +26,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.creative.aiquiz.R
 import com.creative.aiquiz.ui.component.leaderboard.LeaderBoardProfile
-import com.creative.aiquiz.theme.RadiusLarge
-import com.creative.aiquiz.theme.SpaceEnormous
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.SpaceXS
-import com.creative.aiquiz.theme.SpaceXXS
-import com.creative.aiquiz.theme.White
-import com.creative.aiquiz.theme.Yellow50
-import com.creative.aiquiz.theme.Yellow500
-import com.creative.aiquiz.theme.typographyH5
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun LeaderBoardFrame(
@@ -52,39 +45,39 @@ fun LeaderBoardFrame(
                 .fillMaxWidth()
                 .height(55.dp)
                 .clip(
-                    RoundedCornerShape(RadiusLarge, RadiusLarge, RadiusLarge, RadiusLarge)
+                    QzdsPrimitiveShape.Lg
                 )
-                .background(color = Yellow500)
+                .background(color = QzdsPrimitiveColors.Yellow500)
                 .innerShadow(
-                    shape = RoundedCornerShape(RadiusLarge, RadiusLarge, RadiusLarge, RadiusLarge),
+                    shape = QzdsPrimitiveShape.Lg,
                     shadow = Shadow(
-                        radius = 16.dp,
+                        radius = QzdsPrimitiveSpacing.Md,
                         spread = 4.dp,
-                        color = Yellow50.copy(alpha = 0.88F),
+                        color = QzdsPrimitiveColors.Yellow50.copy(alpha = 0.88F),
                     )
                 )
         ) {
             Text(
                 stringResource(R.string.leaderboard).uppercase(),
                 modifier = Modifier.align(Alignment.Center),
-                style = typographyH5.copy(
+                style = QzdsTheme.typography.h5.copy(
                     shadow = androidx.compose.ui.graphics.Shadow(
-                        blurRadius = 12F, color = Yellow50
+                        blurRadius = 12F, color = QzdsPrimitiveColors.Yellow50
                     )
                 ),
-                color = White,
+                color = QzdsPrimitiveColors.White,
             )
         }
-        Spacer(Modifier.size(SpaceXS))
+        Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
         Box(
             Modifier
                 .fillMaxSize()
                 .weight(1F)
                 .border(
-                    SpaceXXS,
+                    QzdsPrimitiveSpacing.Xxs,
                     brush = Brush.verticalGradient(
-                        listOf(White.copy(alpha = 0.3F), White.copy(alpha = 0.9F), White.copy(alpha = 0.3F))
-                    ), RoundedCornerShape(RadiusLarge)
+                        listOf(QzdsPrimitiveColors.White.copy(alpha = 0.3F), QzdsPrimitiveColors.White.copy(alpha = 0.9F), QzdsPrimitiveColors.White.copy(alpha = 0.3F))
+                    ), QzdsPrimitiveShape.Lg
                 ),
             content = content
         )
@@ -101,11 +94,11 @@ fun LeaderBoardList(
             Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxSize()
-                .padding(SpaceSmall)
-                .padding(bottom = SpaceEnormous + SpaceSmall).clip(
-                    RoundedCornerShape(RadiusLarge)
+                .padding(QzdsPrimitiveSpacing.Sm)
+                .padding(bottom = QzdsPrimitiveSpacing.Enormous + QzdsPrimitiveSpacing.Sm).clip(
+                    QzdsPrimitiveShape.Lg
                 ),
-            verticalArrangement = Arrangement.spacedBy(SpaceXS),
+            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs),
             horizontalAlignment = Alignment.Start
         ) {
             items(
@@ -125,9 +118,9 @@ fun LeaderBoardList(
         LeaderBoardProfile(
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(SpaceSmall)
+                .padding(QzdsPrimitiveSpacing.Sm)
                 .fillMaxWidth()
-                .height(SpaceEnormous),
+                .height(QzdsPrimitiveSpacing.Enormous),
             uiState = uiState.myProfile,
         )
     }
@@ -139,7 +132,7 @@ fun LeaderBoardListPreview() {
     LeaderBoardList(
         Modifier
             .fillMaxSize()
-            .padding(SpaceMedium),
+            .padding(QzdsPrimitiveSpacing.Md),
         uiState = sampleLeaderBoardListUiState
     )
 }

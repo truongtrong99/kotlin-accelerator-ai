@@ -1,12 +1,13 @@
 package com.creative.aiquiz.ui.launcher.popup
 
-import androidx.compose.ui.graphics.Color
-import com.creative.aiquiz.theme.RadiusLarge
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveOpacity
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 
 val defaultHazeStyle = HazeStyle(
-    blurRadius = RadiusLarge,
+    blurRadius = QzdsPrimitiveSpacing.Md,
     noiseFactor = 0F,
-    tints = listOf(HazeTint(color = Color.Black.copy(alpha = 0.1f)))
+    tints = listOf(HazeTint(color = QzdsPrimitiveColors.Black.copy(alpha = QzdsPrimitiveOpacity.Subtle)))
 )

@@ -9,23 +9,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.creative.aiquiz.theme.Green500
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.RadiusMedium
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.SpaceMedium
-import com.creative.aiquiz.theme.SpaceSmall
-import com.creative.aiquiz.theme.typographyBody2Bold
+import com.creative.aiquiz.theme.QzdsPrimitiveBorder
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveShape
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.theme.QzdsTheme
 
 sealed class SyncIndicatorState {
     data object Syncing : SyncIndicatorState()
@@ -39,9 +35,9 @@ fun QzdsSyncIndicator(
     state: SyncIndicatorState
 ) {
     val backgroundColor = when (state) {
-        is SyncIndicatorState.Syncing -> Purple500.copy(alpha = 0.9f)
-        is SyncIndicatorState.Success -> Green500.copy(alpha = 0.9f)
-        is SyncIndicatorState.Error -> Red500.copy(alpha = 0.9f)
+        is SyncIndicatorState.Syncing -> QzdsPrimitiveColors.Purple500.copy(alpha = 0.9f)
+        is SyncIndicatorState.Success -> QzdsPrimitiveColors.Green500.copy(alpha = 0.9f)
+        is SyncIndicatorState.Error -> QzdsPrimitiveColors.Red500.copy(alpha = 0.9f)
     }
 
     val text = when (state) {
@@ -55,9 +51,9 @@ fun QzdsSyncIndicator(
             .fillMaxWidth()
             .background(
                 color = backgroundColor,
-                shape = RoundedCornerShape(RadiusMedium)
+                shape = QzdsPrimitiveShape.Md
             )
-            .padding(horizontal = SpaceMedium, vertical = SpaceSmall)
+            .padding(horizontal = QzdsPrimitiveSpacing.Md, vertical = QzdsPrimitiveSpacing.Sm)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -66,17 +62,17 @@ fun QzdsSyncIndicator(
         ) {
             if (state is SyncIndicatorState.Syncing) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    color = Color.White,
-                    strokeWidth = 2.dp
+                    modifier = Modifier.size(QzdsPrimitiveIconSize.Sm),
+                    color = QzdsPrimitiveColors.White,
+                    strokeWidth = QzdsPrimitiveBorder.Medium
                 )
-                Spacer(modifier = Modifier.width(SpaceSmall))
+                Spacer(modifier = Modifier.width(QzdsPrimitiveSpacing.Sm))
             }
 
             Text(
                 text = text,
-                style = typographyBody2Bold,
-                color = Color.White,
+                style = QzdsTheme.typography.body2Bold,
+                color = QzdsPrimitiveColors.White,
                 textAlign = TextAlign.Center
             )
         }

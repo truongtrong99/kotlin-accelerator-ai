@@ -63,7 +63,7 @@ app/ (Entry point, bootstraps all modules)
 
 | Component | Purpose |
 |-----------|---------|
-| **Repositories** | Question, Leaderboard, Audio, AI Hint repositories |
+| **Repositories** | Question, Leaderboard, Audio, Haptic, AI Hint repositories |
 | **Supabase Client** | API client configuration, REST endpoints |
 | **DataStore Manager** | Local encrypted preferences |
 | **Models** | Data transfer objects, API responses |
@@ -306,6 +306,7 @@ if (!session.isInitialized()) return  // Check instead of null
 | **Qzds Components** | 55+ (includes 15+ email auth components) |
 | **Test Files** | 48 files (710+ test methods) |
 | **Audio Files** | 10 production files (1.8 MB) |
+| **Haptic Feedback** | 3 files (HapticManager + VibratorHapticManager + HapticType) |
 | **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |
 

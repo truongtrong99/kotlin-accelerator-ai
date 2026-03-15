@@ -25,11 +25,7 @@ import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderItemContent
 import com.creative.aiquiz.feature.game.dialog.content.WatchAdContent
-import com.creative.aiquiz.theme.Blue400
-import com.creative.aiquiz.theme.Mint500
-import com.creative.aiquiz.theme.Purple500
-import com.creative.aiquiz.theme.Red500
-import com.creative.aiquiz.theme.Red700
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -81,7 +77,7 @@ private suspend fun CurrentGameSession.buildGameDialog(
                     correctAnswer = currentQuestion.correctOption,
                     explanation = explanation,
                     buttonText = "UNDERSTAND",
-                    buttonColor = Purple500
+                    buttonColor = QzdsPrimitiveColors.Purple500
                 )
             )
         }
@@ -213,9 +209,9 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_ff,
             gradientColors = if (canUseLifeline(LifelineType.FIFTY_FIFTY)) {
-                persistentListOf(Mint500, Blue400)
+                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
             } else {
-                persistentListOf(Mint500.copy(alpha = 0.3f), Blue400.copy(alpha = 0.3f))
+                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
             },
             isEnable = canUseLifeline(LifelineType.FIFTY_FIFTY),
             type = GameFeatureButtonType.LIFELINE_FIFTY_FIFTY
@@ -224,9 +220,9 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_audience,
             gradientColors = if (canUseLifeline(LifelineType.AUDIENCE_POLL)) {
-                persistentListOf(Mint500, Blue400)
+                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
             } else {
-                persistentListOf(Mint500.copy(alpha = 0.3f), Blue400.copy(alpha = 0.3f))
+                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
             },
             isEnable = canUseLifeline(LifelineType.AUDIENCE_POLL),
             type = GameFeatureButtonType.LIFELINE_AUDIENCE_POLL
@@ -235,9 +231,9 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_sparkle,
             gradientColors = if (canUseLifeline(LifelineType.AI_ASSISTANT)) {
-                persistentListOf(Mint500, Blue400)
+                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
             } else {
-                persistentListOf(Mint500.copy(alpha = 0.3f), Blue400.copy(alpha = 0.3f))
+                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
             },
             isEnable = canUseLifeline(LifelineType.AI_ASSISTANT),
             type = GameFeatureButtonType.LIFELINE_AI_ASSISTANT
@@ -250,9 +246,9 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
                 GameFeatureButtonUiState(
                     iconRes = R.drawable.ic_tropy_big,
                     gradientColors = if (isPlaying) {
-                        persistentListOf(Red700, Red500)
+                        persistentListOf(QzdsPrimitiveColors.Red700, QzdsPrimitiveColors.Red500)
                     } else {
-                        persistentListOf(Red700.copy(alpha = 0.3f), Red500.copy(alpha = 0.3f))
+                        persistentListOf(QzdsPrimitiveColors.Red700.copy(alpha = 0.3f), QzdsPrimitiveColors.Red500.copy(alpha = 0.3f))
                     },
                     isEnable = isPlaying,
                     type = GameFeatureButtonType.WALK_AWAY
