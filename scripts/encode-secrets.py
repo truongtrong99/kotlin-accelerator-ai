@@ -13,6 +13,11 @@ import random
 import sys
 from pathlib import Path
 
+# Force UTF-8 encoding for stdout on Windows (allows emoji output)
+if sys.platform == 'win32':
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
 # JNI package path for the native bridge (in secrets module)
 JNI_PACKAGE = "com.creative.aiquiz.secrets"
 JNI_CLASS = "NativeSecretBridge"
