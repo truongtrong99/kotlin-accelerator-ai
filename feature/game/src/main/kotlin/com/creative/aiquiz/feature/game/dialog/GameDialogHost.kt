@@ -35,14 +35,17 @@ fun GameDialogHost(
         content = (dialog as? GameDialog.GameEnded)?.content,
         hazeState = hazeState,
         onPlayAgain = listener::onPlayAgain,
-        onBackToMenu = listener::onBackToMenu
+        onBackToMenu = listener::onBackToMenu,
+        onShareResult = listener::onShareResult,
+        onUpgradeClick = listener::onUpgradeClick
     )
 
     GameVictoryDialog(
         content = (dialog as? GameDialog.GameVictory)?.content,
         hazeState = hazeState,
         onPlayAgain = listener::onPlayAgain,
-        onBackToMenu = listener::onBackToMenu
+        onBackToMenu = listener::onBackToMenu,
+        onShareResult = listener::onShareResult
     )
 
     MoneyLadderDialog(

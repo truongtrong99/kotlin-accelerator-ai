@@ -21,11 +21,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +42,9 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveMotion
@@ -53,6 +54,21 @@ import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
+
+
+internal val textFieldColors: TextFieldColors
+    @Composable
+    get() = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = QzdsPrimitiveColors.Black900,
+        unfocusedTextColor = QzdsPrimitiveColors.Black900,
+        focusedBorderColor = QzdsPrimitiveColors.Purple500,
+        unfocusedBorderColor = QzdsPrimitiveColors.Black600.copy(alpha = 0.3f),
+        focusedLabelColor = QzdsPrimitiveColors.Purple500,
+        unfocusedLabelColor = QzdsPrimitiveColors.Black600,
+        focusedPlaceholderColor = QzdsPrimitiveColors.Black600,
+        unfocusedPlaceholderColor = QzdsPrimitiveColors.Black600,
+        cursorColor = QzdsPrimitiveColors.Purple500
+    )
 
 // Brush constants to avoid recomposition allocations
 internal val headerRadialGradient = object : ShaderBrush() {
@@ -106,26 +122,6 @@ internal fun QzdsEmailAuthForm(
         onModeChange(newMode)
     }
 
-    val title = when (uiState.mode) {
-        EmailAuthMode.SIGN_IN -> "SIGN IN"
-        EmailAuthMode.SIGN_UP -> "CREATE ACCOUNT"
-        EmailAuthMode.FORGOT_PASSWORD -> "RESET PASSWORD"
-        EmailAuthMode.VERIFY_OTP -> "VERIFY CODE"
-        EmailAuthMode.RESET_PASSWORD -> "NEW PASSWORD"
-    }
-
-    val textFieldColors = OutlinedTextFieldDefaults.colors(
-        focusedTextColor = QzdsPrimitiveColors.Black900,
-        unfocusedTextColor = QzdsPrimitiveColors.Black900,
-        focusedBorderColor = QzdsPrimitiveColors.Purple500,
-        unfocusedBorderColor = QzdsPrimitiveColors.Black600.copy(alpha = 0.3f),
-        focusedLabelColor = QzdsPrimitiveColors.Purple500,
-        unfocusedLabelColor = QzdsPrimitiveColors.Black600,
-        focusedPlaceholderColor = QzdsPrimitiveColors.Black600,
-        unfocusedPlaceholderColor = QzdsPrimitiveColors.Black600,
-        cursorColor = QzdsPrimitiveColors.Purple500
-    )
-
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -166,7 +162,7 @@ internal fun QzdsEmailAuthForm(
                 ) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         QzDsAnimatedText(
-                            text = title,
+                            text = stringResource(uiState.mode.titleRes),
                         ) { char ->
                             Text(
                                 char.toString(),
@@ -229,7 +225,7 @@ internal fun QzdsEmailAuthForm(
                         targetState = uiState.mode,
                         transitionSpec = {
                             (fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
-                                    fadeOut(tween(QzdsPrimitiveMotion.Short))) using
+                                    fadeOut(tween(QzdsPrimitiveMotion.SHORT))) using
                                     SizeTransform(clip = false)
                         },
                         label = "auth_mode_transition"
@@ -241,7 +237,6 @@ internal fun QzdsEmailAuthForm(
                                 password = password,
                                 onPasswordChange = { password = it },
                                 textFieldColors = textFieldColors,
-                                isLoading = uiState.isLoading,
                                 onSignIn = { onSignIn(email.trim(), password) },
                                 onForgotPassword = { handleModeChange(EmailAuthMode.FORGOT_PASSWORD) }
                             )
@@ -254,7 +249,6 @@ internal fun QzdsEmailAuthForm(
                                 confirmPassword = confirmPassword,
                                 onConfirmPasswordChange = { confirmPassword = it },
                                 textFieldColors = textFieldColors,
-                                isLoading = uiState.isLoading,
                                 onSignUp = { onSignUp(email.trim(), password, confirmPassword) }
                             )
 
@@ -262,7 +256,6 @@ internal fun QzdsEmailAuthForm(
                                 email = email,
                                 onEmailChange = { email = it },
                                 textFieldColors = textFieldColors,
-                                isLoading = uiState.isLoading,
                                 onSubmit = { onForgotPassword(email.trim()) }
                             )
 
@@ -271,7 +264,6 @@ internal fun QzdsEmailAuthForm(
                                 onOtpCodeChange = { otpCode = it },
                                 resetEmail = email,
                                 textFieldColors = textFieldColors,
-                                isLoading = uiState.isLoading,
                                 onVerify = { onVerifyOtp(email, otpCode) }
                             )
 
@@ -281,7 +273,6 @@ internal fun QzdsEmailAuthForm(
                                 confirmNewPassword = confirmNewPassword,
                                 onConfirmNewPasswordChange = { confirmNewPassword = it },
                                 textFieldColors = textFieldColors,
-                                isLoading = uiState.isLoading,
                                 onReset = {
                                     onResetPassword(email, newPassword, confirmNewPassword)
                                 }
@@ -289,112 +280,87 @@ internal fun QzdsEmailAuthForm(
                         }
                     }
 
-                    // AnimatedContent for loading ↔ buttons
-                    AnimatedContent(
-                        targetState = uiState.isLoading,
-                        transitionSpec = {
-                            fadeIn(tween(QzdsPrimitiveMotion.Medium)) togetherWith fadeOut(tween(QzdsPrimitiveMotion.Medium))
-                        },
-                        label = "loading_transition"
-                    ) { isLoading ->
-                        if (isLoading) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = QzdsPrimitiveSpacing.Md),
-                                contentAlignment = Alignment.Center
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = QzdsPrimitiveSpacing.Md),
+                        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val (buttonText, buttonColor, buttonAction) = when (uiState.mode) {
+                            EmailAuthMode.SIGN_IN -> Triple(
+                                stringResource(R.string.sign_in), QzdsPrimitiveColors.Purple500
+                            ) { onSignIn(email.trim(), password) }
+
+                            EmailAuthMode.SIGN_UP -> Triple(
+                                stringResource(R.string.create_account), QzdsPrimitiveColors.Green500
+                            ) { onSignUp(email.trim(), password, confirmPassword) }
+
+                            EmailAuthMode.FORGOT_PASSWORD -> Triple(
+                                stringResource(R.string.send_otp), QzdsPrimitiveColors.Blue500
+                            ) { onForgotPassword(email.trim()) }
+
+                            EmailAuthMode.VERIFY_OTP -> Triple(
+                                stringResource(R.string.verify), QzdsPrimitiveColors.Blue500
+                            ) { onVerifyOtp(email, otpCode) }
+
+                            EmailAuthMode.RESET_PASSWORD -> Triple(
+                                stringResource(R.string.reset_password), QzdsPrimitiveColors.Green500
                             ) {
-                                CircularProgressIndicator(
-                                    color = QzdsPrimitiveColors.Purple500,
-                                    modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
+                                onResetPassword(
+                                    email, newPassword, confirmNewPassword
                                 )
                             }
-                        } else {
-                            Column(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = QzdsPrimitiveSpacing.Md),
-                                verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                val (buttonText, buttonColor, buttonAction) = when (uiState.mode) {
-                                    EmailAuthMode.SIGN_IN -> Triple(
-                                        "SIGN IN", QzdsPrimitiveColors.Purple500
-                                    ) { onSignIn(email.trim(), password) }
+                        }
 
-                                    EmailAuthMode.SIGN_UP -> Triple(
-                                        "CREATE ACCOUNT", QzdsPrimitiveColors.Green500
-                                    ) { onSignUp(email.trim(), password, confirmPassword) }
+                        QzdsGameButton(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(QzdsPrimitiveIconSize.Xxl),
+                            QzdsGameButtonUiState(
+                                text = buttonText,
+                                iconUrl = null,
+                                iconRes = null,
+                                color = buttonColor,
+                                textGlow = false
+                            )
+                        ) {
+                            buttonAction()
+                        }
 
-                                    EmailAuthMode.FORGOT_PASSWORD -> Triple(
-                                        "SEND OTP", QzdsPrimitiveColors.Blue500
-                                    ) { onForgotPassword(email.trim()) }
+                        // Mode switch text — disabled during loading
+                        val modeSwitchText = when (uiState.mode) {
+                            EmailAuthMode.SIGN_IN ->
+                                stringResource(R.string.don_t_have_an_account_sign_up) to EmailAuthMode.SIGN_UP
 
-                                    EmailAuthMode.VERIFY_OTP -> Triple(
-                                        "VERIFY", QzdsPrimitiveColors.Blue500
-                                    ) { onVerifyOtp(email, otpCode) }
+                            EmailAuthMode.SIGN_UP ->
+                                stringResource(R.string.already_have_an_account_sign_in) to EmailAuthMode.SIGN_IN
 
-                                    EmailAuthMode.RESET_PASSWORD -> Triple(
-                                        "RESET PASSWORD", QzdsPrimitiveColors.Green500
-                                    ) {
-                                        onResetPassword(
-                                            email, newPassword, confirmNewPassword
-                                        )
-                                    }
+                            else -> stringResource(R.string.back_to_sign_in) to EmailAuthMode.SIGN_IN
+                        }
+
+                        Text(
+                            modeSwitchText.first,
+                            modifier = Modifier
+                                .clickable {
+                                    handleModeChange(modeSwitchText.second)
                                 }
+                                .padding(vertical = QzdsPrimitiveSpacing.Xs),
+                            style = QzdsTheme.typography.caption1,
+                            color = QzdsPrimitiveColors.Blue500,
+                            textAlign = TextAlign.Center
+                        )
 
-                                QzdsGameButton(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(QzdsPrimitiveIconSize.Xxl),
-                                    QzdsGameButtonUiState(
-                                        text = buttonText,
-                                        iconUrl = null,
-                                        iconRes = null,
-                                        color = buttonColor,
-                                        textGlow = false
-                                    )
-                                ) {
-                                    buttonAction()
-                                }
-
-                                // Mode switch text — disabled during loading
-                                val modeSwitchText = when (uiState.mode) {
-                                    EmailAuthMode.SIGN_IN ->
-                                        "Don't have an account? Sign Up" to EmailAuthMode.SIGN_UP
-
-                                    EmailAuthMode.SIGN_UP ->
-                                        "Already have an account? Sign In" to EmailAuthMode.SIGN_IN
-
-                                    else -> "Back to Sign In" to EmailAuthMode.SIGN_IN
-                                }
-                                Text(
-                                    modeSwitchText.first,
-                                    modifier = Modifier
-                                        .clickable(enabled = !uiState.isLoading) {
-                                            handleModeChange(modeSwitchText.second)
-                                        }
-                                        .padding(vertical = QzdsPrimitiveSpacing.Xs),
-                                    style = QzdsTheme.typography.caption1,
-                                    color = QzdsPrimitiveColors.Blue500,
-                                    textAlign = TextAlign.Center
-                                )
-
-                                QzdsGameButton(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(QzdsPrimitiveIconSize.Xxl),
-                                    QzdsGameButtonUiState(
-                                        text = "BACK",
-                                        iconUrl = null,
-                                        iconRes = null,
-                                        color = QzdsPrimitiveColors.Grey700,
-                                        textGlow = false
-                                    )
-                                ) {
-                                    onDismiss()
-                                }
-                            }
+                        QzdsGameButton(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(QzdsPrimitiveIconSize.Xxl),
+                            QzdsGameButtonUiState(
+                                text = stringResource(R.string.back).uppercase(),
+                                color = QzdsPrimitiveColors.Grey700,
+                            )
+                        ) {
+                            onDismiss()
                         }
                     }
                 }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
@@ -34,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
@@ -73,6 +74,20 @@ internal fun AIAssistantPopupContent(
     content: AIAssistantContent,
     onUnderstandClick: () -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -108,19 +123,8 @@ internal fun AIAssistantPopupContent(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -136,7 +140,7 @@ internal fun AIAssistantPopupContent(
                     )
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
-                        model = R.drawable.spark_colorful, null, Modifier.size(
+                        model = R.drawable.spark_colorful, "AI assistant icon", Modifier.size(
                             QzdsPrimitiveIconSize.SmPlus
                         )
                     )

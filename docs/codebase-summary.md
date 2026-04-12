@@ -1,7 +1,7 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: March 7, 2026 | **Status**: Build Logic Convention Plugins + Email Auth + Notification Scheduling, 12 modules, 292 source files
-**Metrics**: 12 Gradle modules | 292 source files + 48 test files | ~17.6K LOC source + ~13K LOC tests
+**Last Updated**: March 28, 2026 | **Status**: Screen Transitions + Game History + Category Picker + Vietnamese i18n + Accessibility, 12 modules, 298 source files
+**Metrics**: 12 Gradle modules | 298 source files + 48 test files | ~17.8K LOC source + ~13K LOC tests
 **Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
 **Stack**: Kotlin 2.3.0 | Compose BOM 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | Firebase BOM 34.8.0 | WorkManager 2.11.0 | AGP 9.0.0 | Gradle 8.13.2
 **Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes, convention plugins for Gradle, JaCoCo, Compose
@@ -23,8 +23,7 @@ app/ (Entry point, bootstraps all modules)
   ├─ ui-components/ (Components → core, theme)
   └─ feature/* (Dynamic features → core, data, domain, theme, ui-components)
       ├─ game/
-      ├─ menu/
-      ├─ settings/
+      ├─ menu/ (includes settings subpackage)
       └─ leaderboard/
 ```
 
@@ -57,15 +56,16 @@ app/ (Entry point, bootstraps all modules)
 | **UseCase / FlowUseCase** | Base classes for business logic |
 | **Utilities** | DeviceIdProvider, NumberFormatting, BadgeType |
 
-### 1.4 Data Module (:data - 66 files, 4,513 LOC)
+### 1.4 Data Module (:data - 72 files, 4,680 LOC)
 
-**Responsibility**: Remote (Supabase) and local (DataStore) data access, Firebase services, AI hints
+**Responsibility**: Remote (Supabase) and local (DataStore) data access, Firebase services, AI hints, game history
 
 | Component | Purpose |
 |-----------|---------|
-| **Repositories** | Question, Leaderboard, Audio, Haptic, AI Hint repositories |
+| **Repositories** | Question, Leaderboard, Audio, Haptic, AI Hint, **GameHistory** repositories |
+| **GameHistory** | GameHistoryEntry model, GameHistoryRepository interface, LocalGameHistoryRepository (DataStore backed) |
 | **Supabase Client** | API client configuration, REST endpoints |
-| **DataStore Manager** | Local encrypted preferences |
+| **DataStore Manager** | Local encrypted preferences (profiles, history, streaks) |
 | **Models** | Data transfer objects, API responses |
 | **Analytics Service** | AnalyticsManager, FirebaseAnalyticsManager, AnalyticsEvent enum |
 | **Remote Config Service** | RemoteConfigManager, FirebaseRemoteConfigManager, RemoteConfigKey constants |
@@ -118,9 +118,8 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 
 | Feature | Files | Key Responsibility |
 |---------|-------|-------------------|
-| **game** | ~68 | Game orchestration, FSM (GamePhase + UIOverlay), AI assistant dialog, 10+ dialogs, tests |
-| **menu** | 10 | Quiz selection, Google OAuth + email auth, main navigation hub, @Stable MenuDialogState |
-| **settings** | 10 | Preferences, permissions, audio/notification toggles |
+| **game** | ~72 | Game orchestration, FSM (GamePhase + UIOverlay), AI assistant dialog, 10+ dialogs, category display, tests |
+| **menu** | ~40 | Quiz selection, Google OAuth + email auth, navigation hub, GameHistoryDialog, CategoryPickerDialog, BizData pattern (MenuBizData → contentState + dialogState), daily streak display, **Settings subpackage** (preferences, permissions, audio/notification toggles, app version display) |
 | **leaderboard** | 5 | Rankings display, profile cards |
 
 **Feature Module Pattern**:
@@ -139,10 +138,11 @@ Each feature module follows a consistent pattern with autonomous DI & navigation
 | **LauncherActivity** | Android entry point, SplashScreen API, lifecycle management |
 | **App.kt** | Koin DI bootstrap, feature discovery via FeatureRegistry, sync scheduling |
 | **AppNavHost** | Master route registry, feature discovery, navigation callbacks |
+| **NavTransitions.kt** | Screen transition animations with design tokens (NEW - Mar 28) |
 | **SplashRoute/ViewModel** | Loading screen, auth check, feature initialization |
 | **Notifications** | WorkManager daily quiz notifications, BigTextStyle formatting |
-| **ChargingSyncWorker** | 24h periodic sync on device charging (NEW - Mar 1) |
-| **ScheduleChargingSyncUseCase** | Schedules charging sync with network check (NEW - Mar 1) |
+| **ChargingSyncWorker** | 24h periodic sync on device charging |
+| **ScheduleChargingSyncUseCase** | Schedules charging sync with network check |
 
 ---
 
@@ -239,8 +239,7 @@ if (!session.isInitialized()) return  // Check instead of null
 5. notificationModule (WorkManager)
 6. Feature modules (discovered via FeatureRegistry)
    - GameModule (GameViewModel, GameManagerImpl)
-   - MenuModule (MenuViewModel)
-   - SettingsModule (SettingsViewModel)
+   - MenuModule (MenuViewModel, SettingsViewModel)
    - LeaderboardModule (LeaderboardViewModel)
 ```
 
@@ -300,14 +299,16 @@ if (!session.isInitialized()) return  // Check instead of null
 | Metric | Value |
 |--------|-------|
 | **Gradle Modules** | 12 (build-logic, app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 292 source + 48 test files |
-| **Total LOC** | ~17.6K source + ~13K test |
+| **Kotlin Files** | 298 source + 48 test files |
+| **Total LOC** | ~17.8K source + ~13K test |
 | **Feature Modules** | 4 (game, menu, settings, leaderboard) |
-| **Qzds Components** | 55+ (includes 15+ email auth components) |
+| **Qzds Components** | 55+ (includes 15+ email auth components, 2 new dialog components) |
 | **Test Files** | 48 files (710+ test methods) |
 | **Audio Files** | 10 production files (1.8 MB) |
 | **Haptic Feedback** | 3 files (HapticManager + VibratorHapticManager + HapticType) |
 | **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
+| **Localization** | 6 modules with Vietnamese (values-vi/strings.xml in app, data, domain, feature/game, feature/menu, ui-components) |
+| **Accessibility** | 30+ contentDescription attributes on AsyncImage components |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |
 
 ---
@@ -327,11 +328,26 @@ if (!session.isInitialized()) return  // Check instead of null
 - **Format**: BigTextStyle with question preview, tap to open
 - **Settings**: Toggle in Settings screen, respects user preference
 
-## 8. Known Limitations
+## 8. Game History & Category System (NEW - Mar 28)
+
+### Game History Tracking
+- **Model**: `GameHistoryEntry` with timestamp, final amount, questions answered, category, streak
+- **Repository**: `GameHistoryRepository` interface + `LocalGameHistoryRepository` (DataStore backed)
+- **Persistence**: DataStore-based local storage with JSON serialization
+- **Display**: GameHistoryDialog showing recent 20 games with filters
+- **Stats**: Best score + daily streak display on menu screen
+
+### Category System
+- **Categories**: 6 available (General, Science, History, Sports, Entertainment, Technology)
+- **Selection**: CategoryPickerDialog shown before game initialization
+- **Display**: Category shown on game screen during gameplay
+- **Integration**: Category influences question set and difficulty distribution
+
+## 9. Known Limitations
 
 - Mock Vietnamese questions (needs real data from Supabase)
 - Feature modules not yet fully dynamic (always compiled in)
-- i18n infrastructure ready (English only)
+- i18n infrastructure ready (English + Vietnamese complete)
 
 ---
 

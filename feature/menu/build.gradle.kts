@@ -40,6 +40,13 @@ dependencies {
 
     // Effects
     implementation(libs.haze)
+    implementation(libs.haze.materials)
+
+    // Images
+    implementation(libs.coil.compose)
+
+    // Immutable collections
+    implementation(libs.kotlinx.collections.immutable)
 
     // Logging
     implementation(libs.timber)

@@ -2,9 +2,8 @@ package com.creative.aiquiz.ui.launcher.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.creative.aiquiz.data.repo.audio.AudioManager
-import com.creative.aiquiz.data.service.config.RemoteConfigManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +21,7 @@ interface ISplashViewModel {
 
 class SplashViewModel(
     private val audioManager: AudioManager,
-    private val remoteConfigManager: RemoteConfigManager
+    private val dispatchers: QzDispatchers,
 ) : ViewModel(), ISplashViewModel {
 
     private val _loadingProgress = MutableStateFlow(0.0f)
@@ -36,7 +35,7 @@ class SplashViewModel(
     }
 
     private fun startLoading() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatchers.io) {
             _loadingProgress.value = 0.0f
 
             // Initialize audio manager during splash (preload all sounds)
@@ -64,8 +63,8 @@ class SplashViewModel(
             // Brief pause to show 100% completion
             delay(100)
 
-            audioManager.startBackgroundMusic()
-
+            // Always navigate to Menu - onboarding is now handled as overlay on Menu screen.
+            // Music starts in MenuViewModel.init, not here — splash stays silent.
             _navigationEvent.emit(SplashNavigationEvent.NavigateToMenu)
         }
     }

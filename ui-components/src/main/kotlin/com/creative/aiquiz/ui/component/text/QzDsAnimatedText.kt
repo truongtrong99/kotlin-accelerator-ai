@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,20 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.delay
-import timber.log.Timber
 import kotlin.random.Random
 
 private const val AllowedChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !?.,;:-_"
-
-private data class QzCharacterItem(
-    val char: Char,
-    val position: Int,
-    val textHash: Int
-) : Comparable<QzCharacterItem> {
-    override fun compareTo(other: QzCharacterItem): Int {
-        return char.compareTo(other.char)
-    }
-}
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -47,73 +35,6 @@ fun QzDsAnimatedText(
     allowedChars: String = AllowedChars,
     textContent: @Composable (Char) -> Unit
 ) {
-    // Current displayed text with rolling animation
-    var currentText by remember { mutableStateOf("") }
-
-    // Animate text changes character by character
-    LaunchedEffect(text) {
-        Timber.d("Animating text change to: $currentText | $text")
-        if (text == currentText) return@LaunchedEffect
-
-        // Ensure currentText has same length as target
-        if (currentText.length != text.length) {
-            currentText = " ".repeat(text.length)
-        }
-
-        val targetLength = text.length
-        val charArray = currentText.toCharArray()
-
-        // Calculate how many rolls each character needs
-        val rollsPerChar = List(targetLength) { index ->
-            if (charArray[index] == text[index]) {
-                0 // Already correct, no rolling needed
-            } else {
-                Random.nextInt(maxRollsPerChar / 2, maxRollsPerChar + 1)
-            }
-        }
-
-        // Animate each character position
-        val maxRolls = rollsPerChar.maxOrNull() ?: 0
-        var currentRoll = 0
-
-        while (currentRoll < maxRolls) {
-            for (index in charArray.indices) {
-                if (charArray[index] != text[index]) {
-                    if (currentRoll >= rollsPerChar[index]) {
-                        // Time to reveal the correct character
-                        charArray[index] = text[index]
-                    } else {
-                        // Roll to random character
-                        charArray[index] = if (text[index] == ' ') {
-                            ' ' // Don't roll spaces
-                        } else {
-                            allowedChars.random()
-                        }
-                    }
-                }
-            }
-
-            currentText = String(charArray)
-            currentRoll++
-
-            if (currentRoll < maxRolls) {
-                delay(rollDurationMillis)
-            }
-        }
-
-        // Ensure final text is correct
-        currentText = text
-    }
-
-    // Derive character list (derivedStateOf auto-tracks currentText and text)
-    val charactersList by remember {
-        derivedStateOf {
-            currentText.mapIndexed { index, c ->
-                QzCharacterItem(c, index, text.hashCode())
-            }
-        }
-    }
-
     val animationDuration = remember(rollDurationMillis) { (rollDurationMillis * 0.9).toInt() }
 
     Row(
@@ -121,26 +42,63 @@ fun QzDsAnimatedText(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-
-        charactersList.forEach { characterItem ->
-            key(characterItem.position) {
-                AnimatedContent(
-                    targetState = characterItem,
-                    transitionSpec = {
-                        val tweenSpec = tween<IntOffset>(durationMillis = animationDuration, easing = LinearEasing)
-                        if (targetState > initialState) {
-                            slideInVertically(animationSpec = tweenSpec) { -it }
-                                .togetherWith(slideOutVertically(animationSpec = tweenSpec) { it })
-                        } else {
-                            slideInVertically(animationSpec = tweenSpec) { it }
-                                .togetherWith(slideOutVertically(animationSpec = tweenSpec) { -it })
-                        }
-                    },
-                    label = "character_animation"
-                ) { animatedChar ->
-                    textContent(animatedChar.char)
-                }
+        for (position in text.indices) {
+            key(position) {
+                QzDsAnimatedCharSlot(
+                    targetChar = text[position],
+                    rollDurationMillis = rollDurationMillis,
+                    maxRollsPerChar = maxRollsPerChar,
+                    allowedChars = allowedChars,
+                    animationDuration = animationDuration,
+                    textContent = textContent
+                )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+private fun QzDsAnimatedCharSlot(
+    targetChar: Char,
+    rollDurationMillis: Long,
+    maxRollsPerChar: Int,
+    allowedChars: String,
+    animationDuration: Int,
+    textContent: @Composable (Char) -> Unit
+) {
+    var displayedChar by remember { mutableStateOf(' ') }
+
+    LaunchedEffect(targetChar) {
+        if (displayedChar == targetChar) return@LaunchedEffect
+
+        if (targetChar == ' ') {
+            displayedChar = ' '
+            return@LaunchedEffect
+        }
+
+        val rolls = Random.nextInt(maxRollsPerChar / 2, maxRollsPerChar + 1)
+        repeat(rolls) {
+            displayedChar = allowedChars.random()
+            delay(rollDurationMillis)
+        }
+        displayedChar = targetChar
+    }
+
+    AnimatedContent(
+        targetState = displayedChar,
+        transitionSpec = {
+            val tweenSpec = tween<IntOffset>(durationMillis = animationDuration, easing = LinearEasing)
+            if (targetState > initialState) {
+                slideInVertically(animationSpec = tweenSpec) { -it }
+                    .togetherWith(slideOutVertically(animationSpec = tweenSpec) { it })
+            } else {
+                slideInVertically(animationSpec = tweenSpec) { it }
+                    .togetherWith(slideOutVertically(animationSpec = tweenSpec) { -it })
+            }
+        },
+        label = "char_animation"
+    ) { char ->
+        textContent(char)
     }
 }

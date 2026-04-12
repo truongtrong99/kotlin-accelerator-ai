@@ -56,6 +56,9 @@ dependencies {
     // Timber logging
     implementation(libs.timber)
 
+    // RevenueCat
+    implementation(libs.revenuecat.purchases)
+
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

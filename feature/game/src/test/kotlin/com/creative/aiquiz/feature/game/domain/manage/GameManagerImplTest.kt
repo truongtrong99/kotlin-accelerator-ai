@@ -51,6 +51,11 @@ class GameManagerImplTest {
     private lateinit var mockDispatchers: QzDispatchers
     private lateinit var mockGameTimer: GameTimer
     private lateinit var mockUserProfileManager: UserProfileManager
+    private lateinit var mockGameHistoryRepository: com.creative.aiquiz.data.repo.history.GameHistoryRepository
+    private lateinit var mockSubscriptionManager: com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
+    private lateinit var mockPremiumGateConfig: com.creative.aiquiz.core.config.PremiumGateConfig
+    private lateinit var mockAchievementManager: com.creative.aiquiz.domain.manage.achievement.AchievementManager
+    private lateinit var mockDailyChallengeRepository: com.creative.aiquiz.data.repo.daily.DailyChallengeRepository
     private lateinit var sut: GameManagerImpl
     private val mockOverlayFlow = MutableStateFlow<UIOverlay>(UIOverlay.None)
 
@@ -64,6 +69,17 @@ class GameManagerImplTest {
         mockOverlayController = mockk(relaxed = true)
         mockGameTimer = mockk(relaxed = true)
         mockUserProfileManager = mockk(relaxed = true)
+        mockGameHistoryRepository = mockk(relaxed = true)
+        mockSubscriptionManager = mockk(relaxed = true) {
+            every { isPremium } returns MutableStateFlow(false)
+        }
+        mockPremiumGateConfig = mockk {
+            every { isEnabled } returns true  // Default: gate enabled for legacy tests
+        }
+        mockAchievementManager = mockk(relaxed = true) {
+            coEvery { checkAndUnlock(any()) } returns emptyList()
+        }
+        mockDailyChallengeRepository = mockk(relaxed = true)
 
         // Setup test dispatchers
         mockDispatchers = object : QzDispatchers {
@@ -80,7 +96,12 @@ class GameManagerImplTest {
             overlayController = mockOverlayController,
             dispatchers = mockDispatchers,
             gameTimer = mockGameTimer,
-            userProfileManager = mockUserProfileManager
+            userProfileManager = mockUserProfileManager,
+            gameHistoryRepository = mockGameHistoryRepository,
+            subscriptionManager = mockSubscriptionManager,
+            premiumGateConfig = mockPremiumGateConfig,
+            achievementManager = mockAchievementManager,
+            dailyChallengeRepository = mockDailyChallengeRepository
         )
     }
 

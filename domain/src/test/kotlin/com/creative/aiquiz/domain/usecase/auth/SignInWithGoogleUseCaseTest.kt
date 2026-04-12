@@ -2,6 +2,9 @@ package com.creative.aiquiz.domain.usecase.auth
 
 import android.content.Context
 import com.creative.aiquiz.data.service.auth.AuthService
+import com.creative.aiquiz.data.service.auth.AuthState
+import com.creative.aiquiz.data.service.auth.AuthUser
+import com.creative.aiquiz.data.service.sync.SyncManager
 import com.creative.aiquiz.secrets.SecretManager
 import com.creative.aiquiz.secrets.StaticSecretKey
 import io.mockk.coEvery
@@ -19,6 +22,7 @@ class SignInWithGoogleUseCaseTest {
 
     private lateinit var authService: AuthService
     private lateinit var secretManager: SecretManager
+    private lateinit var syncManager: SyncManager
     private lateinit var context: Context
     private lateinit var useCase: SignInWithGoogleUseCase
 
@@ -28,8 +32,9 @@ class SignInWithGoogleUseCaseTest {
     fun setUp() {
         authService = mockk(relaxed = true)
         secretManager = mockk(relaxed = true)
+        syncManager = mockk(relaxed = true)
         context = mockk(relaxed = true)
-        useCase = SignInWithGoogleUseCase(authService, secretManager)
+        useCase = SignInWithGoogleUseCase(authService, secretManager, syncManager)
 
         every { secretManager.getStaticSecret(StaticSecretKey.GOOGLE_OAUTH_CLIENT_ID) } returns testClientId
     }
@@ -119,5 +124,31 @@ class SignInWithGoogleUseCaseTest {
         useCase(context)
 
         coVerify { authService.signInWithGoogleCredential(context, "") }
+    }
+
+    @Test
+    fun `invoke syncs user profile on successful sign-in with authenticated state`() = runTest {
+        val authUser = AuthUser(
+            uid = "uid-123",
+            email = "test@gmail.com",
+            displayName = "John Doe",
+            photoUrl = "https://photo.url/avatar.jpg",
+            hasEmailProvider = false
+        )
+        coEvery { authService.signInWithGoogleCredential(any(), any()) } returns Result.success(Unit)
+        coEvery { authService.loadAuthState() } returns AuthState.Authenticated(authUser)
+
+        useCase(context)
+
+        coVerify { syncManager.syncUserProfile() }
+    }
+
+    @Test
+    fun `invoke does not sync profile on failed sign-in`() = runTest {
+        coEvery { authService.signInWithGoogleCredential(any(), any()) } returns Result.failure(RuntimeException("fail"))
+
+        useCase(context)
+
+        coVerify(exactly = 0) { syncManager.syncUserProfile() }
     }
 }

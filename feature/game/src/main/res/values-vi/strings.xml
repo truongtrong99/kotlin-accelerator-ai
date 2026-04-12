@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_assistant">Trợ Lý AI</string>
+    <string name="ai_explanations">Giải Thích AI</string>
+    <string name="audience_help">Hỏi Khán Giả</string>
+    <string name="back_to_menu">Về Menu</string>
+    <string name="congratulations">Chúc Mừng!</string>
+    <string name="money_ladder">Bậc Thưởng</string>
+    <string name="play_again">Chơi Lại</string>
+    <string name="share_result">Chia Sẻ Kết Quả</string>
+    <string name="understand">Đã Hiểu</string>
+    <string name="fifty_fifty">50:50</string>
+    <string name="walk_away">Rời Đi</string>
+    <string name="exit_game">Thoát Trò Chơi</string>
+    <string name="share_game_over">Tôi đã kiếm được %s trên AI Quiz! Bạn có thể vượt qua tôi không? 🏆</string>
+    <string name="share_victory">🏆 Tôi đã thắng %s trên AI Quiz! %s</string>
+    <string name="money_ladder_icon">Biểu tượng bậc thưởng</string>
+    <string name="exit_game_icon">Biểu tượng thoát trò chơi</string>
+    <string name="walk_away_icon">Biểu tượng rời đi</string>
+    <string name="money_icon">Biểu tượng tiền</string>
+    <string name="continue_icon">Biểu tượng tiếp tục</string>
+    <string name="audience_poll_icon">Biểu tượng bình chọn khán giả</string>
+    <string name="trophy_icon">Biểu tượng cúp</string>
+    <string name="correct_answer_icon">Biểu tượng đáp án đúng</string>
+    <string name="unlock_premium">Mở Khóa Premium</string>
+    <string name="daily_challenge_indicator">THỬ THÁCH HÀNG NGÀY</string>
+</resources>

@@ -1,15 +1,10 @@
 package com.creative.aiquiz.ui.component.text
 
-import timber.log.Timber
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
@@ -22,21 +17,24 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.delay
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.random.Random
-import androidx.compose.ui.unit.IntOffset
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun QzDsAnimatedMoneyCounter(
     modifier: Modifier = Modifier,
@@ -44,50 +42,13 @@ fun QzDsAnimatedMoneyCounter(
     currencySymbol: String = "$",
     thousandSeparator: Char = '.',
     showCurrencyAtEnd: Boolean = true,
-    stepDelayMillis: Long = 150L,
+    stepDelayMillis: Long = 200L,
+    animateFromZero: Boolean = true,
     textContent: @Composable (Char) -> Unit
 ) {
-    // Animated current amount with step delay
-    var currentAmount by remember { mutableLongStateOf(0) }
+    var currentAmount by remember { mutableLongStateOf(if (animateFromZero) 0L else amount) }
+    var isCountingUp by remember { mutableStateOf(true) }
 
-    // Animate amount changes with delay
-    LaunchedEffect(amount) {
-        Timber.d("Animating amount change from $currentAmount | $amount")
-        val diff = amount - currentAmount
-        if (diff == 0L) return@LaunchedEffect
-
-        val step = if (diff > 0) {
-            // Calculate step size (at least 1, scale based on difference)
-            maxOf(1L, diff / 6)
-        } else {
-            // For negative, scale down
-            minOf(-1L, diff / 6)
-        }
-
-        while (currentAmount != amount) {
-            val remaining = amount - currentAmount
-            currentAmount = if (abs(remaining) <= abs(step)) {
-                // Last step - jump to final value
-                amount
-            } else {
-                // Increment/decrement by step with small random jitter for visual effect
-                val jitterMagnitude = abs(step) / 10
-                val jitter = if (jitterMagnitude > 0) {
-                    Random.nextLong(-jitterMagnitude, jitterMagnitude + 1)
-                } else {
-                    0L
-                }
-                currentAmount + step + jitter
-            }
-            // Clamp to target if overshot (positive) or undershot (negative)
-            if ((step > 0 && currentAmount > amount) || (step < 0 && currentAmount < amount)) {
-                currentAmount = amount
-            }
-            delay(stepDelayMillis)
-        }
-    }
-
-    // Remember formatter to avoid recreation on every recomposition
     val formatter = remember(thousandSeparator) {
         val symbols = DecimalFormatSymbols(Locale.US).apply {
             groupingSeparator = thousandSeparator
@@ -95,66 +56,137 @@ fun QzDsAnimatedMoneyCounter(
         DecimalFormat("#,###", symbols)
     }
 
-    // Derive formatted digits list (derivedStateOf auto-tracks currentAmount and formatter)
-    val digitsList by remember {
-        derivedStateOf {
+    val digitsList : ImmutableList<Digit> by remember(formatter) {
+        derivedStateOf<ImmutableList<Digit>> {
             val absAmount = abs(currentAmount)
-            val formattedAmount = formatter.format(absAmount)
-            formattedAmount.mapIndexed { index, c -> Digit(c, absAmount, index) }
+            formatter.format(absAmount).mapIndexed { index, c ->
+                Digit(c, absAmount, index)
+            }.toPersistentList()
         }
     }
 
-    // Pre-compute animation duration to avoid recreation in transitionSpec
     val animationDuration = remember(stepDelayMillis) { (stepDelayMillis * 0.9).toInt() }
 
-    val isNegative = currentAmount < 0
+    val isNegative by remember { derivedStateOf { currentAmount < 0 } }
+
+    LaunchedEffect(amount) {
+        val diff = amount - currentAmount
+        if (diff == 0L) return@LaunchedEffect
+
+        isCountingUp = diff > 0
+
+        val step = if (diff > 0) maxOf(1L, diff / 6) else minOf(-1L, diff / 6)
+
+        while (currentAmount != amount) {
+            val remaining = amount - currentAmount
+            currentAmount = if (abs(remaining) <= abs(step)) {
+                amount
+            } else {
+                val jitterMagnitude = abs(step) / 10
+                val jitter = if (jitterMagnitude > 0) {
+                    Random.nextLong(-jitterMagnitude, jitterMagnitude + 1)
+                } else {
+                    0L
+                }
+                (currentAmount + step + jitter).let { next ->
+                    if (step > 0) next.coerceAtMost(amount) else next.coerceAtLeast(amount)
+                }
+            }
+            delay(stepDelayMillis)
+        }
+    }
 
     Row(
-        modifier = modifier.animateContentSize(),
+        modifier = modifier,
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Show minus sign for negative numbers
         if (isNegative) {
             textContent('-')
         }
 
-        // Show currency symbol at the beginning if not at end
         if (!showCurrencyAtEnd) {
-            currencySymbol.forEach { char ->
-                textContent(char)
-            }
+            currencySymbol.forEach { textContent(it) }
             textContent(' ')
         }
 
-        // Animate each character (digits and separators)
         digitsList.forEach { digit ->
             key(digit.place) {
-                AnimatedContent(
-                    targetState = digit,
-                    transitionSpec = {
-                        val tweenSpec = tween<IntOffset>(durationMillis = animationDuration, easing = LinearEasing)
-                        if (targetState > initialState) {
-                            slideInVertically(animationSpec = tweenSpec) { -it }
-                                .togetherWith(slideOutVertically(animationSpec = tweenSpec) { it })
-                        } else {
-                            slideInVertically(animationSpec = tweenSpec) { it }
-                                .togetherWith(slideOutVertically(animationSpec = tweenSpec) { -it })
-                        }
-                    },
-                    label = "money_digit_animation"
-                ) { animatedDigit ->
-                    textContent(animatedDigit.digitChar)
-                }
+                SlideDigitChar(
+                    targetDigit = digit,
+                    slideUp = isCountingUp,
+                    durationMillis = animationDuration,
+                    digitCount = digitsList.size,
+                    textContent = textContent
+                )
             }
         }
 
-        // Show currency symbol at the end if specified
         if (showCurrencyAtEnd) {
             textContent(' ')
-            currencySymbol.forEach { char ->
-                textContent(char)
+            currencySymbol.forEach { textContent(it) }
+        }
+    }
+}
+
+/**
+ * Animates a single digit character using graphicsLayer (draw-phase only).
+ * Two composables (entering + exiting) are always composed but clipped —
+ * animation runs entirely in the draw phase without triggering recomposition or re-layout.
+ */
+@Composable
+private fun SlideDigitChar(
+    targetDigit: Digit,
+    slideUp: Boolean,
+    durationMillis: Int,
+    digitCount: Int,
+    textContent: @Composable (Char) -> Unit
+) {
+    var enteringChar by remember { mutableStateOf(targetDigit.digitChar) }
+    var exitingChar by remember { mutableStateOf(targetDigit.digitChar) }
+    val progress = remember { Animatable(1f) }
+
+    // Stagger: rightmost digits (higher place) animate first, leftmost last
+    // Plus small random jitter for organic feel
+    val staggerDelay = remember(targetDigit.place, digitCount) {
+        val positionFromRight = digitCount - 1 - targetDigit.place
+        val baseDelay = positionFromRight * 25L
+        val jitter = Random.nextLong(0, 30)
+        baseDelay + jitter
+    }
+
+    val variedDuration = remember(durationMillis) {
+        durationMillis + Random.nextInt(-20, 30)
+    }
+
+    LaunchedEffect(targetDigit.digitChar) {
+        if (targetDigit.digitChar != enteringChar) {
+            exitingChar = enteringChar
+            enteringChar = targetDigit.digitChar
+            delay(staggerDelay)
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(variedDuration, easing = LinearEasing))
+        }
+    }
+
+    Box(Modifier.clipToBounds()) {
+        // Exiting char: center → off-screen
+        Box(
+            Modifier.graphicsLayer {
+                val dir = if (slideUp) 1f else -1f
+                translationY = progress.value * dir * size.height
             }
+        ) {
+            textContent(exitingChar)
+        }
+        // Entering char: off-screen → center
+        Box(
+            Modifier.graphicsLayer {
+                val dir = if (slideUp) 1f else -1f
+                translationY = (progress.value - 1f) * dir * size.height
+            }
+        ) {
+            textContent(enteringChar)
         }
     }
 }
@@ -239,4 +271,3 @@ private fun QzDsAnimatedMoneyCounterInteractivePreview() {
         }
     }
 }
-

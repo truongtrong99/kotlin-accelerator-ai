@@ -4,10 +4,16 @@ import com.creative.aiquiz.core.di.ScopeQualifier
 import com.creative.aiquiz.data.BuildConfig
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.local.LocalDataStoreManagerImpl
+import com.creative.aiquiz.data.repo.achievement.AchievementRepository
+import com.creative.aiquiz.data.repo.achievement.LocalAchievementRepository
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.SoundPoolAudioManager
+import com.creative.aiquiz.data.repo.daily.DailyChallengeRepository
+import com.creative.aiquiz.data.repo.daily.LocalDailyChallengeRepository
 import com.creative.aiquiz.data.repo.haptic.HapticManager
 import com.creative.aiquiz.data.repo.haptic.VibratorHapticManager
+import com.creative.aiquiz.data.repo.history.GameHistoryRepository
+import com.creative.aiquiz.data.repo.history.LocalGameHistoryRepository
 import com.creative.aiquiz.data.repo.leaderboard.LeaderboardRepository
 import com.creative.aiquiz.data.repo.leaderboard.LeaderboardRepositoryImpl
 import com.creative.aiquiz.data.repo.message.LocalTextContentRepositoryImpl
@@ -21,6 +27,8 @@ import com.creative.aiquiz.data.service.ai.provider.GeminiHintProvider
 import com.creative.aiquiz.data.service.ai.provider.LocalHintProvider
 import com.creative.aiquiz.data.service.auth.AuthService
 import com.creative.aiquiz.data.service.auth.AuthServiceSupabaseImpl
+import com.creative.aiquiz.data.service.subscription.RevenueCatSubscriptionService
+import com.creative.aiquiz.data.service.subscription.SubscriptionService
 import com.creative.aiquiz.data.service.sync.SyncManager
 import com.creative.aiquiz.data.service.sync.SyncManagerImpl
 import com.creative.aiquiz.data.service.user.UserService
@@ -98,7 +106,10 @@ val dataModule = module {
     // Local data storage
     single<LocalDataManager> { LocalDataStoreManagerImpl(androidApplication(),get()) }
 
+    single<GameHistoryRepository> { LocalGameHistoryRepository(androidApplication()) }
     single<QuestionRepository> { MockQuestionRepository(get()) }
+    single<DailyChallengeRepository> { LocalDailyChallengeRepository(androidApplication(), get(), get()) }
+    single<AchievementRepository> { LocalAchievementRepository(androidApplication()) }
     single<TextContentRepository> { LocalTextContentRepositoryImpl(get()) }
     single<LeaderboardRepository> { LeaderboardRepositoryImpl(get(), get()) }
     single<AudioManager> { SoundPoolAudioManager(androidApplication(), get(), get()) }
@@ -106,6 +117,7 @@ val dataModule = module {
 
     single<AuthService> { AuthServiceSupabaseImpl(get(), get()) }
     single<UserService> { UserServiceSupabaseImpl(get(), get()) }
+    single<SubscriptionService> { RevenueCatSubscriptionService() }
     single<SyncManager> { SyncManagerImpl(get(), get(), get(), get()) }
 
     // Firebase Analytics

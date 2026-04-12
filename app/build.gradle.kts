@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,17 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.aiquiz.jacoco)
 }
+
+val localProps = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) load(localFile.inputStream())
+}
+
+// Premium gate kill-switch. Default false — premium features hidden entirely.
+// Set `premium.gate.enabled=true` in local.properties to enable.
+val premiumGateEnabled = (localProps["premium.gate.enabled"] as? String)?.toBoolean() ?: false
+val dailyChallengeEnabled = (localProps["daily.challenge.enabled"] as? String)?.toBoolean() ?: false
+val revenuecatApiKey = localProps["revenuecat.api.key"] as? String ?: ""
 
 // App module uses 65% threshold (mostly UI wiring, navigation, DI glue)
 extra["jacocoMinCoverage"] = "0.65"
@@ -17,8 +30,7 @@ android {
     dynamicFeatures += setOf(
         ":feature:game",
         ":feature:menu",
-        ":feature:leaderboard",
-        ":feature:settings"
+        ":feature:paywall"
     )
 
     signingConfigs {
@@ -43,14 +55,22 @@ android {
     buildTypes {
         debug {
             enableUnitTestCoverage = true
-            // 30 seconds delay for testing notifications
+            buildConfigField("String", "REVENUECAT_API_KEY",
+                "\"$revenuecatApiKey\"")
+            buildConfigField("boolean", "PREMIUM_GATE_ENABLED", "$premiumGateEnabled")
+            buildConfigField("boolean", "DAILY_CHALLENGE_ENABLED", "$dailyChallengeEnabled")
         }
         release {
+            buildConfigField("String", "REVENUECAT_API_KEY",
+                "\"$revenuecatApiKey\"")
+            buildConfigField("boolean", "PREMIUM_GATE_ENABLED", "$premiumGateEnabled")
+            buildConfigField("boolean", "DAILY_CHALLENGE_ENABLED", "$dailyChallengeEnabled")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Only apply signing if credentials are available
-            if (System.getenv("KEYSTORE_PASSWORD") != null) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (System.getenv("KEYSTORE_PASSWORD") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
         }
     }
@@ -107,6 +127,9 @@ dependencies {
     implementation(libs.haze.materials)
 
     implementation(libs.compose.slidetounlock)
+
+    // RevenueCat (needed in App.kt for Purchases.configure)
+    implementation(libs.revenuecat.purchases)
     
     // Timber for logging
     implementation(libs.timber)

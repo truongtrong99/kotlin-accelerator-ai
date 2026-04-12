@@ -25,7 +25,7 @@ internal fun QzdsVerifyOtpFields(
     onOtpCodeChange: (String) -> Unit,
     resetEmail: String,
     textFieldColors: TextFieldColors,
-    isLoading: Boolean,
+    isLoading: Boolean = false,
     onVerify: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current

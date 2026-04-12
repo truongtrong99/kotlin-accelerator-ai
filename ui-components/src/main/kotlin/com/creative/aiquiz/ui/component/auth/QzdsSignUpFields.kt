@@ -13,9 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
@@ -29,7 +31,7 @@ internal fun QzdsSignUpFields(
     confirmPassword: String,
     onConfirmPasswordChange: (String) -> Unit,
     textFieldColors: TextFieldColors,
-    isLoading: Boolean,
+    isLoading: Boolean = false,
     onSignUp: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
@@ -81,7 +83,7 @@ internal fun QzdsSignUpFields(
         OutlinedTextField(
             value = confirmPassword,
             onValueChange = onConfirmPasswordChange,
-            label = { Text("Confirm Password", style = QzdsTheme.typography.caption1) },
+            label = { Text(stringResource(R.string.confirm_password), style = QzdsTheme.typography.caption1) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),

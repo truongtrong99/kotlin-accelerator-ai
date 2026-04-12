@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
-import com.creative.aiquiz.data.config.LevelConfig
+import com.creative.aiquiz.core.config.LevelConfig
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
@@ -80,7 +80,7 @@ fun QzdsLinearProgress(
         targetValue = if (progressBarState == ProgressBarState.MILESTONE) 0.7f else 1f,
         animationSpec = if (progressBarState == ProgressBarState.MILESTONE) {
             infiniteRepeatable(
-                animation = tween(QzdsPrimitiveMotion.Slow, easing = LinearEasing),
+                animation = tween(QzdsPrimitiveMotion.SLOW, easing = LinearEasing),
                 repeatMode = RepeatMode.Reverse
             )
         } else {

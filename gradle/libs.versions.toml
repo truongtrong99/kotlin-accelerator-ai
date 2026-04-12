@@ -31,6 +31,7 @@ composeBom = "2026.01.00"
 uiTextGoogleFonts = "1.10.1"
 material3 = "1.4.0"
 slidetounlock = "1.0.2"
+revenuecat = "9.28.1"
 splashscreen = "1.2.0"
 
 [libraries]
@@ -61,6 +62,9 @@ androidx-material3 = { group = "androidx.compose.material3", name = "material3",
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 
 compose-slidetounlock = { module = "com.revenuecat.purchases:slide-to-unlock", version.ref = "slidetounlock" }
+
+# RevenueCat Purchases SDK
+revenuecat-purchases = { module = "com.revenuecat.purchases:purchases", version.ref = "revenuecat" }
 
 # DataStore for persistent storage
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }

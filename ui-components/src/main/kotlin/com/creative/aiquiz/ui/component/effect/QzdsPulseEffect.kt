@@ -30,7 +30,7 @@ fun Modifier.qzdsPulse(
         targetValue = 1f + config.scaleRange,
         animationSpec = infiniteRepeatable(
             animation = androidx.compose.animation.core.tween(
-                durationMillis = QzdsPrimitiveMotion.Long,
+                durationMillis = QzdsPrimitiveMotion.LONG,
                 easing = QzdsPrimitiveMotion.EaseStandard,
             ),
             repeatMode = RepeatMode.Reverse,
@@ -43,7 +43,7 @@ fun Modifier.qzdsPulse(
         targetValue = 1f - config.alphaRange,
         animationSpec = infiniteRepeatable(
             animation = androidx.compose.animation.core.tween(
-                durationMillis = QzdsPrimitiveMotion.Long,
+                durationMillis = QzdsPrimitiveMotion.LONG,
                 easing = QzdsPrimitiveMotion.EaseStandard,
             ),
             repeatMode = RepeatMode.Reverse,

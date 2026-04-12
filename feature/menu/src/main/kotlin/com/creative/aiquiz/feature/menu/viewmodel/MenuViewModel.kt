@@ -3,28 +3,34 @@ package com.creative.aiquiz.feature.menu.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.creative.aiquiz.core.util.toMoneyDisplay
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.audio.AudioType
 import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
 import com.creative.aiquiz.data.service.analytics.AnalyticsManager
+import com.creative.aiquiz.data.service.auth.AuthService
 import com.creative.aiquiz.data.service.auth.AuthState
+import com.creative.aiquiz.domain.manage.user.UserProfile
+import com.creative.aiquiz.domain.manage.user.UserProfileManager
 import com.creative.aiquiz.domain.usecase.auth.EmailCredentials
 import com.creative.aiquiz.domain.usecase.auth.RecoveryOtpCredentials
 import com.creative.aiquiz.domain.usecase.auth.ResetPasswordUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignInWithEmailUseCase
-import com.creative.aiquiz.domain.usecase.auth.UpdatePasswordUseCase
-import com.creative.aiquiz.domain.usecase.auth.VerifyRecoveryOtpUseCase
-import com.creative.aiquiz.domain.usecase.auth.mapAuthError
 import com.creative.aiquiz.domain.usecase.auth.SignInWithGoogleUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignOutUseCase
 import com.creative.aiquiz.domain.usecase.auth.SignUpWithEmailUseCase
-import com.creative.aiquiz.ui.component.auth.EmailAuthMode
-import com.creative.aiquiz.domain.usecase.profile.ObserveUserProfileUseCase
-import com.creative.aiquiz.domain.usecase.profile.SyncUserProfileUseCase
-import com.creative.aiquiz.domain.usecase.state.ObserveAuthStateUseCase
-import com.creative.aiquiz.feature.menu.screen.MenuAuthStatus
+import com.creative.aiquiz.domain.usecase.auth.UpdatePasswordUseCase
+import com.creative.aiquiz.domain.usecase.auth.VerifyRecoveryOtpUseCase
+import com.creative.aiquiz.domain.usecase.auth.mapAuthError
+import com.creative.aiquiz.feature.menu.screen.MenuContentUiState
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
-import com.creative.aiquiz.feature.menu.screen.MenuUiState
+import com.creative.aiquiz.feature.menu.viewmodel.delegate.MenuDialogQueueController
+import com.creative.aiquiz.ui.component.auth.EmailAuthMode
+import com.creative.aiquiz.ui.component.menu.MenuUserPanelUiState
+import com.creative.aiquiz.ui.component.menu.TotalEarnedRewardUiState
+import com.creative.aiquiz.ui.component.menu.TotalGamePlayedUiState
+import com.creative.aiquiz.ui.component.menu.UserProfileTier
+import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -32,8 +38,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -45,69 +53,80 @@ class MenuViewModel(
     private val verifyRecoveryOtpUseCase: VerifyRecoveryOtpUseCase,
     private val updatePasswordUseCase: UpdatePasswordUseCase,
     private val signOutUseCase: SignOutUseCase,
-    observeUserProfileUseCase: ObserveUserProfileUseCase,
-    observeAuthStateUseCase: ObserveAuthStateUseCase,
-    private val syncUserProfileUseCase: SyncUserProfileUseCase,
+    userProfileManager: UserProfileManager,
+    authService: AuthService,
     private val audioManager: AudioManager,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel(), IMenuViewModel {
 
     companion object {
         private const val TAG = "MenuViewModel"
+        private val EMAIL_PATTERN = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     }
+
+    private val dialogController = MenuDialogQueueController()
+
+    private val bizDataFlow = combine(
+        userProfileManager.userProfile,
+        authService.authState,
+    ) { profile, auth ->
+        MenuBizData(authState = auth, userProfile = profile)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuBizData())
+
+    private val _isMenuLoading = MutableStateFlow(false)
+
+    private val _menuUiEvents = MutableSharedFlow<MenuUiEvent>()
+    override val menuUiEvents: SharedFlow<MenuUiEvent> = _menuUiEvents.asSharedFlow()
 
     init {
         viewModelScope.launch {
-            observeAuthStateUseCase(Unit).collect {
-                if (it is AuthState.Authenticated) {
-                    Timber.tag(TAG).d("init: Authenticated - syncing user profile")
-                    syncUserProfileUseCase(Unit)
-                }
-            }
+            audioManager.startBackgroundMusic(AudioType.BackgroundMusic.MenuMusic)
         }
     }
 
-    private val _isLoading = MutableStateFlow(false)
-    private val _dialogState = MutableStateFlow<MenuDialogState>(MenuDialogState.None)
-    private val _menuUiEvents = MutableSharedFlow<MenuUiEvent>()
-
-    private val _isEmailAuthenticated = observeAuthStateUseCase(Unit).map { authState ->
-        authState is AuthState.Authenticated && authState.user.hasEmailProvider
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    override val menuUiState: StateFlow<MenuUiState> = combine(
-        observeUserProfileUseCase(Unit),
-        observeAuthStateUseCase(Unit),
-        _isLoading,
-        _dialogState,
-        _isEmailAuthenticated
-    ) { profile, auth, loading, dialogState, isEmailAuth ->
-        Timber.tag(TAG).d("menuUiState: Combining state - profile: $profile, auth: $auth, loading: $loading, dialogState: $dialogState")
-        MenuUiState(
-            userProfile = profile,
-            authStatus = auth.toMenuAuthStatus(),
-            isEmailAuthenticated = isEmailAuth,
-            dialogState = dialogState,
-            isLoading = loading,
+    override val contentState: StateFlow<MenuContentUiState> = combine(
+        bizDataFlow, _isMenuLoading
+    ) { biz, isLoading ->
+        MenuContentUiState(
+            userPanelUiState = biz.userProfile.toMenuUserPanelUiState(),
+            isLoading = isLoading,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuUiState.empty)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuContentUiState.empty)
 
-    override val menuUiEvents: SharedFlow<MenuUiEvent> = _menuUiEvents.asSharedFlow()
+    override val dialogState: StateFlow<MenuDialogState> = dialogController.queue.map { queue ->
+        queue.firstOrNull() ?: MenuDialogState.None
+    }.distinctUntilChanged().stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuDialogState.None
+    )
 
     override fun startNewGame() = withButtonClick {
-        _menuUiEvents.emit(MenuUiEvent.NavigateToGame)
+        startGameWithCategory(null)
+    }
+
+    override fun startGameWithCategory(category: String?) {
+        viewModelScope.launch {
+            dismissCurrentDialog()
+            _menuUiEvents.emit(MenuUiEvent.NavigateToGame(category = category, isPractice = false))
+        }
+    }
+
+    override fun startPracticeWithCategory(category: String?) {
+        viewModelScope.launch {
+            dismissCurrentDialog()
+            _menuUiEvents.emit(MenuUiEvent.NavigateToGame(category = category, isPractice = true))
+        }
     }
 
     override fun navigateToSettings() = withButtonClick {
-        _menuUiEvents.emit(MenuUiEvent.NavigateToSettings)
+        enqueueDialog(MenuDialogState.Settings)
     }
 
     override fun navigateToLeaderboard() = withButtonClick {
-        _menuUiEvents.emit(MenuUiEvent.NavigateToLeaderboard)
+        enqueueDialog(MenuDialogState.Leaderboard)
     }
 
     override fun signIn(context: Context) = viewModelScope.launch {
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             signInWithGoogleUseCase(context).fold(
@@ -117,7 +136,7 @@ class MenuViewModel(
                         AnalyticsEvent.SIGN_IN,
                         mapOf(AnalyticsEvent.Param.AUTH_PROVIDER to "google")
                     )
-                    dismissDialog()
+                    dismissCurrentDialog()
                     _menuUiEvents.emit(MenuUiEvent.Message("Signed in successfully"))
                 },
                 { e ->
@@ -126,12 +145,12 @@ class MenuViewModel(
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
     override fun signOut() = viewModelScope.launch {
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             runCatching {
@@ -142,7 +161,7 @@ class MenuViewModel(
                     Timber.tag(TAG).d("signOut: Successfully signed out and reset profile")
                     analyticsManager.logEvent(AnalyticsEvent.SIGN_OUT)
                     _menuUiEvents.emit(MenuUiEvent.Message("Signed out successfully"))
-                    dismissDialog()
+                    dismissCurrentDialog()
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "signOut: Sign-out failed")
@@ -150,42 +169,35 @@ class MenuViewModel(
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
-    override fun showAuthDialog() {
-        _dialogState.value = MenuDialogState.Auth
-    }
-
-    override fun dismissAuthDialog() = dismissDialog()
-
-    override fun showSignOutConfirmDialog() {
-        _dialogState.value = MenuDialogState.SignOutConfirm
-    }
-
-    override fun dismissSignOutConfirmDialog() = dismissDialog()
-
-    override fun showEmailAuthDialog() {
-        _dialogState.value = MenuDialogState.EmailAuth()
+    override fun onAuthAction() {
+        when (bizDataFlow.value.authState) {
+            is AuthState.Guest -> showAuthDialog()
+            is AuthState.Authenticated -> showSignOutConfirmDialog()
+        }
     }
 
     override fun signInWithEmail(email: String, password: String) = viewModelScope.launch {
-        if (email.isBlank() || password.isBlank()) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_IN,
-                errorMessage = "Please fill in all fields"
+        if (!isValidEmail(email)) {
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_IN, errorMessage = "Please enter a valid email"
+                )
             )
             return@launch
         }
-        if (!email.contains("@")) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_IN,
-                errorMessage = "Please enter a valid email"
+        if (password.isBlank()) {
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_IN, errorMessage = "Please enter your password"
+                )
             )
             return@launch
         }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             signInWithEmailUseCase(EmailCredentials(email, password)).fold(
@@ -195,52 +207,57 @@ class MenuViewModel(
                         AnalyticsEvent.SIGN_IN,
                         mapOf(AnalyticsEvent.Param.AUTH_PROVIDER to "email")
                     )
-                    dismissDialog()
+                    dismissCurrentDialog()
                     _menuUiEvents.emit(MenuUiEvent.Message("Signed in successfully"))
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "signInWithEmail: Sign-in failed")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.SIGN_IN,
-                        errorMessage = mapAuthError(e)
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.SIGN_IN, errorMessage = mapAuthError(e)
+                        )
                     )
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
     override fun signUpWithEmail(email: String, password: String, confirmPassword: String) = viewModelScope.launch {
-        if (email.isBlank() || password.isBlank()) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_UP,
-                errorMessage = "Please fill in all fields"
+        if (!isValidEmail(email)) {
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_UP, errorMessage = "Please enter a valid email"
+                )
             )
             return@launch
         }
-        if (!email.contains("@")) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_UP,
-                errorMessage = "Please enter a valid email"
+        if (password.isBlank()) {
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_UP, errorMessage = "Please enter your password"
+                )
             )
             return@launch
         }
         if (password.length < 6) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_UP,
-                errorMessage = "Password must be at least 6 characters"
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_UP, errorMessage = "Password must be at least 6 characters"
+                )
             )
             return@launch
         }
         if (password != confirmPassword) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.SIGN_UP,
-                errorMessage = "Passwords do not match"
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.SIGN_UP, errorMessage = "Passwords do not match"
+                )
             )
             return@launch
         }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             signUpWithEmailUseCase(EmailCredentials(email, password)).fold(
@@ -250,198 +267,203 @@ class MenuViewModel(
                         AnalyticsEvent.SIGN_UP,
                         mapOf(AnalyticsEvent.Param.AUTH_PROVIDER to "email")
                     )
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.SIGN_IN,
-                        successMessage = "Account created! Please check your email to verify, then sign in."
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.SIGN_IN,
+                            successMessage = "Account created! Please check your email to verify, then sign in."
+                        )
                     )
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "signUpWithEmail: Sign-up failed")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.SIGN_UP,
-                        errorMessage = mapAuthError(e)
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.SIGN_UP, errorMessage = mapAuthError(e)
+                        )
                     )
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
     override fun resetPassword(email: String) = viewModelScope.launch {
-        if (email.isBlank()) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.FORGOT_PASSWORD,
-                errorMessage = "Please enter your email"
+        if (!isValidEmail(email)) {
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.FORGOT_PASSWORD, errorMessage = "Please enter a valid email"
+                )
             )
             return@launch
         }
-        if (!email.contains("@")) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.FORGOT_PASSWORD,
-                errorMessage = "Please enter a valid email"
-            )
-            return@launch
-        }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             resetPasswordUseCase(email).fold(
                 {
                     Timber.tag(TAG).d("resetPassword: OTP sent to email")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.VERIFY_OTP,
-                        successMessage = "Verification code sent to your email",
-
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.VERIFY_OTP,
+                            successMessage = "Verification code sent to your email"
+                        )
                     )
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "resetPassword: Reset failed")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.FORGOT_PASSWORD,
-                        errorMessage = mapAuthError(e)
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.FORGOT_PASSWORD, errorMessage = mapAuthError(e)
+                        )
                     )
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
     override fun verifyRecoveryOtp(email: String, token: String) = viewModelScope.launch {
         if (token.isBlank()) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.VERIFY_OTP,
-                errorMessage = "Please enter the verification code",
-
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.VERIFY_OTP, errorMessage = "Please enter the verification code"
+                )
             )
             return@launch
         }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             verifyRecoveryOtpUseCase(RecoveryOtpCredentials(email, token)).fold(
                 {
                     Timber.tag(TAG).d("verifyRecoveryOtp: OTP verified")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.RESET_PASSWORD,
-                        successMessage = "Code verified! Set your new password",
-
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.RESET_PASSWORD,
+                            successMessage = "Code verified! Set your new password"
+                        )
                     )
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "verifyRecoveryOtp: Verification failed")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.VERIFY_OTP,
-                        errorMessage = mapAuthError(e),
-
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.VERIFY_OTP, errorMessage = mapAuthError(e)
+                        )
                     )
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
     override fun resetPasswordAfterOtp(email: String, newPassword: String, confirmPassword: String) = viewModelScope.launch {
         if (newPassword.isBlank()) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.RESET_PASSWORD,
-                errorMessage = "Please enter a new password",
-
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.RESET_PASSWORD, errorMessage = "Please enter a new password"
+                )
             )
             return@launch
         }
         if (newPassword.length < 6) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.RESET_PASSWORD,
-                errorMessage = "Password must be at least 6 characters",
-
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.RESET_PASSWORD, errorMessage = "Password must be at least 6 characters"
+                )
             )
             return@launch
         }
         if (newPassword != confirmPassword) {
-            _dialogState.value = MenuDialogState.EmailAuth(
-                mode = EmailAuthMode.RESET_PASSWORD,
-                errorMessage = "Passwords do not match",
-
+            updateCurrentDialog(
+                MenuDialogState.EmailAuth(
+                    mode = EmailAuthMode.RESET_PASSWORD, errorMessage = "Passwords do not match"
+                )
             )
             return@launch
         }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             updatePasswordUseCase(newPassword).fold(
                 {
                     Timber.tag(TAG).d("resetPasswordAfterOtp: Password updated")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.SIGN_IN,
-                        successMessage = "Password reset successfully! Please sign in."
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.SIGN_IN,
+                            successMessage = "Password reset successfully! Please sign in."
+                        )
                     )
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "resetPasswordAfterOtp: Update failed")
-                    _dialogState.value = MenuDialogState.EmailAuth(
-                        mode = EmailAuthMode.RESET_PASSWORD,
-                        errorMessage = mapAuthError(e),
-
+                    updateCurrentDialog(
+                        MenuDialogState.EmailAuth(
+                            mode = EmailAuthMode.RESET_PASSWORD, errorMessage = mapAuthError(e)
+                        )
                     )
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
-    }
-
-    override fun changeEmailAuthMode(mode: EmailAuthMode) {
-        _dialogState.value = MenuDialogState.EmailAuth(mode = mode)
-    }
-
-    override fun dismissEmailAuthDialog() = dismissDialog()
-
-    // ============================================================
-    // Update Password
-    // ============================================================
-
-    override fun showUpdatePasswordDialog() {
-        _dialogState.value = MenuDialogState.UpdatePassword()
-    }
-
-    override fun dismissUpdatePasswordDialog() {
-        dismissDialog()
     }
 
     override fun updatePassword(newPassword: String, confirmPassword: String) = viewModelScope.launch {
         if (newPassword != confirmPassword) {
-            _dialogState.value = MenuDialogState.UpdatePassword(errorMessage = "Passwords do not match")
+            updateCurrentDialog(MenuDialogState.UpdatePassword(errorMessage = "Passwords do not match"))
             return@launch
         }
         if (newPassword.length < 6) {
-            _dialogState.value = MenuDialogState.UpdatePassword(errorMessage = "Password must be at least 6 characters")
+            updateCurrentDialog(MenuDialogState.UpdatePassword(errorMessage = "Password must be at least 6 characters"))
             return@launch
         }
-        _isLoading.value = true
+        setAuthLoading(true)
         try {
             audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
             updatePasswordUseCase(newPassword).fold(
                 {
                     Timber.tag(TAG).d("updatePassword: Password updated")
-                    dismissUpdatePasswordDialog()
+                    dismissCurrentDialog()
                     _menuUiEvents.emit(MenuUiEvent.Message("Password updated successfully"))
                 },
                 { e ->
                     Timber.tag(TAG).e(e, "updatePassword: Update failed")
-                    _dialogState.value = MenuDialogState.UpdatePassword(errorMessage = mapAuthError(e))
+                    updateCurrentDialog(MenuDialogState.UpdatePassword(errorMessage = mapAuthError(e)))
                 }
             )
         } finally {
-            _isLoading.value = false
+            setAuthLoading(false)
         }
     }
 
-    private fun dismissDialog() {
-        _dialogState.value = MenuDialogState.None
+    override fun showAuthDialog() = enqueueDialog(MenuDialogState.Auth)
+    override fun showEmailAuthDialog() = enqueueDialog(MenuDialogState.EmailAuth())
+    override fun showSignOutConfirmDialog() = enqueueDialog(
+        MenuDialogState.SignOutConfirm(
+        isAuthEmailProvider = bizDataFlow.value.authState.let {
+            it is AuthState.Authenticated && it.user.hasEmailProvider
+        }
+    ))
+
+    override fun showUpdatePasswordDialog() = enqueueDialog(MenuDialogState.UpdatePassword())
+    override fun changeEmailAuthMode(mode: EmailAuthMode) =
+        updateCurrentDialog(MenuDialogState.EmailAuth(mode = mode))
+
+    override fun dismissCurrentDialog() = dialogController.dismissCurrent()
+
+    private fun enqueueDialog(dialog: MenuDialogState) = dialogController.enqueue(dialog)
+    private fun updateCurrentDialog(dialog: MenuDialogState) = dialogController.updateCurrent(dialog)
+
+    private fun setAuthLoading(loading: Boolean) {
+        _isMenuLoading.update { loading }
     }
+
+    private fun isValidEmail(email: String): Boolean =
+        email.isNotBlank() && EMAIL_PATTERN.matches(email)
 
     private inline fun withButtonClick(crossinline block: suspend () -> Unit) = viewModelScope.launch {
         audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
@@ -449,7 +471,19 @@ class MenuViewModel(
     }
 }
 
-private fun AuthState.toMenuAuthStatus(): MenuAuthStatus = when (this) {
-    is AuthState.Guest -> MenuAuthStatus.GUEST
-    is AuthState.Authenticated -> MenuAuthStatus.AUTHENTICATED
-}
+private fun UserProfile.toMenuUserPanelUiState() = MenuUserPanelUiState(
+    userProfile = UserProfileUiState(
+        name = name,
+        level = level,
+        avatarUrl = avatarUrl,
+        tier = UserProfileTier.MY_PROFILE,
+        percentile = percentage,
+        totalMoney = totalMoneyWon.toMoneyDisplay(),
+        badgeType = rank.badgeType
+    ),
+    totalReward = TotalEarnedRewardUiState(moneyAmount = totalMoneyWon),
+    totalGamesPlayed = TotalGamePlayedUiState(
+        gamesPlayed = totalGamesPlayed.toInt(),
+        questionCount = totalQuestionCount.toInt(),
+    )
+)

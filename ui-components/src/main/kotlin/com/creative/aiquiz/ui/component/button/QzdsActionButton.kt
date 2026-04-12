@@ -2,7 +2,6 @@ package com.creative.aiquiz.ui.component.button
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +18,7 @@ import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.ui.component.effect.qzdsBounceClick
 
 @Composable
 fun QzdsActionButton(
@@ -41,7 +41,7 @@ fun QzdsActionButton(
             )
             .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveShape.Full)
             .clip(QzdsPrimitiveShape.Full)
-            .clickable { onClick() }
+            .qzdsBounceClick(onClick = onClick)
     ) {
         AsyncImage(iconRes, contentDescription, Modifier.align(Alignment.Center).size(QzdsPrimitiveIconSize.Md))
     }

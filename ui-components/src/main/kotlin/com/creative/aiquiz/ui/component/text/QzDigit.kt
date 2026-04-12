@@ -1,5 +1,8 @@
 package com.creative.aiquiz.ui.component.text
 
+import androidx.compose.runtime.Stable
+
+@Stable
 data class Digit(val digitChar: Char, val fullNumber: Long, val place: Int) {
     override fun equals(other: Any?): Boolean {
         return when (other) {

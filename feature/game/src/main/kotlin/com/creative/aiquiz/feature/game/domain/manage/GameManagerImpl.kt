@@ -1,6 +1,14 @@
 package com.creative.aiquiz.feature.game.domain.manage
 
+import com.creative.aiquiz.core.config.PremiumGateConfig
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
+import com.creative.aiquiz.data.repo.daily.DailyChallengeRepository
+import com.creative.aiquiz.data.repo.history.GameHistoryEntry
+import com.creative.aiquiz.data.repo.history.GameHistoryRepository
+import com.creative.aiquiz.domain.manage.achievement.AchievementDefinition
+import com.creative.aiquiz.domain.manage.achievement.AchievementManager
+import com.creative.aiquiz.domain.manage.achievement.GameResult
+import com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
 import com.creative.aiquiz.domain.manage.user.UserProfileManager
 import com.creative.aiquiz.feature.game.domain.lifeline.LifelineHelper
 import com.creative.aiquiz.feature.game.domain.lifeline.LifelineState
@@ -12,11 +20,16 @@ import com.creative.aiquiz.feature.game.domain.util.GameTimer
 import com.creative.aiquiz.feature.game.domain.util.MoneyCalculator
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.UUID
@@ -28,7 +41,12 @@ class GameManagerImpl(
     private val overlayController: OverlayController,
     private val dispatchers: QzDispatchers,
     private val gameTimer: GameTimer,
-    private val userProfileManager: UserProfileManager
+    private val userProfileManager: UserProfileManager,
+    private val gameHistoryRepository: GameHistoryRepository,
+    private val subscriptionManager: SubscriptionManager,
+    private val premiumGateConfig: PremiumGateConfig,
+    private val achievementManager: AchievementManager,
+    private val dailyChallengeRepository: DailyChallengeRepository
 ) : GameManager {
 
     companion object {
@@ -37,12 +55,22 @@ class GameManagerImpl(
     }
 
     private var currentConfig: GameConfig = GameConfig.Default
+    private var gameStartTimeMs: Long = 0L
+    var isPracticeMode: Boolean = false
 
+    // Effective premium state: true when gate disabled (bypass upsell)
+    // OR when subscription genuinely active.
+    val isPremium: Boolean
+        get() = !premiumGateConfig.isEnabled || subscriptionManager.isPremium.value
+
+    private val answerMutex = Mutex()
     private val _gamePhase = MutableStateFlow<GamePhase>(GamePhase.NotStarted)
     private val _sessionData = MutableStateFlow(SessionData.empty())
     private val _timerData = MutableStateFlow(TimerData.empty())
+    private val _achievementEvents = MutableSharedFlow<List<AchievementDefinition>>()
 
     override val timerData: Flow<TimerData> = _timerData.asStateFlow()
+    override val achievementEvents: SharedFlow<List<AchievementDefinition>> = _achievementEvents.asSharedFlow()
 
     override val currentSession: Flow<CurrentGameSession> = combine(
         _gamePhase,
@@ -58,7 +86,8 @@ class GameManagerImpl(
             guaranteedAmount = session.guaranteedAmount,
             gamePhase = phase,
             uiOverlay = overlay,
-            watchAdCount = session.watchAdCount
+            watchAdCount = session.watchAdCount,
+            isDailyChallenge = session.isDailyChallenge
         )
     }
 
@@ -66,6 +95,40 @@ class GameManagerImpl(
         resetGameInternal()
         loadNewGame(GameConfig.Default)
         startGameInternal()
+    }
+
+    override suspend fun startDailyChallenge() {
+        resetGameInternal()
+        loadDailyGame()
+        startGameInternal()
+    }
+
+    private suspend fun loadDailyGame() = withContext(dispatchers.io) {
+        val seed = java.time.LocalDate.now().toEpochDay().toInt()
+        val config = GameConfig.Default
+        currentConfig = config
+
+        val questions = questionRepository.getQuestionsBySeed(
+            seed = seed,
+            questionsPerDifficulty = config.questionsPerDifficulty
+        )
+
+        _sessionData.update {
+            SessionData(
+                sessionId = UUID.randomUUID().toString(),
+                questions = questions,
+                currentQuestionIndex = 0,
+                availableLifelines = config.enabledLifelines.map { type ->
+                    LifelineState(type = type, isUsed = false, isAvailable = true)
+                },
+                moneyEarned = 0L,
+                guaranteedAmount = 0L,
+                watchAdCount = config.watchAdCount,
+                isDailyChallenge = true
+            )
+        }
+        transitionPhase(GamePhase.Loaded)
+        Timber.tag(TAG).d("loadDailyGame: completed with %d questions (seed=%d)", questions.size, seed)
     }
 
     fun resetGameInternal() {
@@ -106,6 +169,7 @@ class GameManagerImpl(
         Timber.tag(TAG).d("startGameInternal")
         require(_sessionData.value.isInitialized()) { "No loaded game session" }
 
+        gameStartTimeMs = System.currentTimeMillis()
         transitionPhase(GamePhase.Playing)
         _timerData.update {
             TimerData(
@@ -131,23 +195,82 @@ class GameManagerImpl(
             else -> session.guaranteedAmount
         }
 
+        val questionsCorrect = when (session.gamePhase) {
+            is GamePhase.Victory -> {
+                val answeredAll = session.currentQuestionIndex >= session.questions.size - 1
+                if (answeredAll) session.questions.size else session.currentQuestionIndex
+            }
+            else -> session.currentQuestionIndex
+        }
+
         Timber.tag(TAG).i(
-            "recordGameEnded: phase=%s money=%d questions=%d",
-            session.gamePhase::class.simpleName, moneyWon, session.currentQuestionIndex + 1
+            "recordGameEnded: phase=%s money=%d correct=%d/%d practice=%b",
+            session.gamePhase::class.simpleName, moneyWon, questionsCorrect, session.questions.size, isPracticeMode
         )
-        userProfileManager.addGameStats(
-            moneyWon = moneyWon,
-            questionCount = session.currentQuestionIndex + 1L
-        )
+
+        // Skip stats and history recording in practice mode
+        if (!isPracticeMode) {
+            userProfileManager.addGameStats(
+                moneyWon = moneyWon,
+                questionCount = session.currentQuestionIndex + 1L
+            )
+
+            val mostCommonCategory = session.questions
+                .groupBy { it.category }
+                .maxByOrNull { it.value.size }?.key ?: ""
+
+            gameHistoryRepository.addEntry(
+                GameHistoryEntry(
+                    id = UUID.randomUUID().toString(),
+                    moneyEarned = moneyWon,
+                    questionsCorrect = questionsCorrect,
+                    totalQuestions = session.questions.size,
+                    isVictory = session.gamePhase is GamePhase.Victory,
+                    timestampMs = System.currentTimeMillis(),
+                    category = mostCommonCategory
+                )
+            )
+        }
+
+        // Daily challenge completion
+        if (session.isDailyChallenge) {
+            try {
+                dailyChallengeRepository.markCompleted(moneyWon, questionsCorrect)
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Failed to mark daily challenge completed")
+            }
+        }
+
+        // Achievement check (skip practice mode)
+        if (!isPracticeMode) {
+            try {
+                val gameResult = GameResult(
+                    moneyEarned = moneyWon,
+                    questionsCorrect = questionsCorrect,
+                    totalQuestions = session.questions.size,
+                    isVictory = session.gamePhase is GamePhase.Victory,
+                    durationMs = System.currentTimeMillis() - gameStartTimeMs,
+                    category = session.questions.firstOrNull()?.category ?: "",
+                    isDailyChallenge = session.isDailyChallenge
+                )
+                val newlyUnlocked = achievementManager.checkAndUnlock(gameResult)
+                if (newlyUnlocked.isNotEmpty()) {
+                    _achievementEvents.emit(newlyUnlocked)
+                }
+            } catch (e: Exception) {
+                Timber.tag(TAG).e(e, "Achievement check failed")
+            }
+        }
     }
 
     override suspend fun submitAnswer(answer: String) = withContext(dispatchers.io) {
+        answerMutex.withLock {
         val session = _sessionData.value
         require(session.isInitialized()) { "No active game session" }
 
         if (_gamePhase.value !is GamePhase.Playing) {
             Timber.tag(TAG).w("submitAnswer: ignored, not in Playing phase")
-            return@withContext
+            return@withLock
         }
 
         Timber.tag(TAG).d("submitAnswer: answer=%s", answer)
@@ -181,12 +304,13 @@ class GameManagerImpl(
         if (result.isCorrect) {
             showExplanation(true)
         } else {
-            if (answerProcessor.canWatchAdToContinue(session.watchAdCount)) {
+            if (!isPremium && answerProcessor.canWatchAdToContinue(session.watchAdCount)) {
                 showWatchAdPrompt()
             } else {
                 showExplanation(false, answer)
             }
         }
+        } // answerMutex.withLock
     }
 
     override suspend fun loadNextQuestion() = withContext(dispatchers.io) {
@@ -359,7 +483,7 @@ class GameManagerImpl(
             return@withContext
         }
 
-        _sessionData.update { it.copy(watchAdCount = session.watchAdCount - 1) }
+        _sessionData.update { it.copy(watchAdCount = it.watchAdCount - 1) }
         overlayController.dismissCurrent()
         _timerData.update {
             TimerData(

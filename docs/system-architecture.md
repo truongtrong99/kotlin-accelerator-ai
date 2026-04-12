@@ -25,8 +25,7 @@
 ├─────────────────────────────────────────────────────┤
 │ FEATURE MODULES (Dynamic)                           │
 │ ├─ game/ (FSM, lifelines, dialogs)                 │
-│ ├─ menu/ (auth, navigation)                        │
-│ ├─ settings/ (preferences)                         │
+│ ├─ menu/ (auth, navigation, settings)              │
 │ └─ leaderboard/ (rankings)                         │
 ├─────────────────────────────────────────────────────┤
 │ CORE MODULE (:core)                                 │
@@ -116,8 +115,7 @@ when (val dialog = uiState.dialog) {
 | Feature | Module | Purpose |
 |---------|--------|---------|
 | **Game** | feature/game | FSM orchestration (GamePhase 6 states + UIOverlay 8), lifelines, 9 dialog types |
-| **Menu** | feature/menu | Quiz selection, Google OAuth, main navigation hub |
-| **Settings** | feature/settings | Preferences, permission handling (notifications, audio, haptics) |
+| **Menu** | feature/menu | Quiz selection, Google OAuth + email auth, settings (preferences, permissions), navigation hub |
 | **Leaderboard** | feature/leaderboard | Rankings, profile display, time-based filters |
 
 **Common Patterns** (all features):
@@ -333,6 +331,7 @@ User sets new password → UpdatePasswordUseCase.execute(password, confirmPasswo
 **Update Password Location**: Moved from Settings to the Menu sign-out dialog. Authenticated email users see "Update Password" option before confirming sign-out.
 
 **Compose Performance Additions** (Mar 2026):
+- **MenuViewModel BizData Pattern**: MutableStateFlow<MenuBizData> as single source of truth with nested data classes (AuthBiz, ProfileBiz, DialogBiz). IMenuViewModel exposes contentState + dialogState StateFlows for UI consumption (Mar 2026)
 - `@Stable` annotations on `MenuDialogState` and `UserProfile` → tells Compose these are stable types, skips unnecessary recompositions
 - Memoized callbacks in `MenuRoute` via `remember { ::methodName }` pattern → prevents lambda recreation on recomposition
 
@@ -785,8 +784,9 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ---
 
-## 11. Recent Changes (Mar 2026 - Email Auth Branch)
+## 11. Recent Changes (Mar-Apr 2026 - Email Auth + MenuViewModel Redesign)
 
+- **MenuViewModel Redesign (Apr 2026)**: Introduced BizData pattern with MutableStateFlow<MenuBizData> as single source of truth. Deleted MenuAuthDelegate.kt and MenuDialogQueueController.kt. IMenuViewModel now exposes 2 StateFlows (contentState + dialogState) instead of 3. New types: MenuBizData (AuthBiz + ProfileBiz + DialogBiz), MenuContentUiState.
 - **Email/Password Auth**: Full sign-in, sign-up, forgot password, OTP verify, update password flows
 - **5 new use cases**: SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
 - **AuthErrorMapper**: Maps Supabase errors to user-friendly strings (domain module)

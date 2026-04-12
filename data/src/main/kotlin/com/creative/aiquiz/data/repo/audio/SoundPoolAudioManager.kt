@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 class SoundPoolAudioManager(
     private val context: Context,
@@ -109,9 +110,11 @@ class SoundPoolAudioManager(
 
         // If same track already playing or paused, just resume if needed
         if (currentMusicType == music && backgroundMusicPlayer != null) {
-            if (!backgroundMusicPlayer!!.isPlaying && isMusicPaused) {
-                backgroundMusicPlayer?.start()
-                isMusicPaused = false
+            backgroundMusicPlayer?.let { player ->
+                if (!player.isPlaying && isMusicPaused) {
+                    player.start()
+                    isMusicPaused = false
+                }
             }
             return
         }
@@ -134,7 +137,7 @@ class SoundPoolAudioManager(
             currentMusicType = music
             isMusicPaused = false
         } catch (e: Exception) {
-            e.printStackTrace()
+            Timber.w(e, "Failed to start background music")
         }
     }
 
@@ -182,10 +185,9 @@ class SoundPoolAudioManager(
             currentSettings.copy(musicEnabled = enabled)
         )
 
-        if (enabled && desiredMusicType != null) {
-            // Re-enable music with the last desired track
-            startBackgroundMusic(desiredMusicType!!)
-        } else if (!enabled) {
+        if (enabled) {
+            desiredMusicType?.let { startBackgroundMusic(it) }
+        } else {
             // Pause instead of stop to preserve position
             pauseBackgroundMusic()
         }

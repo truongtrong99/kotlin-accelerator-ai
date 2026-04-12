@@ -30,7 +30,7 @@ data class QzdsConfettiConfig(
         QzdsPrimitiveColors.Purple400,  // Purple confetti
         QzdsPrimitiveColors.Yellow300,  // Yellow confetti
     ),
-    val durationMs: Int = QzdsPrimitiveMotion.VerySlow,
+    val durationMs: Int = QzdsPrimitiveMotion.VERY_SLOW,
 )
 
 private class Particle(

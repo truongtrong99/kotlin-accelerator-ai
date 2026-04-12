@@ -36,7 +36,7 @@ class AuthServiceSupabaseImpl(
                         email = user.email.orEmpty(),
                         displayName = user.userMetadata?.get("full_name")?.jsonPrimitive?.content.orEmpty(),
                         photoUrl = user.userMetadata?.get("avatar_url")?.jsonPrimitive?.content.orEmpty(),
-                        hasEmailProvider = user.identities?.any { identity -> identity.provider == "email" } == true,
+                        hasEmailProvider = user.hasEmailProvider(),
                     )
                 )
             }
@@ -53,7 +53,7 @@ class AuthServiceSupabaseImpl(
                     email = user.email.orEmpty(),
                     displayName = user.userMetadata?.get("full_name")?.jsonPrimitive?.content.orEmpty(),
                     photoUrl = user.userMetadata?.get("avatar_url")?.jsonPrimitive?.content.orEmpty(),
-                    hasEmailProvider = user.identities?.any { identity -> identity.provider == "email" } == true,
+                    hasEmailProvider = user.hasEmailProvider(),
                 )
             )
         }.fold(
@@ -193,4 +193,9 @@ class AuthServiceSupabaseImpl(
             }
         )
     }
+}
+
+private fun io.github.jan.supabase.auth.user.UserInfo.hasEmailProvider(): Boolean {
+    return identities?.any { it.provider == "email" } == true
+        || (identities == null && appMetadata?.get("provider")?.jsonPrimitive?.content == "email")
 }

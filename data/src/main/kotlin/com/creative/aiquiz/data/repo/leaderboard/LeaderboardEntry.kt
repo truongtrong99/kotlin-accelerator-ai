@@ -11,6 +11,9 @@ data class LeaderboardEntry(
     @SerialName("id")
     val id: String,
 
+    @SerialName("auth_uuid")
+    val authUuid: String,
+
     @SerialName("name")
     val name: String,
 

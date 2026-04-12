@@ -8,8 +8,8 @@ object FeatureRegistry {
     private val KNOWN_FEATURE_INITIALIZERS = listOf(
         "com.creative.aiquiz.feature.game.di.GameFeatureInitializer",
         "com.creative.aiquiz.feature.menu.di.MenuFeatureInitializer",
-        "com.creative.aiquiz.feature.leaderboard.di.LeaderboardFeatureInitializer",
-        "com.creative.aiquiz.feature.settings.di.SettingsFeatureInitializer",
+
+        "com.creative.aiquiz.feature.paywall.di.PaywallFeatureInitializer",
     )
 
     fun discoverFeatureModules(): List<Module> {

@@ -1,5 +1,8 @@
 package com.creative.aiquiz.ui.component.game.countdown
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class GameCountDownTimerUiState(
     val totalTime: Long,
     val remainingTime: Long,

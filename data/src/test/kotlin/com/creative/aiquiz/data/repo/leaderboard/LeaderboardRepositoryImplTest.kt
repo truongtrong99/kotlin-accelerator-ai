@@ -48,8 +48,8 @@ class LeaderboardRepositoryImplTest {
     }
 
     @Test
-    fun `getCachedLeaderboard returns null initially`() {
-        val result = sut.getCachedLeaderboard()
+    fun `cachedList returns null initially`() {
+        val result = sut.cachedList
         assertNull(result)
     }
 

@@ -22,8 +22,12 @@ This course teaches modern Android development through a real-world project — 
 | **AI Integration** | Gemini 2.0 Flash API, Ktor REST client, provider pattern, token counting |
 | **Testing** | JUnit 4, MockK, Turbine, 710+ test methods, 48 test files, ~13K test LOC |
 | **Security** | NDK native secrets, XOR obfuscation, JNI bridge, Remote Config-driven secrets |
-| **Navigation** | Compose Navigation 2.9.6, type-safe routes, deep linking |
+| **Navigation** | Compose Navigation 2.9.6, type-safe routes, screen transitions, deep linking |
 | **Audio** | 10 production MP3 files (1.8MB), SoundPool + MediaPlayer, low-latency playback |
+| **Haptics** | 14 vibration patterns, VibratorManager API, throttled feedback, settings toggle |
+| **Statistics** | Game history DataStore, daily streaks, best score, win rate, category tracking |
+| **Localization** | Vietnamese (vi) + English, 6 modules, 500+ translated strings |
+| **Accessibility** | contentDescription on 30+ images, semantic labels, screen reader support |
 
 ---
 
@@ -63,6 +67,14 @@ A fully-featured quiz game demonstrating production patterns:
 - **Audio**: 10 production MP3 files (1.8MB), low-latency SFX, background music
 - **Notifications**: WorkManager scheduling, BigTextStyle with question preview
 - **Remote Config**: Firebase-driven Gemini parameters (model, temperature, tokens, retry logic)
+- **Game Statistics**: Game history tracking, best score, daily streak with confetti milestones
+- **Category Picker**: Choose quiz topics (Geography, Science, History, etc.) before playing
+- **Share Results**: Share game scores via Android share sheet
+- **Onboarding**: 4-step onboarding flow following project design language
+- **Navigation Transitions**: Slide+fade animations between screens using design tokens
+- **Vietnamese Localization**: Full i18n support for 6/6 modules (500+ translations)
+- **Accessibility**: contentDescription on 30+ interactive images
+- **Haptic Feedback**: 14 distinct vibration patterns (button click, correct/wrong answer, victory, etc.)
 
 ---
 
@@ -133,6 +145,11 @@ cat > local.properties << EOF
 supabase.url=your_supabase_url
 supabase.anon.key=your_anon_key
 google.server.clientId=your_google_client_id
+revenuecat.api.key=your_revenuecat_api_key
+# Premium gate kill-switch. Default false — premium features (paywall,
+# subscription gating, RevenueCat SDK init) hidden entirely. Set true to
+# enable premium stack during dev/testing.
+premium.gate.enabled=false
 EOF
 
 # Encode secrets for NDK layer

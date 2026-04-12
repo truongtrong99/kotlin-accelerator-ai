@@ -3,7 +3,6 @@ package com.creative.aiquiz.data.service.config
 object RemoteConfigKey {
     // Feature flags
     const val FEATURE_AI_HINTS = "feature_ai_hints"
-    const val FEATURE_LEADERBOARD = "feature_leaderboard"
     const val FEATURE_AUDIO = "feature_audio"
 
     // Game config (JSON object)

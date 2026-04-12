@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -25,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import kotlin.math.abs
 
@@ -38,66 +38,54 @@ fun QzDsAnimatedTextCounter(
 ) {
     val isNegative = count < 0
     val absCount = abs(count)
-
-    // Derive digits list (only recalculates when count changes)
-    val digitsList by remember(absCount) {
-        derivedStateOf {
-            absCount.toString()
-                .mapIndexed { index, c -> Digit(c, absCount, index) }
-        }
-    }
+    val digits = remember(absCount) { absCount.toString() }
+    val slideUp = remember(count) { count >= 0 }
 
     Row(
         modifier = modifier.animateContentSize(),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-
         if (isNegative) {
             textContent('-')
         }
 
-        digitsList.forEach { digit ->
-            key(digit.place) {
-                AnimatedContent(
-                    targetState = digit,
-                    transitionSpec = {
-                        if (targetState > initialState) {
-                            slideInVertically(
-                                animationSpec = tween(
-                                    durationMillis = animationDurationMillis,
-                                    easing = LinearEasing
-                                )
-                            ) { -it }.togetherWith(
-                                slideOutVertically(
-                                    animationSpec = tween(
-                                        durationMillis = animationDurationMillis,
-                                        easing = LinearEasing
-                                    )
-                                ) { it }
-                            )
-                        } else {
-                            slideInVertically(
-                                animationSpec = tween(
-                                    durationMillis = animationDurationMillis,
-                                    easing = LinearEasing
-                                )
-                            ) { it }.togetherWith(
-                                slideOutVertically(
-                                    animationSpec = tween(
-                                        durationMillis = animationDurationMillis,
-                                        easing = LinearEasing
-                                    )
-                                ) { -it }
-                            )
-                        }
-                    },
-                    label = "counter_digit_animation_${digit.place}"
-                ) { animatedDigit ->
-                    textContent(animatedDigit.digitChar)
-                }
+        for (place in digits.indices) {
+            key(place) {
+                QzDsAnimatedDigitSlot(
+                    digitChar = digits[place],
+                    slideUp = slideUp,
+                    animationDurationMillis = animationDurationMillis,
+                    textContent = textContent
+                )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+private fun QzDsAnimatedDigitSlot(
+    digitChar: Char,
+    slideUp: Boolean,
+    animationDurationMillis: Int,
+    textContent: @Composable (Char) -> Unit
+) {
+    AnimatedContent(
+        targetState = digitChar,
+        transitionSpec = {
+            val tweenSpec = tween<IntOffset>(durationMillis = animationDurationMillis, easing = LinearEasing)
+            if (slideUp) {
+                slideInVertically(animationSpec = tweenSpec) { -it }
+                    .togetherWith(slideOutVertically(animationSpec = tweenSpec) { it })
+            } else {
+                slideInVertically(animationSpec = tweenSpec) { it }
+                    .togetherWith(slideOutVertically(animationSpec = tweenSpec) { -it })
+            }
+        },
+        label = "counter_digit_animation"
+    ) { char ->
+        textContent(char)
     }
 }
 

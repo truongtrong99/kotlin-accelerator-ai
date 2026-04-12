@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.launcher.UniversalBackground
@@ -59,7 +59,7 @@ internal fun SplashScreen(
             model = ImageRequest.Builder(context)
                 .data(R.drawable.logo_splash_vector)
                 .build(),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.knowledge_is_power),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .offset(y = QzdsPrimitiveSpacing.Enormous)

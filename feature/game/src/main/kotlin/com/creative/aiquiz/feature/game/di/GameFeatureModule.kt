@@ -31,7 +31,12 @@ internal val gameFeatureModule = module {
             overlayController = get(),
             dispatchers = get(),
             gameTimer = get(),
-            userProfileManager = get()
+            userProfileManager = get(),
+            gameHistoryRepository = get(),
+            subscriptionManager = get(),
+            premiumGateConfig = get(),
+            achievementManager = get(),
+            dailyChallengeRepository = get()
         )
     }
 
@@ -41,7 +46,9 @@ internal val gameFeatureModule = module {
             textContentRepository = get(),
             audioManager = get(),
             analyticsManager = get(),
-            hapticManager = get()
+            hapticManager = get(),
+            subscriptionManager = get(),
+            premiumGateConfig = get()
         )
     }
 }

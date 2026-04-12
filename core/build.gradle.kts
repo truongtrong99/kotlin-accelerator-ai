@@ -28,6 +28,9 @@ dependencies {
     api(libs.androidx.navigation.compose)
     api(libs.kotlinx.serialization.json)
 
+    // Splash screen (theme XML uses splashscreen attrs)
+    implementation(libs.androidx.splashscreen)
+
     // Logging
     implementation(libs.timber)
 

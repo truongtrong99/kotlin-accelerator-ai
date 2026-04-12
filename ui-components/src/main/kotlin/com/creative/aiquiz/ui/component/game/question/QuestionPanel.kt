@@ -1,8 +1,17 @@
 package com.creative.aiquiz.ui.component.game.question
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -10,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +33,7 @@ import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.theme.QzdsPrimitiveBorder
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
@@ -62,21 +71,66 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
                 .heightIn(min = QzdsPrimitiveSpacing.MassivePlus)
                 .align(Alignment.TopCenter)
         ) {
-            Text(
-                uiState.questionText,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .fillMaxWidth()
-                    .wrapContentSize()
-                    .padding(QzdsPrimitiveSpacing.Md),
-                color = QzdsPrimitiveColors.White,
-                style = QzdsTheme.typography.subtitle2
-            )
+            AnimatedContent(
+                targetState = uiState.currentQuestionIndex to uiState.questionText,
+                modifier = Modifier.align(Alignment.Center),
+                transitionSpec = {
+                    val enterDuration = QzdsPrimitiveMotion.LONG
+                    val exitDuration = QzdsPrimitiveMotion.MEDIUM
+                    (slideInVertically(tween(enterDuration, easing = QzdsPrimitiveMotion.EaseDecelerate)) { it / 3 }
+                            + fadeIn(tween(enterDuration)))
+                        .togetherWith(
+                            slideOutVertically(tween(exitDuration, easing = QzdsPrimitiveMotion.EaseAccelerate)) { -it / 3 }
+                                    + fadeOut(tween(exitDuration))
+                        )
+                },
+                label = "questionTransition"
+            ) { (_, questionText) ->
+                Text(
+                    questionText,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentSize()
+                        .padding(QzdsPrimitiveSpacing.Md),
+                    color = QzdsPrimitiveColors.White,
+                    style = QzdsTheme.typography.subtitle2
+                )
+            }
         }
 
+        Column(
+            Modifier.align(Alignment.BottomCenter),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (uiState.category.isNotEmpty() || uiState.difficulty.isNotEmpty()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Xs),
+                    modifier = Modifier.padding(bottom = QzdsPrimitiveSpacing.Xxxs)
+                ) {
+                    if (uiState.difficulty.isNotEmpty()) {
+                        val difficultyColor = when (uiState.difficulty.lowercase()) {
+                            "easy" -> QzdsPrimitiveColors.Green500
+                            "medium" -> QzdsPrimitiveColors.Yellow500
+                            "hard" -> QzdsPrimitiveColors.Red500
+                            else -> QzdsPrimitiveColors.White
+                        }
+                        Text(
+                            uiState.difficulty.uppercase(),
+                            color = difficultyColor.copy(alpha = 0.9f),
+                            style = QzdsTheme.typography.caption1Bold
+                        )
+                    }
+                    if (uiState.category.isNotEmpty()) {
+                        Text(
+                            uiState.category.uppercase(),
+                            color = QzdsPrimitiveColors.White.copy(alpha = 0.7f),
+                            style = QzdsTheme.typography.caption1
+                        )
+                    }
+                }
+            }
         Row(
             Modifier
-                .align(Alignment.BottomCenter)
                 .dropShadow(
                     QzdsPrimitiveShape.Lg,
                     shadow = Shadow(
@@ -125,6 +179,7 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
                 colorFilter = ColorFilter.tint(color = QzdsPrimitiveColors.Yellow600),
                 modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
             )
+        }
         }
     }
 }

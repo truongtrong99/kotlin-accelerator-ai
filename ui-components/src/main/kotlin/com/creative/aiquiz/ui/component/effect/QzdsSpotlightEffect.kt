@@ -21,7 +21,7 @@ fun Modifier.qzdsSpotlight(
     val animatedRadius by animateDpAsState(
         targetValue = if (enabled) radius else 0.dp,
         animationSpec = tween(
-            durationMillis = QzdsPrimitiveMotion.Medium,
+            durationMillis = QzdsPrimitiveMotion.MEDIUM,
             easing = QzdsPrimitiveMotion.EaseStandard,
         ),
         label = "spotlightRadius",

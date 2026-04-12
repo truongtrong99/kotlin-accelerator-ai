@@ -16,10 +16,10 @@ data class QzdsMotionTokens(
 )
 
 val defaultQzdsMotion = QzdsMotionTokens(
-    durationShort = QzdsPrimitiveMotion.Short,
-    durationMedium = QzdsPrimitiveMotion.Medium,
-    durationLong = QzdsPrimitiveMotion.Long,
-    durationEmphasis = QzdsPrimitiveMotion.Emphasis,
+    durationShort = QzdsPrimitiveMotion.SHORT,
+    durationMedium = QzdsPrimitiveMotion.MEDIUM,
+    durationLong = QzdsPrimitiveMotion.LONG,
+    durationEmphasis = QzdsPrimitiveMotion.EMPHASIS,
     easeStandard = QzdsPrimitiveMotion.EaseStandard,
     easeDecelerate = QzdsPrimitiveMotion.EaseDecelerate,
     easeAccelerate = QzdsPrimitiveMotion.EaseAccelerate,

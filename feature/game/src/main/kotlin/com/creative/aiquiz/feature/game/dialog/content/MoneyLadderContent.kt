@@ -1,8 +1,10 @@
 package com.creative.aiquiz.feature.game.dialog.content
 
+import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
+@Immutable
 data class MoneyLadderItemContent(
     val index: Int,
     val amount: String,
@@ -10,6 +12,7 @@ data class MoneyLadderItemContent(
     val isSpecial: Boolean
 )
 
+@Immutable
 data class MoneyLadderContent(
     val items: ImmutableList<MoneyLadderItemContent>
 ) {

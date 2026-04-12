@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,17 +24,18 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.ui.component.button.QzdsGameButton
-import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
+import com.creative.aiquiz.ui.component.button.QzdsGameButton
+import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 
 @Composable
 fun QzdsSignOutConfirm(
@@ -110,7 +110,7 @@ fun QzdsSignOutConfirm(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        uiState.title.uppercase(),
+                        stringResource(R.string.sign_out),
                         Modifier,
                         color = QzdsPrimitiveColors.White,
                         style = QzdsTheme.typography.subtitle2.copy(
@@ -123,7 +123,7 @@ fun QzdsSignOutConfirm(
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_x_circle,
-                        null,
+                        contentDescription = stringResource(R.string.sign_out_warning),
                         Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
@@ -139,7 +139,7 @@ fun QzdsSignOutConfirm(
                 ) {
                     // Message text
                     Text(
-                        uiState.message,
+                        stringResource(R.string.sign_out_confirm_message),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = QzdsPrimitiveSpacing.Sm),
@@ -156,59 +156,45 @@ fun QzdsSignOutConfirm(
                         verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (uiState.isLoading) {
-                            // Loading indicator
-                            CircularProgressIndicator(
-                                color = QzdsPrimitiveColors.Purple500,
-                                modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
+                        if (uiState.isEmailAuthenticated) {
+                            QzdsGameButton(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(QzdsPrimitiveIconSize.Xxl),
+                                QzdsGameButtonUiState(
+                                    text = stringResource(R.string.update_password).uppercase(),
+                                    color = QzdsPrimitiveColors.Blue500,
+                                )
+                            ) {
+                                onUpdatePassword.invoke()
+                            }
+                        }
+
+                        QzdsGameButton(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(QzdsPrimitiveIconSize.Xxl),
+                            QzdsGameButtonUiState(
+                                text = stringResource(R.string.sign_out).uppercase(),
+                                color = QzdsPrimitiveColors.Red500,
                             )
-                        } else {
-                            if (uiState.isEmailAuthenticated) {
-                                QzdsGameButton(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .height(QzdsPrimitiveIconSize.Xxl),
-                                    QzdsGameButtonUiState(
-                                        text = "UPDATE PASSWORD",
-                                        iconUrl = null,
-                                        iconRes = null,
-                                        color = QzdsPrimitiveColors.Blue500,
-                                        textGlow = false
-                                    )
-                                ) {
-                                    onUpdatePassword.invoke()
-                                }
-                            }
+                        ) {
+                            onConfirm.invoke()
+                        }
 
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(
-                                    text = uiState.confirmButtonText.uppercase(),
-                                    iconUrl = null,
-                                    iconRes = null,
-                                    color = QzdsPrimitiveColors.Red500,
-                                    textGlow = false
-                                )
-                            ) {
-                                onConfirm.invoke()
-                            }
-
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(
-                                    text = uiState.cancelButtonText.uppercase(),
-                                    iconUrl = null,
-                                    iconRes = null,
-                                    color = QzdsPrimitiveColors.Green500,
-                                    textGlow = false
-                                )
-                            ) {
-                                onCancel.invoke()
-                            }
+                        QzdsGameButton(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(QzdsPrimitiveIconSize.Xxl),
+                            QzdsGameButtonUiState(
+                                text = stringResource(R.string.cancel).uppercase(),
+                                iconUrl = null,
+                                iconRes = null,
+                                color = QzdsPrimitiveColors.Green500,
+                                textGlow = false
+                            )
+                        ) {
+                            onCancel.invoke()
                         }
                     }
                 }
@@ -224,12 +210,7 @@ private fun QzdsSignOutConfirmPreview() {
         Modifier
             .fillMaxWidth()
             .wrapContentHeight(),
-        QzdsSignOutConfirmUiState(
-            title = "Sign Out?",
-            message = "Your game progress is saved. You can sign in again anytime.",
-            confirmButtonText = "Sign Out",
-            cancelButtonText = "Cancel"
-        )
+        QzdsSignOutConfirmUiState()
     )
 }
 
@@ -241,11 +222,6 @@ private fun QzdsSignOutConfirmLoadingPreview() {
             .fillMaxWidth()
             .wrapContentHeight(),
         QzdsSignOutConfirmUiState(
-            title = "Sign Out?",
-            message = "Your game progress is saved. You can sign in again anytime.",
-            confirmButtonText = "Sign Out",
-            cancelButtonText = "Cancel",
-            isLoading = true
         )
     )
 }

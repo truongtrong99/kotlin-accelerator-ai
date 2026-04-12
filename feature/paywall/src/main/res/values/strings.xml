@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_paywall">Premium</string>
+    <string name="unlock_premium">Unlock Premium</string>
+    <string name="feature_ad_free">Ad-free experience</string>
+    <string name="feature_unlimited_lifelines">Unlimited lifelines</string>
+    <string name="feature_exclusive_categories">Exclusive quiz categories</string>
+    <string name="feature_priority_ai">Priority AI explanations</string>
+    <string name="monthly">Monthly</string>
+    <string name="yearly">Yearly</string>
+    <string name="per_month">/month</string>
+    <string name="per_year">/year</string>
+    <string name="save_percent">Save %d%%</string>
+    <string name="best_value">BEST VALUE</string>
+    <string name="free_trial_format">%s free trial</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="start_free_trial">Start Free Trial</string>
+    <string name="restore_purchases">Already subscribed? Restore</string>
+    <string name="you_are_premium">You are Premium!</string>
+    <string name="purchase_error">Purchase failed. Please try again.</string>
+</resources>

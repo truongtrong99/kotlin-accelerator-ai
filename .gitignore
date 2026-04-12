@@ -1,5 +1,6 @@
 *.iml
 .gradle
+/plans/
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -41,3 +42,6 @@ secrets/src/main/cpp/secrets.cpp
 
 # Firebase
 app/google-services.json
+/.claude/session-state
+.claude/scheduled_tasks.lock
+.claude/settings.local.json

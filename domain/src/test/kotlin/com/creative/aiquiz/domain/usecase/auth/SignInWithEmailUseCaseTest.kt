@@ -1,6 +1,7 @@
 package com.creative.aiquiz.domain.usecase.auth
 
 import com.creative.aiquiz.data.service.auth.AuthService
+import com.creative.aiquiz.data.service.sync.SyncManager
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -12,12 +13,13 @@ import org.junit.Test
 class SignInWithEmailUseCaseTest {
 
     private lateinit var authService: AuthService
+    private val syncManager: SyncManager = mockk(relaxed = true)
     private lateinit var useCase: SignInWithEmailUseCase
 
     @Before
     fun setUp() {
         authService = mockk(relaxed = true)
-        useCase = SignInWithEmailUseCase(authService)
+        useCase = SignInWithEmailUseCase(authService, syncManager)
     }
 
     @Test

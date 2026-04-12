@@ -19,7 +19,8 @@ data class GameScreenUiState(
 
     val dialog: GameDialog = GameDialog.Hidden,
 
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val isDailyChallenge: Boolean = false,
 ) {
     companion object {
         val empty = GameScreenUiState(

@@ -24,7 +24,7 @@ fun QzdsTextReveal(
     LaunchedEffect(trigger, text) {
         progress.snapTo(0f)
         if (trigger > 0 && text.isNotEmpty()) {
-            val totalDuration = (text.length * delayPerChar).coerceAtLeast(QzdsPrimitiveMotion.Medium)
+            val totalDuration = (text.length * delayPerChar).coerceAtLeast(QzdsPrimitiveMotion.MEDIUM)
             progress.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(

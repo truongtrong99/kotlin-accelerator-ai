@@ -31,7 +31,7 @@ internal fun QzdsSignInFields(
     password: String,
     onPasswordChange: (String) -> Unit,
     textFieldColors: TextFieldColors,
-    isLoading: Boolean,
+    isLoading: Boolean = false,
     onSignIn: () -> Unit,
     onForgotPassword: () -> Unit
 ) {

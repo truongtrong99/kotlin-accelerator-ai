@@ -25,7 +25,7 @@ fun Modifier.qzdsShimmer(enabled: Boolean): Modifier = composed {
         targetValue = 2f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = QzdsPrimitiveMotion.VerySlow,
+                durationMillis = QzdsPrimitiveMotion.VERY_SLOW,
                 easing = QzdsPrimitiveMotion.EaseStandard,
             ),
             repeatMode = RepeatMode.Restart,

@@ -1,5 +1,10 @@
 package com.creative.aiquiz.ui.component.game.money
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Size
@@ -27,9 +33,11 @@ import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.effect.QzdsGlitchConfig
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
@@ -48,6 +56,20 @@ fun GameMoneyAmount(
     var glitchTrigger by remember { mutableIntStateOf(0) }
     LaunchedEffect(uiState.amount) {
         glitchTrigger++
+    }
+
+    val radialGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
     }
 
     Box(modifier
@@ -70,17 +92,7 @@ fun GameMoneyAmount(
                     shape = QzdsPrimitiveShape.Full
                 ).wrapContentSize()
                 .background(
-                    brush = object : ShaderBrush() {
-                        override fun createShader(size: Size): Shader {
-                            val biggerDimension = maxOf(size.height, size.width)
-                            return RadialGradientShader(
-                                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent),
-                                center = size.center,
-                                radius = biggerDimension / 2.5f,
-                                colorStops = listOf(0f, 0.95f)
-                            )
-                        }
-                    }, shape = QzdsPrimitiveShape.Full
+                    brush = radialGlowBrush, shape = QzdsPrimitiveShape.Full
                 ).innerShadow(
                     shape = QzdsPrimitiveShape.Full,
                     shadow = Shadow(
@@ -121,9 +133,29 @@ fun GameMoneyAmount(
         }
 
         AsyncImage(
-            model = uiState.iconRes, null,
+            model = uiState.iconRes, contentDescription = stringResource(R.string.prize_amount),
             modifier = Modifier.align(Alignment.TopCenter).size(QzdsPrimitiveIconSize.Xl)
         )
+
+        AnimatedVisibility(
+            visible = uiState.guaranteedAmount != null,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn() + slideInVertically { -it / 2 },
+            exit = fadeOut() + slideOutVertically { -it / 2 }
+        ) {
+            uiState.guaranteedAmount?.let { guaranteed ->
+                Text(
+                    stringResource(R.string.guaranteed_format, guaranteed),
+                    modifier = Modifier
+                        .clip(QzdsPrimitiveShape.Full)
+                        .background(QzdsPrimitiveColors.Green700.copy(alpha = 0.85f), QzdsPrimitiveShape.Full)
+                        .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xxs),
+                    style = QzdsTheme.typography.caption1,
+                    color = QzdsPrimitiveColors.White,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
     }
 }
 
@@ -134,6 +166,19 @@ fun GameMoneyAmountPreview() {
         modifier = Modifier.wrapContentSize(),
         uiState = GameMoneyAmountUiState(
             amount = "$ 1.000"
+        ),
+        onClick = {}
+    )
+}
+
+@Preview(name = "With Guaranteed")
+@Composable
+fun GameMoneyAmountGuaranteedPreview() {
+    GameMoneyAmount(
+        modifier = Modifier.wrapContentSize(),
+        uiState = GameMoneyAmountUiState(
+            amount = "$ 32.000",
+            guaranteedAmount = "$ 1.000"
         ),
         onClick = {}
     )

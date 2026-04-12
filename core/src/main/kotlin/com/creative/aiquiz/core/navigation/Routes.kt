@@ -6,10 +6,11 @@ import kotlinx.serialization.Serializable
 data object MenuRouteData
 
 @Serializable
-data object GameRouteData
+data class GameRouteData(
+    val category: String? = null,
+    val isPractice: Boolean = false,
+    val isDailyChallenge: Boolean = false,
+)
 
 @Serializable
-data object LeaderboardRouteData
-
-@Serializable
-data object SettingsRouteData
+data object PaywallRouteData

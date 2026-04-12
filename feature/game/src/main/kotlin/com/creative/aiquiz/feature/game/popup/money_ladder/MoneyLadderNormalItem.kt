@@ -1,5 +1,10 @@
 package com.creative.aiquiz.feature.game.popup.money_ladder
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +21,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -26,18 +33,33 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderItemContent
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
 
 @Composable
 fun MoneyLadderNormalItem(modifier: Modifier, content: MoneyLadderItemContent) {
+    val pulseScale = if (content.isCurrent) {
+        val transition = rememberInfiniteTransition(label = "ladderPulse")
+        val scale by transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.03f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(QzdsPrimitiveMotion.SLOW, easing = QzdsPrimitiveMotion.EaseStandard),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "ladderScale"
+        )
+        scale
+    } else 1f
+
     Row(
-        modifier = modifier.fillMaxWidth().background(
+        modifier = modifier.scale(pulseScale).fillMaxWidth().background(
             brush = Brush.verticalGradient(
                 colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.1F), QzdsPrimitiveColors.White.copy(alpha = 0.2F)),
             ), shape = QzdsPrimitiveShape.Full
@@ -112,7 +134,7 @@ fun MoneyLadderNormalItem(modifier: Modifier, content: MoneyLadderItemContent) {
         }
         AsyncImage(
             model = R.drawable.ic_money,
-            null,
+            "Money icon",
             modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
         )
     }

@@ -21,7 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.ui.components.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedMoneyCounter
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
@@ -65,9 +65,6 @@ fun TotalRewardAmount(
             QzDsAnimatedMoneyCounter(
                 modifier = Modifier.wrapContentSize(),
                 amount = uiState.moneyAmount,
-                currencySymbol = "$",
-                thousandSeparator = '.',
-                showCurrencyAtEnd = true
             ) { char ->
                 Text(
                     char.toString(),

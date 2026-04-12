@@ -6,5 +6,5 @@ interface LeaderboardRepository {
 
     suspend fun getUserRank(userId: String): Result<LeaderboardEntry?>
 
-    fun getCachedLeaderboard(): List<LeaderboardEntry>?
+    val cachedList: List<LeaderboardEntry>?
 }

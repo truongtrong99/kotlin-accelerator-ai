@@ -18,7 +18,7 @@ configure<JacocoPluginExtension> {
 
 val coverageModules = listOf(
     ":core", ":data", ":domain", ":theme", ":ui-components",
-    ":feature:game", ":feature:menu", ":feature:settings", ":feature:leaderboard", ":app"
+    ":feature:game", ":feature:menu", ":app"
 )
 
 // Mirrors JacocoConventionPlugin.JACOCO_EXCLUSIONS — keep in sync

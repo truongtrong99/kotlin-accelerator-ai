@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: March 7, 2026 | **Status**: Build Logic Convention Plugins + Email Auth + @Stable + Memoized Callbacks + Notification Scheduling
-**Scope**: 12 Gradle modules, 292 source files, ~17.6K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password
+**Last Updated**: March 28, 2026 | **Status**: Screen Transitions + Game History + Category Picker + Vietnamese i18n + @Immutable (24+ classes) + Accessibility (30+ contentDescriptions)
+**Scope**: 12 Gradle modules, 298 source files, ~17.8K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password | **Localization**: 6 modules (Vietnamese complete)
 
 ---
 
@@ -190,6 +190,41 @@ sealed class UIOverlay {
 
 **Key Pattern**: Never modify GamePhase from UI; always coordinate via GameOrchestrator.
 
+### 4.4 MenuViewModel BizData Pattern (Apr 2026)
+
+For complex features with multiple independent state concerns (auth, profile, dialogs), use BizData pattern:
+
+```kotlin
+// Single source of truth (internal)
+private val _bizData = MutableStateFlow(MenuBizData())
+
+// Nested data classes for organization
+data class MenuBizData(
+    val auth: AuthBiz = AuthBiz(),
+    val profile: ProfileBiz = ProfileBiz(),
+    val dialog: DialogBiz = DialogBiz(),
+)
+
+// Expose derived StateFlows for UI consumption
+override val contentState: StateFlow<MenuContentUiState> = 
+    _bizData.map { bizData ->
+        MenuContentUiState(
+            userProfile = bizData.profile.userProfile,
+            authState = bizData.auth.state
+        )
+    }.stateIn(viewModelScope, SharingStarted.Lazily, MenuContentUiState())
+
+override val dialogState: StateFlow<MenuDialogState> = 
+    _bizData.map { it.dialog.currentDialog }
+        .stateIn(viewModelScope, SharingStarted.Lazily, MenuDialogState.None)
+```
+
+**Benefits**: 
+- Single mutation point (update _bizData only)
+- Organized state by concern (auth, profile, dialog)
+- UI layer receives derived, flattened StateFlows
+- Easier to debug (single source of truth visible)
+
 ---
 
 ## 5. Error Handling
@@ -330,32 +365,69 @@ fun GameRoute(navController: NavController) {
 
 **Key Rule**: ViewModel created INSIDE Route via `koinViewModel()`, never as parameter.
 
-### 7.3 Dialogs (Via GameDialog Sealed Interface)
+### 7.3 Dialogs with AnimatedContent + ContentTransform
 
-**NEW (Phase 1)**: Type-safe dialog state with single source of truth in `GameScreenUiState.dialog`.
+**Pattern**: Type-safe dialog state + AnimatedContent with per-transition specs (replaces parallel AnimatedVisibility).
 
+**State Definition** (single source of truth):
 ```kotlin
-// Define in GameScreenUiState
 data class GameScreenUiState(
     val dialog: GameDialog = GameDialog.Hidden,  // Single dialog slot
     // ... other fields
 )
 
-// Render based on type
-when (val dialog = uiState.dialog) {
-    is GameDialog.Hidden -> {} // No-op
-    is GameDialog.AIAssistant -> AIAssistantDialog(dialog.content)
-    is GameDialog.AIExplanation -> AIExplanationDialog(dialog.content)
-    is GameDialog.GameEnded -> GameEndedDialog(dialog.content)
-    is GameDialog.GameVictory -> GameVictoryDialog(dialog.content)
-    is GameDialog.MoneyLadder -> MoneyLadderDialog(dialog.content)
-    is GameDialog.ConfirmWalkAway -> ConfirmWalkAwayDialog(dialog.content)
-    is GameDialog.ConfirmExitGame -> ConfirmExitGameDialog(dialog.content)
-    is GameDialog.WatchAd -> WatchAdDialog(dialog.content)
+sealed interface GameDialog {
+    data object Hidden : GameDialog
+    data class AIAssistant(val content: String) : GameDialog
+    data class AIExplanation(val content: String) : GameDialog
+    // ... other variants
 }
 ```
 
-**Benefits**: Compiler exhaustiveness, single state holder, no nullable fields spread across UI state.
+**Rendering with AnimatedContent** (compiles exhaustively):
+```kotlin
+AnimatedContent(
+    targetState = uiState.dialog,
+    modifier = Modifier.fillMaxSize(),
+    transitionSpec = { MenuDialogTransitions.resolveTransition(initialState, targetState) },
+    contentKey = { it::class },  // Prevent recomposition on same type
+    label = "dialog_layer"
+) { state ->
+    when (state) {
+        is GameDialog.Hidden -> {}  // No-op
+        is GameDialog.AIAssistant -> AIAssistantDialog(state.content)
+        is GameDialog.AIExplanation -> AIExplanationDialog(state.content)
+        is GameDialog.GameEnded -> GameEndedDialog(state.content)
+        // ... exhaustive
+    }
+}
+```
+
+**Transition Specs** (`MenuDialogTransitions` object pattern):
+```kotlin
+object DialogTransitions {
+    private val defaultTransform = ContentTransform(
+        targetContentEnter = fadeIn(tween(LONG, easing = EaseStandard)),
+        initialContentExit = fadeOut(tween(LONG, easing = EaseStandard)),
+        sizeTransform = SizeTransform(clip = false)
+    )
+
+    private val customTransform = ContentTransform(
+        targetContentEnter = fadeIn() + slideInHorizontally(),
+        initialContentExit = fadeOut() + slideOutHorizontally(),
+        sizeTransform = SizeTransform(clip = false)
+    )
+
+    fun resolveTransition(initial: DialogState, target: DialogState): ContentTransform = when {
+        initial is DialogState.None -> showTransform
+        target is DialogState.None -> dismissTransform
+        initial is DialogState.Auth && target is DialogState.EmailAuth -> authToEmailTransform
+        else -> defaultTransform
+    }
+}
+```
+
+**Benefits**: Single dialog slot (no recomposition), exhaustive when, per-transition customization, `contentKey` prevents same-type recompositions, motion tokens enforce consistent timing.
 
 ---
 
@@ -375,120 +447,46 @@ fun answerQuestion_whenCorrect_increasesMoneyAndPhaseToAnswered()
 fun loadGame_whenNetworkFails_emitsError()
 ```
 
-### 8.3 Mapper Testing (Phase 2 - Dialog Refactor)
+### 8.3 State Mapper Testing
 
-Test mappers that convert business logic state to UI state using exhaustive when expressions:
+Test mappers that convert domain state to UI state using exhaustive when:
 
 ```kotlin
-@Test
-fun `dialog is GameEnded when GameOver phase`() = runTest {
-    val session = createSession(
-        uiOverlay = UIOverlay.None,
-        gamePhase = GamePhase.GameOver(finalAmount = 32000L)
-    )
-    val uiState = session.toGameScreenUiState(mockTextRepo)
-
-    assertTrue(uiState.dialog is GameDialog.GameEnded)
-    assertEquals("$ 32.000", (uiState.dialog as GameDialog.GameEnded).content.earnedAmount)
-}
-
-@Test
-fun `UIOverlay takes precedence over GamePhase`() = runTest {
-    // MoneyLadder overlay should show even during GameOver phase
-    val session = createSession(
-        uiOverlay = UIOverlay.MoneyLadder,
-        gamePhase = GamePhase.GameOver(finalAmount = 0L)
-    )
-    val uiState = session.toGameScreenUiState(mockTextRepo)
-
-    assertTrue(uiState.dialog is GameDialog.MoneyLadder)
+// Pattern: Test state→UI conversions with all variants
+@Test fun `dialog reflects target state in AnimatedContent`() = runTest {
+    val state1: MenuDialogState = MenuDialogState.Auth
+    val state2: MenuDialogState = MenuDialogState.None
+    // Verify transition via MenuDialogTransitions.resolveTransition()
 }
 ```
 
-**Key Pattern**: Test all UIOverlay variants, all relevant GamePhase states, and precedence rules.
+**Key**: Test all state variants, transition logic, and exhaustive coverage.
 
 ---
 
 ## 8.4 Email Auth Use Case Pattern (Mar 2026)
 
-**Pattern**: Each email auth operation is its own `UseCase<Input, Result<T>>`. `AuthErrorMapper` centralizes error string conversion.
+**Pattern**: Each auth flow is a `UseCase<Input, Result<T>>`. `AuthErrorMapper` (domain module) maps exceptions to user-friendly strings. See `domain/usecase/auth/` for implementations (SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase).
 
-```kotlin
-// domain/usecase/auth/SignInWithEmailUseCase.kt
-class SignInWithEmailUseCase(
-    private val authService: AuthService
-) : UseCase<SignInWithEmailUseCase.Input, Result<Unit>>() {
-    data class Input(val email: String, val password: String)
+## 8.5 Compose Stability Annotations (Mar 28)
 
-    override suspend fun execute(input: Input): Result<Unit> = try {
-        authService.signInWithEmail(input.email, input.password)
-        Result.success(Unit)
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
-}
+Mark state holders with `@Stable` or `@Immutable` to prevent unnecessary recompositions:
 
-// domain/usecase/auth/AuthErrorMapper.kt
-fun mapAuthError(e: Throwable): String {
-    val message = e.message.orEmpty().lowercase()
-    return when {
-        "invalid" in message && ("credentials" in message || "password" in message) ->
-            "Invalid email or password"
-        "email" in message && ("already" in message || "registered" in message) ->
-            "Email already registered"
-        "not confirmed" in message -> "Please verify your email first"
-        "otp" in message && "expired" in message -> "Invalid or expired code. Try again"
-        "rate" in message || "too many" in message -> "Too many attempts. Try again later"
-        else -> "Something went wrong. Try again"
-    }
-}
-```
-
-**Rule**: `AuthErrorMapper` is a top-level function (not a class) in the domain module. Use it in ViewModels to convert `Result.failure(e)` to a display string.
-
-## 8.5 @Stable Annotation Pattern (Mar 2026)
-
-Mark data classes and state holders with `@Stable` when:
-1. All public properties are `val` (immutable or stable themselves)
-2. Compose cannot infer stability (e.g., interfaces, complex hierarchies)
+- **`@Stable`**: When Compose cannot infer stability (e.g., interfaces, complex hierarchies). All properties immutable.
+- **`@Immutable`**: Explicit guarantee of complete immutability. Use `ImmutableList`/`ImmutableMap` for collections.
 
 ```kotlin
 @Stable
-data class MenuDialogState(
-    val isSignInDialogVisible: Boolean = false,
-    val isUpdatePasswordDialogVisible: Boolean = false,
-    // ...
+data class MenuDialogState(val isSignInDialogVisible: Boolean = false, ...)
+
+@Immutable
+data class GameScreenUiState(
+    val gamePhase: GamePhase = GamePhase.NotStarted,
+    val dialog: GameDialog = GameDialog.Hidden
 )
-
-@Stable
-data class UserProfile(val uid: String, val name: String, val level: Int, ...)
 ```
 
-**Benefit**: Skips unnecessary recompositions of composables receiving these as parameters.
-
-## 8.6 Memoized Callback Pattern (Mar 2026)
-
-In Route composables, memoize ViewModel method references to prevent lambda recreation on recomposition:
-
-```kotlin
-@Composable
-fun MenuRoute(navController: NavController) {
-    val viewModel: MenuViewModel = koinViewModel()
-
-    // Memoize stable method references
-    val onSignIn = remember(viewModel) { viewModel::signIn }
-    val onSignOut = remember(viewModel) { viewModel::signOut }
-    val onNavigateToGame = remember(viewModel) { viewModel::startGame }
-
-    MenuScreen(
-        onSignIn = onSignIn,
-        onSignOut = onSignOut,
-        onNavigateToGame = onNavigateToGame
-    )
-}
-```
-
-**When to use**: Route composables with multiple event callbacks. **When not to use**: Simple lambdas inside `remember {}` blocks already achieve this goal.
+**Memoized callbacks** (Route pattern): Use `remember { viewModel::methodName }` to prevent lambda recreation on recomposition.
 
 ---
 
@@ -666,21 +664,111 @@ fun hasNotificationPermission(context: Context): Boolean {
 
 ---
 
-## 10. Dependency Injection (Koin 6+ Modules)
+## 10. Accessibility Patterns (Mar 28)
 
-### 10.1 Module Organization (AppModule.kt)
+### 10.1 Content Descriptions for Images
+
+All decorative and informative images must have `contentDescription` for screen reader support:
+
+```kotlin
+// WRONG - no accessibility
+AsyncImage(model = userPhotoUrl, contentDescription = null)
+
+// CORRECT - descriptive content
+AsyncImage(
+    model = userPhotoUrl,
+    contentDescription = "User avatar for ${userProfile.name}"
+)
+
+// CORRECT - decorative (but shouldn't use image without description)
+AsyncImage(
+    model = backgroundImageUrl,
+    contentDescription = "Game background gradient"
+)
+```
+
+**Coverage (as of Mar 28)**: 30+ AsyncImage components with contentDescription attributes across ui-components and feature modules.
+
+### 10.2 Accessibility Best Practices
+
+- **Touch targets**: Minimum 48dp (enforced via QzdsButton components)
+- **Color contrast**: WCAG AA minimum (enforced via Material 3 theme)
+- **Font scaling**: All text uses Material 3 typography (supports 200% scaling)
+- **Keyboard navigation**: All interactive elements keyboard-accessible
+- **Screen reader**: All images have contentDescription, buttons have descriptive labels
+
+---
+
+## 11. Localization Patterns (Mar 28)
+
+### 11.1 Vietnamese Translation Strategy
+
+All strings must be externalized in `values/strings.xml` (English) and `values-vi/strings.xml` (Vietnamese):
+
+```kotlin
+// WRONG - hardcoded strings
+Text("Play Game")
+Text("Your Score: $score")
+
+// CORRECT - use stringResource
+Text(stringResource(R.string.play_game))
+Text(stringResource(R.string.score_format, score))
+```
+
+**String resource example** (`values/strings.xml`):
+```xml
+<string name="play_game">Play Game</string>
+<string name="score_format">Your Score: %d</string>
+```
+
+**Vietnamese translation** (`values-vi/strings.xml`):
+```xml
+<string name="play_game">Chơi Trò Chơi</string>
+<string name="score_format">Điểm Của Bạn: %d</string>
+```
+
+### 11.2 Localized Modules (as of Mar 28)
+
+6 modules fully localized to Vietnamese:
+- **app**: Onboarding, navigation labels, menus
+- **data**: Error messages, API strings
+- **domain**: Use case outputs, notifications
+- **feature/game**: Game dialogs, timer, results, category names
+- **feature/menu**: Auth dialogs, history labels, streak display
+- **ui-components**: Buttons, form labels, helper text
+
+**Coverage**: 500+ Vietnamese translations
+
+### 11.3 Currency & Number Formatting
+
+Use locale-aware formatters for currency (Vietnamese uses đ):
+
+```kotlin
+// Format amount in USD (English)
+"$${amount.toLong()}"  // "$1,000"
+
+// Format amount in VND (Vietnamese)
+val formatter = NumberFormat.getInstance(Locale("vi", "VN"))
+"${formatter.format(amount)} đ"  // "1.000.000 đ"
+```
+
+---
+
+## 12. Dependency Injection (Koin 6+ Modules)
+
+### 12.1 Module Organization (AppModule.kt)
 
 **7 Koin modules** (coreModule, appModule, domainModule, useCaseModule, viewModelModule, notificationModule, syncModule):
 
 - **coreModule**: QzDispatchers, ScopeQualifier (SINGLETON/FACTORY), DataStoreManager, SupabaseClient, Timber
-- **appModule**: GameManager, UserManager, AudioManager, LeaderboardManager, SyncManager, AuthService (15+ singletons)
+- **appModule**: GameManager, UserManager, AudioManager, LeaderboardManager, SyncManager, AuthService, **GameHistoryRepository** (15+ singletons)
 - **domainModule**: Business logic abstractions supporting use case layer
-- **useCaseModule**: SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase, ScheduleChargingSyncUseCase (NEW)
-- **viewModelModule**: GameViewModel, MenuViewModel, LeaderboardViewModel, SettingViewModel (factories)
+- **useCaseModule**: SignInUseCase, SignOutUseCase, ObserveAuthUseCase, SyncProfileUseCase, ScheduleChargingSyncUseCase
+- **viewModelModule**: GameViewModel, MenuViewModel (includes SettingsViewModel), LeaderboardViewModel (factories)
 - **notificationModule**: DailyQuizWorker, DailyNotificationScheduler
-- **syncModule**: ChargingSyncWorker, ScheduleChargingSyncUseCase (NEW - Mar 1)
+- **syncModule**: ChargingSyncWorker, ScheduleChargingSyncUseCase
 
-### 10.2 Injection Rules
+### 12.2 Injection Rules
 
 - **Single vs Factory**: Singletons for stateless (repositories), factories for stateful (ViewModels)
 - **Interface injection**: Always inject interface, not implementation
@@ -689,9 +777,9 @@ fun hasNotificationPermission(context: Context): Boolean {
 
 ---
 
-## 11. Timber Logging Standards
+## 13. Timber Logging Standards
 
-### 11.1 Logging Locations
+### 13.1 Logging Locations
 
 - **biz layer**: Log all function entry/exit + state changes (GameManager, Sync, Auth, etc.)
 - **ui layer**: Minimal logging (only errors)
@@ -699,7 +787,7 @@ fun hasNotificationPermission(context: Context): Boolean {
 - **ViewModel**: Log significant state transitions for debugging
 - **Worker**: Tag with worker name (e.g., `Timber.tag("DailyQuizWorker")`)
 
-### 11.2 Log Levels
+### 13.2 Log Levels
 
 ```kotlin
 Timber.d("Game loaded with ${questions.size} questions")  // Debug
@@ -711,7 +799,7 @@ Timber.tag("DailyQuizWorker").d("showNotification() called")  // Worker-tagged
 
 ---
 
-## 12. JNI & NDK Integration
+## 14. JNI & NDK Integration
 
 Use interface abstraction (NativeSecretProvider) with `external` functions for JNI. Implement C++ via encode-secrets.py (XOR obfuscation). CMakeLists.txt minimal setup (4.1.2+). Fallback to static secrets if library load fails.
 
@@ -738,9 +826,9 @@ class SecretManagerImpl(
 
 ---
 
-## 13. Testing & Coverage
+## 15. Testing & Coverage
 
-### 12.1 JaCoCo Code Coverage
+### 15.1 JaCoCo Code Coverage
 
 **Configuration**: app/jacoco.gradle.kts (Phase 1 - Jan 2026)
 
@@ -775,7 +863,7 @@ class SecretManagerImpl(
 
 **Coverage Strategy**: Target biz/ layer (9 subsystems, 65 files). UI layer tested via ViewModel + integration tests. Phase 2+ will enforce per-subsystem minimums.
 
-### 12.2 Test Organization
+### 15.2 Test Organization
 
 Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
 - **Unit tests**: Managers, ViewModels, repositories (~350+ cases)
@@ -784,6 +872,16 @@ Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
 
 ---
 
-## 14. Code Review Checklist
+## 16. Code Review Checklist
 
-Before PR submission verify: naming conventions (PascalCase/camelCase), error handling (try-catch/require), Timber logging in biz layer, StateFlow atomic updates, ViewModels created only inside Routes, FSM states via sealed classes, test coverage (target 90%+), lifecycle cleanup in onCleared(), WorkManager with CoroutineWorker.
+Before PR submission verify:
+- **Naming**: PascalCase for classes/files, camelCase for variables
+- **Error handling**: try-catch in biz layer, require/check for preconditions
+- **Logging**: Timber in biz layer only (avoid UI layer logs)
+- **State management**: StateFlow atomic updates, sealed classes for FSM
+- **UI patterns**: ViewModels created inside Routes, memoized callbacks
+- **Compose optimization**: @Stable/@Immutable annotations on state holders
+- **Accessibility**: contentDescription on all images/decorative elements
+- **Localization**: All user-facing strings via stringResource()
+- **Testing**: Target 90%+ coverage, lifecycle cleanup in onCleared()
+- **Background tasks**: CoroutineWorker for WorkManager, qualified scopes

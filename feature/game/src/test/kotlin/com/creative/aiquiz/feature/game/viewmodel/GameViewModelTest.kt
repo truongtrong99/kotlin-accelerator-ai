@@ -42,6 +42,8 @@ class GameViewModelTest {
     private lateinit var mockAudioManager: AudioManager
     private lateinit var mockAnalyticsManager: AnalyticsManager
     private lateinit var mockHapticManager: HapticManager
+    private lateinit var mockSubscriptionManager: com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
+    private lateinit var mockPremiumGateConfig: com.creative.aiquiz.core.config.PremiumGateConfig
     private lateinit var viewModel: GameViewModel
 
     private val testDispatcher = StandardTestDispatcher()
@@ -57,6 +59,12 @@ class GameViewModelTest {
         mockAudioManager = mockk(relaxed = true)
         mockAnalyticsManager = mockk(relaxed = true)
         mockHapticManager = mockk(relaxed = true)
+        mockSubscriptionManager = mockk(relaxed = true) {
+            every { isPremium } returns kotlinx.coroutines.flow.MutableStateFlow(false)
+        }
+        mockPremiumGateConfig = mockk {
+            every { isEnabled } returns true  // Default: gate enabled for legacy tests
+        }
 
         // Setup default flows for GameManager
         every { mockGameManager.currentSession } returns sessionFlow
@@ -75,7 +83,9 @@ class GameViewModelTest {
             textContentRepository = mockTextContentRepository,
             audioManager = mockAudioManager,
             analyticsManager = mockAnalyticsManager,
-            hapticManager = mockHapticManager
+            hapticManager = mockHapticManager,
+            subscriptionManager = mockSubscriptionManager,
+            premiumGateConfig = mockPremiumGateConfig
         )
     }
 

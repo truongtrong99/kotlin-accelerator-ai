@@ -13,9 +13,11 @@ interface IGameViewModel : GameDialogListener {
     val gameEvents: SharedFlow<GameEvent>
 
     fun startNewGame()
+    fun startDailyChallenge()
     fun submitAnswer(answer: String)
 
     fun toggleMoneyLadder(show: Boolean)
 
     fun handleGameFeatureClick(type: GameFeatureButtonType)
+    fun setPracticeMode(enabled: Boolean)
 }

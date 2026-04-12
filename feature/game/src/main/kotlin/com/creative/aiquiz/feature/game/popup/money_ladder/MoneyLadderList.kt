@@ -24,7 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
@@ -69,7 +70,7 @@ internal fun MoneyLadderPopupContent(
                 color = QzdsPrimitiveColors.White,
             )
             AsyncImage(
-                model = R.drawable.ic_money_wave, null,
+                model = R.drawable.ic_money_wave, stringResource(GameR.string.money_ladder_icon),
                 modifier = Modifier.size(QzdsPrimitiveIconSize.Lg).padding(QzdsPrimitiveSpacing.Xxs)
             )
         }
@@ -97,10 +98,13 @@ internal fun MoneyLadderPopupContent(
                     content = content.items[0]
                 )
             }
-            items(content.items.size) { index ->
+            items(
+                content.items.size,
+                key = { content.items[it].index }
+            ) { index ->
                 if (index > 0) {
                     MoneyLadderNormalItem(
-                        Modifier.fillMaxWidth().wrapContentHeight(),
+                        Modifier.fillMaxWidth().wrapContentHeight().animateItem(),
                         content = content.items[index]
                     )
                 }

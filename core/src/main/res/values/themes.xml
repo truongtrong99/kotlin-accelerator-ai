@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash theme (shown during cold start) -->
+    <style name="Theme.MillionaireAIQuiz.Splash" parent="Theme.SplashScreen">
+        <!-- Preview window with centered icon (for pre-Android 12) -->
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <!-- Splash screen content (for SplashScreen API) -->
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.AIQuiz</item>
+    </style>
+
+    <!-- Main app theme (dark mode only, no ActionBar) -->
+    <style name="Theme.AIQuiz" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

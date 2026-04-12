@@ -1,6 +1,11 @@
 package com.creative.aiquiz.feature.game.screen
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,12 +21,22 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsTheme
 import androidx.compose.ui.tooling.preview.Preview
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.game.answer.AnswerOptionUiState
 import com.creative.aiquiz.ui.component.game.answer.AnswerState
 import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
@@ -41,6 +56,7 @@ import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.delay
 
 @Composable
 fun GameScreenCompose(
@@ -65,6 +81,33 @@ fun GameScreenCompose(
                 .fillMaxWidth()
                 .padding(horizontal = QzdsPrimitiveSpacing.Xs)
         ) {
+            AnimatedVisibility(
+                visible = uiState.isDailyChallenge,
+                enter = fadeIn(tween(QzdsPrimitiveMotion.MEDIUM)),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = QzdsPrimitiveSpacing.Xs),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(GameR.string.daily_challenge_indicator),
+                        style = QzdsTheme.typography.caption1,
+                        color = QzdsPrimitiveColors.Yellow300,
+                        modifier = Modifier
+                            .background(
+                                QzdsPrimitiveColors.Yellow600.copy(alpha = 0.2f),
+                                RoundedCornerShape(QzdsPrimitiveSpacing.Sm)
+                            )
+                            .padding(
+                                horizontal = QzdsPrimitiveSpacing.Sm,
+                                vertical = QzdsPrimitiveSpacing.Xxs
+                            )
+                    )
+                }
+            }
+
             GameMoneyAmount(
                 Modifier.fillMaxWidth().wrapContentHeight(),
                 uiState = uiState.moneyAmountUiState,
@@ -76,10 +119,28 @@ fun GameScreenCompose(
                 uiState = uiState.questionPanelUiState
             )
 
-            uiState.answerOptions.forEach { answerOptionUiState ->
+            uiState.answerOptions.forEachIndexed { index, answerOptionUiState ->
                 key(answerOptionUiState.answerLabel) {
+                    val animationProgress = remember(uiState.questionPanelUiState.currentQuestionIndex) {
+                        Animatable(0f)
+                    }
+                    LaunchedEffect(uiState.questionPanelUiState.currentQuestionIndex) {
+                        animationProgress.snapTo(0f)
+                        delay(index * QzdsPrimitiveMotion.SHORT.toLong())
+                        animationProgress.animateTo(
+                            targetValue = 1f,
+                            animationSpec = tween(QzdsPrimitiveMotion.LONG, easing = QzdsPrimitiveMotion.EaseAccelerate)
+                        )
+                    }
                     AnswerOption(
-                        Modifier.fillMaxWidth().wrapContentHeight().padding(vertical = QzdsPrimitiveSpacing.Xs),
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .padding(vertical = QzdsPrimitiveSpacing.Xs)
+                            .graphicsLayer {
+                                alpha = animationProgress.value
+                                translationX = (1f - animationProgress.value) * size.width * 0.25f
+                            },
                         uiState = answerOptionUiState,
                         hazeState = hazeState
                     ) {
@@ -98,9 +159,10 @@ fun GameScreenCompose(
         ) {
             uiState.gameFeatureButtons.forEach { buttonState ->
                 key(buttonState.type) {
+                    val description = buttonState.type.toContentDescription()
                     GameFeatureButton(
                         modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl),
-                        uiState = buttonState,
+                        uiState = buttonState.copy(contentDescription = description),
                         onClick = { onGameFeatureClick(buttonState.type) }
                     )
                 }
@@ -117,7 +179,7 @@ fun GameScreenCompose(
                 QzdsActionButton(
                     modifier = Modifier.size(QzdsPrimitiveIconSize.Xl).align(Alignment.CenterStart),
                     iconRes = R.drawable.ic_back,
-                    contentDescription = "Exit game"
+                    contentDescription = stringResource(GameR.string.exit_game)
                 ) {
                     onGameFeatureClick(GameFeatureButtonType.EXIT_GAME)
                 }
@@ -129,6 +191,15 @@ fun GameScreenCompose(
             }
         }
     }
+}
+
+@Composable
+private fun GameFeatureButtonType.toContentDescription(): String = when (this) {
+    GameFeatureButtonType.LIFELINE_FIFTY_FIFTY -> stringResource(GameR.string.fifty_fifty)
+    GameFeatureButtonType.LIFELINE_AUDIENCE_POLL -> stringResource(GameR.string.audience_help)
+    GameFeatureButtonType.LIFELINE_AI_ASSISTANT -> stringResource(GameR.string.ai_assistant)
+    GameFeatureButtonType.WALK_AWAY -> stringResource(GameR.string.walk_away)
+    GameFeatureButtonType.EXIT_GAME -> stringResource(GameR.string.exit_game)
 }
 
 @Preview(showBackground = true)

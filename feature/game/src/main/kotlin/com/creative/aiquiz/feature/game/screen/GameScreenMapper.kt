@@ -1,6 +1,6 @@
 package com.creative.aiquiz.feature.game.screen
 
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.game.domain.manage.AnswerRevealState
 import com.creative.aiquiz.feature.game.domain.manage.CurrentGameSession
 import com.creative.aiquiz.feature.game.domain.manage.GamePhase
@@ -33,7 +33,8 @@ import kotlinx.collections.immutable.toPersistentList
 
 suspend fun CurrentGameSession.toGameScreenUiState(
     textContentRepository: TextContentRepository,
-    isLoading: Boolean = false
+    isLoading: Boolean = false,
+    isPremium: Boolean = false
 ): GameScreenUiState {
     if (!isInitialized()) {
         return GameScreenUiState.empty
@@ -43,13 +44,15 @@ suspend fun CurrentGameSession.toGameScreenUiState(
         questionPanelUiState = buildQuestionPanelUiState(),
         answerOptions = buildAnswerOptions(),
         gameFeatureButtons = buildGameFeatureButtons(),
-        dialog = buildGameDialog(textContentRepository),
-        isLoading = isLoading
+        dialog = buildGameDialog(textContentRepository, isPremium),
+        isLoading = isLoading,
+        isDailyChallenge = isDailyChallenge
     )
 }
 
 private suspend fun CurrentGameSession.buildGameDialog(
-    textContentRepository: TextContentRepository
+    textContentRepository: TextContentRepository,
+    isPremium: Boolean = false
 ): GameDialog {
     // UIOverlay takes precedence
     return when (val overlay = uiOverlay) {
@@ -153,7 +156,8 @@ private suspend fun CurrentGameSession.buildGameDialog(
                             subtitle = content.subtitle,
                             earnedAmount = phase.finalAmount.toMoneyDisplay(),
                             playAgainButtonText = content.playAgainButtonText,
-                            backToMenuButtonText = content.backToMenuButtonText
+                            backToMenuButtonText = content.backToMenuButtonText,
+                            showUpsell = !isPremium
                         )
                     )
                 }
@@ -191,7 +195,8 @@ private fun CurrentGameSession.buildAnswerOptions(): ImmutableList<AnswerOptionU
 
 private fun CurrentGameSession.buildMoneyAmountUiState(): GameMoneyAmountUiState {
     return GameMoneyAmountUiState(
-        amount = moneyEarned.toMoneyDisplay()
+        amount = moneyEarned.toMoneyDisplay(),
+        guaranteedAmount = if (guaranteedAmount > 0) guaranteedAmount.toMoneyDisplay() else null
     )
 }
 
@@ -199,57 +204,50 @@ private fun CurrentGameSession.buildQuestionPanelUiState(): QuestionPanelUiState
     return QuestionPanelUiState(
         questionText = currentQuestion.question,
         currentQuestionIndex = currentQuestionIndex,
-        totalQuestions = questions.size
+        totalQuestions = questions.size,
+        category = currentQuestion.category,
+        difficulty = currentQuestion.difficulty.value.replaceFirstChar { it.uppercase() }
     )
 }
 
+private val LIFELINE_GRADIENT_ENABLED = persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
+private val LIFELINE_GRADIENT_DISABLED = persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
+private val WALK_AWAY_GRADIENT_ENABLED = persistentListOf(QzdsPrimitiveColors.Red700, QzdsPrimitiveColors.Red500)
+private val WALK_AWAY_GRADIENT_DISABLED = persistentListOf(QzdsPrimitiveColors.Red700.copy(alpha = 0.3f), QzdsPrimitiveColors.Red500.copy(alpha = 0.3f))
+
+private fun lifelineGradient(enabled: Boolean) = if (enabled) LIFELINE_GRADIENT_ENABLED else LIFELINE_GRADIENT_DISABLED
+
 private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeatureButtonUiState> {
+    val canFiftyFifty = canUseLifeline(LifelineType.FIFTY_FIFTY)
+    val canAudiencePoll = canUseLifeline(LifelineType.AUDIENCE_POLL)
+    val canAIAssistant = canUseLifeline(LifelineType.AI_ASSISTANT)
+
     return mutableListOf(
-        // 50:50
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_ff,
-            gradientColors = if (canUseLifeline(LifelineType.FIFTY_FIFTY)) {
-                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
-            } else {
-                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
-            },
-            isEnable = canUseLifeline(LifelineType.FIFTY_FIFTY),
+            gradientColors = lifelineGradient(canFiftyFifty),
+            isEnable = canFiftyFifty,
             type = GameFeatureButtonType.LIFELINE_FIFTY_FIFTY
         ),
-        // Audience Poll
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_audience,
-            gradientColors = if (canUseLifeline(LifelineType.AUDIENCE_POLL)) {
-                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
-            } else {
-                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
-            },
-            isEnable = canUseLifeline(LifelineType.AUDIENCE_POLL),
+            gradientColors = lifelineGradient(canAudiencePoll),
+            isEnable = canAudiencePoll,
             type = GameFeatureButtonType.LIFELINE_AUDIENCE_POLL
         ),
-
         GameFeatureButtonUiState(
             iconRes = R.drawable.ic_sparkle,
-            gradientColors = if (canUseLifeline(LifelineType.AI_ASSISTANT)) {
-                persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
-            } else {
-                persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
-            },
-            isEnable = canUseLifeline(LifelineType.AI_ASSISTANT),
+            gradientColors = lifelineGradient(canAIAssistant),
+            isEnable = canAIAssistant,
             type = GameFeatureButtonType.LIFELINE_AI_ASSISTANT
         ),
     ).apply {
-
         if (guaranteedAmount > 0) {
             val isPlaying = gamePhase is GamePhase.Playing
             add(
                 GameFeatureButtonUiState(
                     iconRes = R.drawable.ic_tropy_big,
-                    gradientColors = if (isPlaying) {
-                        persistentListOf(QzdsPrimitiveColors.Red700, QzdsPrimitiveColors.Red500)
-                    } else {
-                        persistentListOf(QzdsPrimitiveColors.Red700.copy(alpha = 0.3f), QzdsPrimitiveColors.Red500.copy(alpha = 0.3f))
-                    },
+                    gradientColors = if (isPlaying) WALK_AWAY_GRADIENT_ENABLED else WALK_AWAY_GRADIENT_DISABLED,
                     isEnable = isPlaying,
                     type = GameFeatureButtonType.WALK_AWAY
                 )

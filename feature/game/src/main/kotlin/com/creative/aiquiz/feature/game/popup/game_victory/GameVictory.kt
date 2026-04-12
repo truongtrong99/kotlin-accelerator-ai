@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
@@ -30,11 +31,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
+import com.creative.aiquiz.ui.component.effect.QzdsConfettiConfig
+import com.creative.aiquiz.ui.component.effect.QzdsConfettiOverlay
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
@@ -50,7 +54,8 @@ internal fun GameVictoryDialog(
     content: GameVictoryContent?,
     hazeState: HazeState,
     onPlayAgain: () -> Unit,
-    onBackToMenu: () -> Unit
+    onBackToMenu: () -> Unit,
+    onShareResult: (String) -> Unit = {}
 ) {
     DialogScaffold(content = content, hazeState = hazeState) { safeContent ->
         GameVictoryPopupContent(
@@ -60,7 +65,8 @@ internal fun GameVictoryDialog(
                 .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent,
             onPlayAgain = onPlayAgain,
-            onBackToMenu = onBackToMenu
+            onBackToMenu = onBackToMenu,
+            onShareResult = onShareResult
         )
     }
 }
@@ -70,9 +76,34 @@ internal fun GameVictoryPopupContent(
     modifier: Modifier,
     content: GameVictoryContent,
     onPlayAgain: () -> Unit = {},
-    onBackToMenu: () -> Unit = {}
+    onBackToMenu: () -> Unit = {},
+    onShareResult: (String) -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(
+                        QzdsPrimitiveColors.Green100.copy(alpha = 0.42F),
+                        QzdsPrimitiveColors.Transparent
+                    ),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
+        // Celebration confetti — fires once when victory popup appears
+        QzdsConfettiOverlay(
+            trigger = 1,
+            modifier = Modifier.fillMaxSize(),
+            config = QzdsConfettiConfig(particleCount = 80)
+        )
+
         Box(
             Modifier
                 .fillMaxWidth()
@@ -116,22 +147,8 @@ internal fun GameVictoryPopupContent(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(
-                                            QzdsPrimitiveColors.Green100.copy(alpha = 0.42F),
-                                            QzdsPrimitiveColors.Transparent
-                                        ),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -148,7 +165,7 @@ internal fun GameVictoryPopupContent(
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_trophy,
-                        null,
+                        stringResource(GameR.string.trophy_icon),
                         Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
@@ -178,7 +195,7 @@ internal fun GameVictoryPopupContent(
                     ) {
                         AsyncImage(
                             model = R.drawable.ic_money,
-                            null,
+                            stringResource(GameR.string.money_icon),
                             modifier = Modifier.size(QzdsPrimitiveIconSize.Lg)
                         )
                         Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
@@ -195,6 +212,22 @@ internal fun GameVictoryPopupContent(
                             textAlign = TextAlign.Center
                         )
                     }
+                    val shareText = stringResource(GameR.string.share_victory, content.earnedAmount, content.affirmationMessage)
+                    QzdsGameButton(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(QzdsPrimitiveIconSize.Xxl),
+                        QzdsGameButtonUiState(
+                            text = stringResource(R.string.share_result).uppercase(),
+                            iconUrl = null,
+                            iconRes = null,
+                            color = QzdsPrimitiveColors.Green500,
+                            textGlow = true
+                        )
+                    ) {
+                        onShareResult(shareText)
+                    }
+                    Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm2))
                     Row(
                         Modifier
                             .fillMaxWidth(),

@@ -13,7 +13,12 @@ data object SplashRouteData
 fun NavGraphBuilder.splashScreen(
     onNavigateToMenu: () -> Unit,
 ) {
-    composable<SplashRouteData> {
+    composable<SplashRouteData>(
+        enterTransition = { NavTransitions.fadeEnter },
+        exitTransition = { NavTransitions.fadeExit },
+        popEnterTransition = { NavTransitions.fadeEnter },
+        popExitTransition = { NavTransitions.fadeExit },
+    ) {
         SplashRoute(
             onNavigateToMenu = onNavigateToMenu,
             modifier = Modifier.fillMaxSize()

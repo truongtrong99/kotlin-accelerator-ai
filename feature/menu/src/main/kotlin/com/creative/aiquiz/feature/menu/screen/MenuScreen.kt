@@ -1,88 +1,35 @@
 package com.creative.aiquiz.feature.menu.screen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import com.creative.aiquiz.core.util.toMoneyDisplay
-import com.creative.aiquiz.domain.manage.user.UserProfile
-import com.creative.aiquiz.R
-import com.creative.aiquiz.domain.level.Rank
-import com.creative.aiquiz.ui.component.button.QzdsGameButton
-import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
+import androidx.compose.ui.tooling.preview.Preview
+import com.creative.aiquiz.feature.menu.viewmodel.IMenuViewModel
+import com.creative.aiquiz.feature.menu.viewmodel.MenuUiEvent
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.component.menu.MenuTopCompose
 import com.creative.aiquiz.ui.component.menu.MenuUserPanel
-import com.creative.aiquiz.ui.component.menu.MenuUserPanelUiState
-import com.creative.aiquiz.ui.component.menu.TotalEarnedRewardUiState
-import com.creative.aiquiz.ui.component.menu.TotalGamePlayedUiState
-import com.creative.aiquiz.ui.component.menu.UserProfileTier
-import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.theme.QzdsPrimitiveColors
-import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
-import com.creative.aiquiz.theme.QzdsTheme
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 internal fun MenuScreenContent(
     modifier: Modifier = Modifier,
-    uiState: MenuUiState,
-    onStartGameClick: () -> Unit = {},
-    onLeaderboardClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
-    onAuthClick: () -> Unit = {}
+    contentState: MenuContentUiState,
+    viewModel: IMenuViewModel,
 ) {
-    val isLoading = uiState.isLoading
-    val userProfile: UserProfile = uiState.userProfile
-
-    val levelText = stringResource(R.string.lv, userProfile.level)
-    val formattedMoney = remember(userProfile.totalMoneyWon) {
-        userProfile.totalMoneyWon.toMoneyDisplay()
-    }
-    val menuUserPanelUiState = remember(userProfile, levelText, formattedMoney) {
-        MenuUserPanelUiState(
-            userProfile = UserProfileUiState(
-                name = userProfile.name,
-                level = levelText,
-                avatarUrl = userProfile.avatarUrl,
-                tier = UserProfileTier.MY_PROFILE.displayName,
-                percentile = userProfile.percentage,
-                totalMoney = formattedMoney,
-                badgeType = userProfile.rank.badgeType
-            ),
-            totalReward = TotalEarnedRewardUiState(
-                moneyAmount = userProfile.totalMoneyWon
-            ),
-            totalGamesPlayed = TotalGamePlayedUiState(
-                gamesPlayed = userProfile.totalGamesPlayed.toInt(),
-                questionCount = userProfile.totalQuestionCount.toInt()
-            )
-        )
-    }
-
     Box(modifier) {
         UniversalBackground(Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize()) {
@@ -90,60 +37,24 @@ internal fun MenuScreenContent(
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 MenuTopCompose(
                     Modifier.fillMaxWidth().padding(horizontal = QzdsPrimitiveSpacing.Lg),
-                    onLeaderboardClick = onLeaderboardClick,
-                    onSettingsClick = onSettingsClick
+                    onLeaderboardClick = viewModel::navigateToLeaderboard,
+                    onSettingsClick = viewModel::navigateToSettings
                 )
             }
 
             MenuUserPanel(
-                Modifier.align(Alignment.Center)
+                Modifier
+                    .align(Alignment.Center)
                     .padding(horizontal = QzdsPrimitiveSpacing.Lg)
                     .offset(y = -QzdsPrimitiveSpacing.Xxxl),
-                menuUserPanelUiState,
-                onAuthClick = onAuthClick
+                contentState.userPanelUiState,
+                onAuthClick = viewModel::onAuthAction,
             )
 
-            Column(
-                Modifier.align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .wrapContentHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Bottom
-            ) {
-                val loadingText = stringResource(R.string.loading)
-                val startGameText = stringResource(R.string.start_game)
-                val primaryColor = QzdsTheme.colors.primary
-                val buttonUiState = remember(isLoading, primaryColor) {
-                    QzdsGameButtonUiState(
-                        text = (if (isLoading) loadingText else startGameText).uppercase(),
-                        color = primaryColor,
-                        textGlow = true,
-                        isEnable = !isLoading
-                    )
-                }
-                QzdsGameButton(
-                    Modifier.width(342.dp)
-                        .height(60.dp)
-                        .offset(y = -QzdsPrimitiveSpacing.Lg),
-                    buttonUiState,
-                    onClick = onStartGameClick
-                )
-                Spacer(Modifier.size(QzdsPrimitiveSpacing.Lg))
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.systemBars))
-            }
-
-            if (isLoading) {
-                val loadingDescription = stringResource(R.string.loading)
-                Box(
-                    modifier = Modifier.fillMaxSize().background(color = QzdsPrimitiveColors.Black.copy(alpha = 0.25f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = QzdsPrimitiveColors.White,
-                        modifier = Modifier.semantics { contentDescription = loadingDescription }
-                    )
-                }
-            }
+            MenuBottomActions(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                onStartGameClick = viewModel::startNewGame,
+            )
         }
     }
 }
@@ -153,20 +64,8 @@ internal fun MenuScreenContent(
 private fun MenuScreenContentPreview() {
     MenuScreenContent(
         modifier = Modifier.fillMaxSize(),
-        uiState = MenuUiState(
-            isLoading = false,
-            userProfile = UserProfile(
-                name = "Nguyễn Văn A",
-                level = 15,
-                currentExp = 750,
-                percentage = 0.75f,
-                rank = Rank.GRADUATE,
-                totalGamesPlayed = 42,
-                totalQuestionCount = 315,
-                totalMoneyWon = 2_500_000,
-                avatarUrl = ""
-            )
-        ),
+        contentState = MenuContentUiState(),
+        viewModel = PreviewMenuViewModel(),
     )
 }
 
@@ -175,9 +74,35 @@ private fun MenuScreenContentPreview() {
 private fun MenuScreenContentLoadingPreview() {
     MenuScreenContent(
         modifier = Modifier.fillMaxSize(),
-        uiState = MenuUiState(
-            isLoading = true,
-            userProfile = UserProfile.createDefault()
-        ),
+        contentState = MenuContentUiState.empty,
+        viewModel = PreviewMenuViewModel(),
     )
+}
+
+private val NoOpJob = Job().apply { complete() }
+
+private class PreviewMenuViewModel : IMenuViewModel {
+    override val contentState = MutableStateFlow(MenuContentUiState.empty.copy(isLoading = false))
+    override val dialogState = MutableStateFlow<MenuDialogState>(MenuDialogState.None)
+    override val menuUiEvents = MutableSharedFlow<MenuUiEvent>()
+    override fun startNewGame() = NoOpJob
+    override fun navigateToSettings() = NoOpJob
+    override fun navigateToLeaderboard() = NoOpJob
+    override fun signOut() = NoOpJob
+    override fun signIn(context: android.content.Context) = NoOpJob
+    override fun showAuthDialog() {}
+    override fun showSignOutConfirmDialog() {}
+    override fun showEmailAuthDialog() {}
+    override fun signInWithEmail(email: String, password: String) = NoOpJob
+    override fun signUpWithEmail(email: String, password: String, confirmPassword: String) = NoOpJob
+    override fun resetPassword(email: String) = NoOpJob
+    override fun verifyRecoveryOtp(email: String, token: String) = NoOpJob
+    override fun resetPasswordAfterOtp(email: String, newPassword: String, confirmPassword: String) = NoOpJob
+    override fun changeEmailAuthMode(mode: com.creative.aiquiz.ui.component.auth.EmailAuthMode) {}
+    override fun showUpdatePasswordDialog() {}
+    override fun updatePassword(newPassword: String, confirmPassword: String) = NoOpJob
+    override fun dismissCurrentDialog() {}
+    override fun onAuthAction() {}
+    override fun startGameWithCategory(category: String?) {}
+    override fun startPracticeWithCategory(category: String?) {}
 }

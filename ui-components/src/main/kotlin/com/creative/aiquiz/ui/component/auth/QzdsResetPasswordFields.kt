@@ -27,7 +27,7 @@ internal fun QzdsResetPasswordFields(
     confirmNewPassword: String,
     onConfirmNewPasswordChange: (String) -> Unit,
     textFieldColors: TextFieldColors,
-    isLoading: Boolean,
+    isLoading: Boolean = false,
     onReset: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current

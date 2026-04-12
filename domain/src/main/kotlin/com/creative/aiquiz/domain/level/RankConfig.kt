@@ -1,8 +1,10 @@
 package com.creative.aiquiz.domain.level
 
+import androidx.compose.runtime.Stable
 import com.creative.aiquiz.core.ui.BadgeType
-import com.creative.aiquiz.data.config.LevelConfig
+import com.creative.aiquiz.core.config.LevelConfig
 
+@Stable
 enum class Rank(
     val displayName: String,
     val minLevel: Long,

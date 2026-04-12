@@ -33,13 +33,15 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
 data class QzdsGlitchConfig(
     val slices: Int = 20,
     val durationMillis: Int = 500,
-    val glitchColors: List<Color> = listOf(
+    val glitchColors: ImmutableList<Color> = persistentListOf(
         QzdsPrimitiveColors.Cyan.copy(alpha = 0.5f),
         QzdsPrimitiveColors.Magenta.copy(alpha = 0.5f),
         QzdsPrimitiveColors.Yellow.copy(alpha = 0.5f),
@@ -238,7 +240,7 @@ private fun QzdsGlitchEffectDarkPreview() {
                 config = QzdsGlitchConfig(
                     slices = 30,
                     durationMillis = 600,
-                    glitchColors = listOf(
+                    glitchColors = persistentListOf(
                         QzdsPrimitiveColors.Cyan.copy(alpha = 0.7f),
                         QzdsPrimitiveColors.Magenta.copy(alpha = 0.7f),
                         QzdsPrimitiveColors.Magenta.copy(alpha = 0.6f)

@@ -1,7 +1,6 @@
 package com.creative.aiquiz.ui.component.effect.motion
 
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.KeyframesSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.TweenSpec
@@ -30,30 +29,30 @@ object QzdsMotionPresets {
 
     // Tween presets
     val Quick: TweenSpec<Float> = tween(
-        durationMillis = QzdsPrimitiveMotion.Short,
+        durationMillis = QzdsPrimitiveMotion.SHORT,
         easing = QzdsPrimitiveMotion.EaseAccelerate,
     )
 
     val Smooth: TweenSpec<Float> = tween(
-        durationMillis = QzdsPrimitiveMotion.Medium,
+        durationMillis = QzdsPrimitiveMotion.MEDIUM,
         easing = QzdsPrimitiveMotion.EaseStandard,
     )
 
     val Dramatic: TweenSpec<Float> = tween(
-        durationMillis = QzdsPrimitiveMotion.Long,
+        durationMillis = QzdsPrimitiveMotion.LONG,
         easing = QzdsPrimitiveMotion.EaseDecelerate,
     )
 
     // Game-specific
     val WrongAnswerShake: AnimationSpec<Float> = keyframes {
-        durationMillis = QzdsPrimitiveMotion.Emphasis
+        durationMillis = QzdsPrimitiveMotion.EMPHASIS
         0f at 0
-        -1f at QzdsPrimitiveMotion.Emphasis / 6
-        1f at QzdsPrimitiveMotion.Emphasis / 3
-        -1f at QzdsPrimitiveMotion.Emphasis / 2
-        1f at QzdsPrimitiveMotion.Emphasis * 2 / 3
-        -0.5f at QzdsPrimitiveMotion.Emphasis * 5 / 6
-        0f at QzdsPrimitiveMotion.Emphasis
+        -1f at QzdsPrimitiveMotion.EMPHASIS / 6
+        1f at QzdsPrimitiveMotion.EMPHASIS / 3
+        -1f at QzdsPrimitiveMotion.EMPHASIS / 2
+        1f at QzdsPrimitiveMotion.EMPHASIS * 2 / 3
+        -0.5f at QzdsPrimitiveMotion.EMPHASIS * 5 / 6
+        0f at QzdsPrimitiveMotion.EMPHASIS
     }
 
     val CorrectAnswerPulse: SpringSpec<Float> = spring(
@@ -64,5 +63,26 @@ object QzdsMotionPresets {
     val VictoryBounce: SpringSpec<Float> = spring(
         dampingRatio = Spring.DampingRatioLowBouncy,
         stiffness = Spring.StiffnessLow,
+    )
+
+    // Menu animation presets
+    val ButtonPress: SpringSpec<Float> = spring(
+        dampingRatio = 0.6f,
+        stiffness = 1000f,
+    )
+
+    val EntryBounce: SpringSpec<Float> = spring(
+        dampingRatio = 0.5f,
+        stiffness = 600f,
+    )
+
+    val DialogSlide: SpringSpec<Float> = spring(
+        dampingRatio = 0.7f,
+        stiffness = 500f,
+    )
+
+    val RippleExpansion: TweenSpec<Float> = tween(
+        durationMillis = QzdsPrimitiveMotion.VERY_SLOW,
+        easing = QzdsPrimitiveMotion.EaseDecelerate,
     )
 }

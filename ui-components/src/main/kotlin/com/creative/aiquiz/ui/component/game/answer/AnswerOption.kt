@@ -1,5 +1,8 @@
 package com.creative.aiquiz.ui.component.game.answer
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,21 +21,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.effect.QzdsGlitchConfig
+import com.creative.aiquiz.ui.component.effect.QzdsRippleConfig
+import com.creative.aiquiz.ui.component.effect.qzdsRipple
 import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
 import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
@@ -40,7 +55,6 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import kotlinx.coroutines.delay
 
 @Composable
 fun AnswerOption(
@@ -49,35 +63,64 @@ fun AnswerOption(
     hazeState: HazeState,
     onClick: () -> Unit = {}
 ) {
-    var backgroundColor by remember { mutableStateOf(QzdsPrimitiveColors.White) }
-    var borderColor by remember { mutableStateOf(QzdsPrimitiveColors.White) }
-    LaunchedEffect(uiState) {
-        when (uiState.state) {
-            AnswerState.CORRECT -> {
-                val correctBgColor = AnswerState.CORRECT.toBackgroundColor()
-                val correctBorderColor = AnswerState.CORRECT.toBorderColor()
-                val normalBgColor = AnswerState.IDLE.toBackgroundColor()
-                val normalBorderColor = AnswerState.IDLE.toBorderColor()
-                for (i in 0..10) {
-                    if (i % 2 == 0) {
-                        backgroundColor = correctBgColor
-                        borderColor = correctBorderColor
-                    } else {
-                        backgroundColor = normalBgColor
-                        borderColor = normalBorderColor
-                    }
-                    delay(100L)
-                }
+    val revealProgress = remember { Animatable(0f) }
+    LaunchedEffect(uiState.state) {
+        if (uiState.state == AnswerState.CORRECT) {
+            repeat(5) {
+                revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.SHORT, easing = QzdsPrimitiveMotion.EaseDecelerate))
+                revealProgress.animateTo(0.2f, tween(QzdsPrimitiveMotion.SHORT, easing = QzdsPrimitiveMotion.EaseAccelerate))
             }
-
-            else -> {
-                backgroundColor = uiState.state.toBackgroundColor()
-                borderColor = uiState.state.toBorderColor()
-            }
+            revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseDecelerate))
+        } else {
+            revealProgress.snapTo(1f)
         }
     }
 
-    Box(modifier.fillMaxWidth()) {
+    val targetBg = uiState.state.toBackgroundColor()
+    val targetBorder = uiState.state.toBorderColor()
+    val idleBg = AnswerState.IDLE.toBackgroundColor()
+    val idleBorder = AnswerState.IDLE.toBorderColor()
+
+    val backgroundColor by animateColorAsState(
+        targetValue = if (uiState.state == AnswerState.CORRECT) {
+            lerp(idleBg, targetBg, revealProgress.value)
+        } else targetBg,
+        animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard),
+        label = "answerBgColor"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (uiState.state == AnswerState.CORRECT) {
+            lerp(idleBorder, targetBorder, revealProgress.value)
+        } else targetBorder,
+        animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard),
+        label = "answerBorderColor"
+    )
+
+    val optionDescription = stringResource(R.string.answer_option_format, uiState.answerLabel, uiState.answerText)
+    val stateDesc = when (uiState.state) {
+        AnswerState.SELECTED -> stringResource(R.string.answer_state_selected)
+        AnswerState.CORRECT -> stringResource(R.string.answer_state_correct)
+        AnswerState.INCORRECT -> stringResource(R.string.answer_state_incorrect)
+        AnswerState.IDLE -> null
+    }
+    val needsAnnouncement = uiState.state != AnswerState.IDLE
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = optionDescription
+                role = Role.Button
+                if (stateDesc != null) {
+                    stateDescription = stateDesc
+                }
+                if (needsAnnouncement) {
+                    liveRegion = LiveRegionMode.Polite
+                }
+            }
+    ) {
+        var rippleTrigger by remember { mutableIntStateOf(0) }
+
         Box(
             Modifier
                 .fillMaxWidth()
@@ -93,7 +136,15 @@ fun AnswerOption(
                     color = backgroundColor,
                     shape = QzdsPrimitiveShape.Full
                 )
+                .qzdsRipple(
+                    trigger = rippleTrigger,
+                    config = QzdsRippleConfig(
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.5f),
+                        waveCount = 2,
+                    )
+                )
                 .clickable(uiState.answerLabel.isNotEmpty()) {
+                    rippleTrigger++
                     onClick.invoke()
                 }
                 .padding(vertical = QzdsPrimitiveSpacing.Sm, horizontal = QzdsPrimitiveSpacing.Lg)
@@ -106,7 +157,7 @@ fun AnswerOption(
                 color = QzdsPrimitiveColors.White
             )
 
-            var answerTextGlitchTrigger by remember { mutableIntStateOf(0) }
+            var answerTextGlitchTrigger by remember(uiState.answerText) { mutableIntStateOf(0) }
             LaunchedEffect(uiState.answerText) {
                 if (uiState.answerText.isNotEmpty()) {
                     answerTextGlitchTrigger++
@@ -123,9 +174,9 @@ fun AnswerOption(
                         trigger = answerTextGlitchTrigger,
                         config = QzdsGlitchConfig(
                             slices = 10,
-                            durationMillis = 500,
+                            durationMillis = 1000,
                             maxTranslation = 5f,
-                            maxScale = 0.15f
+                            maxScale = 0.25f
                         )
                     ),
                 textAlign = TextAlign.Center,
@@ -135,7 +186,7 @@ fun AnswerOption(
 
         if (uiState.percentile != null && uiState.answerText.isNotEmpty()) {
 
-            var glitchTrigger by remember { mutableIntStateOf(0) }
+            var glitchTrigger by remember(uiState.percentile) { mutableIntStateOf(0) }
             LaunchedEffect(uiState.percentile) {
                 glitchTrigger++
             }
@@ -160,8 +211,8 @@ fun AnswerOption(
                     .qzdsGlitchEffect(
                         trigger = glitchTrigger,
                         config = QzdsGlitchConfig(
-                            slices = 15,
-                            durationMillis = 400,
+                            slices = 10,
+                            durationMillis = 500,
                             maxTranslation = 8f,
                             maxScale = 0.2f
                         )

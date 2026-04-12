@@ -33,8 +33,8 @@ val defaultQzdsTooltip = QzdsTooltipTokens(
     maxWidth = QzdsPrimitiveSpacing.Massive,
     arrowWidth = QzdsPrimitiveSpacing.Sm,
     arrowHeight = QzdsPrimitiveSpacing.Xs2,
-    enterDurationMs = QzdsPrimitiveMotion.Short,
-    exitDurationMs = QzdsPrimitiveMotion.Short,
+    enterDurationMs = QzdsPrimitiveMotion.SHORT,
+    exitDurationMs = QzdsPrimitiveMotion.SHORT,
     showDurationMs = 3000L,
 )
 

@@ -22,6 +22,7 @@ import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
+import com.creative.aiquiz.ui.component.effect.qzdsBreathing
 
 @Composable
 fun MenuProfile(
@@ -33,7 +34,7 @@ fun MenuProfile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
-        QzdsAvatar(Modifier.size(QzdsPrimitiveIconSize.Huge), uiState)
+        QzdsAvatar(Modifier.size(QzdsPrimitiveIconSize.Huge).qzdsBreathing(), uiState)
         Spacer(Modifier.padding(QzdsPrimitiveSpacing.Xs))
         Column(
             Modifier.wrapContentSize(),
@@ -69,9 +70,9 @@ fun MenuProfile(
 fun MenuProfilePreview() {
     MenuProfile(Modifier, UserProfileUiState(
         name = "TÀU HỦ ĐÁ",
-        level = "12",
+        level = 12L,
         avatarUrl = null,
-        tier = UserProfileTier.GOLD.displayName,
+        tier = UserProfileTier.GOLD,
         totalMoney = "", percentile = 0.87F
     )
     )

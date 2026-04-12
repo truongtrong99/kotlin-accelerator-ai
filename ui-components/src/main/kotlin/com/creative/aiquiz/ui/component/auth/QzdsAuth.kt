@@ -1,5 +1,6 @@
 package com.creative.aiquiz.ui.component.auth
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,26 +25,28 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.ui.component.button.QzdsGameButton
-import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
+import com.creative.aiquiz.ui.component.button.QzdsGameButton
+import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 
 @Composable
 fun QzdsAuth(
     modifier: Modifier,
-    uiState: QzdsAuthUiState,
-    onSignIn: () -> Unit = {},
+    onSignIn: (Context) -> Unit = {},
     onEmailSignIn: () -> Unit = {},
     onDismiss: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -110,7 +112,7 @@ fun QzdsAuth(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        uiState.title.uppercase(),
+                        stringResource(R.string.sync_your_progress).uppercase(),
                         Modifier,
                         color = QzdsPrimitiveColors.White,
                         style = QzdsTheme.typography.subtitle2.copy(
@@ -123,7 +125,7 @@ fun QzdsAuth(
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_login,
-                        null,
+                        contentDescription = stringResource(R.string.sync_your_progress),
                         Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
@@ -139,7 +141,7 @@ fun QzdsAuth(
                 ) {
                     // Message text
                     Text(
-                        uiState.message,
+                        stringResource(R.string.sync_progress_message),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = QzdsPrimitiveSpacing.Sm),
@@ -147,19 +149,6 @@ fun QzdsAuth(
                         color = QzdsPrimitiveColors.Black600,
                         textAlign = TextAlign.Center
                     )
-
-                    // Error message
-                    if (uiState.errorMessage != null) {
-                        Text(
-                            uiState.errorMessage,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = QzdsPrimitiveSpacing.Xs),
-                            style = QzdsTheme.typography.body1,
-                            color = QzdsPrimitiveColors.Red500,
-                            textAlign = TextAlign.Center
-                        )
-                    }
 
                     // Action buttons or loading indicator
                     Column(
@@ -169,27 +158,19 @@ fun QzdsAuth(
                         verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (uiState.isAuthenticating) {
-                            // Loading indicator
-                            CircularProgressIndicator(
-                                color = QzdsPrimitiveColors.Purple500,
-                                modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
-                            )
-                        } else {
-
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
+                        ) {
                             QzdsGameButton(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(QzdsPrimitiveIconSize.Xxl),
                                 QzdsGameButtonUiState(
-                                    text = uiState.signInButtonText.uppercase(),
-                                    iconUrl = null,
-                                    iconRes = null,
+                                    text = stringResource(R.string.sign_in_with_google).uppercase(),
                                     color = QzdsPrimitiveColors.Purple500,
-                                    textGlow = false
                                 )
                             ) {
-                                onSignIn.invoke()
+                                onSignIn.invoke(context)
                             }
 
                             QzdsGameButton(
@@ -197,11 +178,8 @@ fun QzdsAuth(
                                     .fillMaxWidth()
                                     .height(QzdsPrimitiveIconSize.Xxl),
                                 QzdsGameButtonUiState(
-                                    text = uiState.emailSignInButtonText.uppercase(),
-                                    iconUrl = null,
-                                    iconRes = null,
+                                    text = stringResource(R.string.sign_in_with_email).uppercase(),
                                     color = QzdsPrimitiveColors.Blue500,
-                                    textGlow = false
                                 )
                             ) {
                                 onEmailSignIn.invoke()
@@ -212,11 +190,8 @@ fun QzdsAuth(
                                     .fillMaxWidth()
                                     .height(QzdsPrimitiveIconSize.Xxl),
                                 QzdsGameButtonUiState(
-                                    text = uiState.dismissButtonText.uppercase(),
-                                    iconUrl = null,
-                                    iconRes = null,
+                                    text = stringResource(R.string.continue_as_guest).uppercase(),
                                     color = QzdsPrimitiveColors.Grey700,
-                                    textGlow = false
                                 )
                             ) {
                                 onDismiss.invoke()
@@ -235,53 +210,6 @@ private fun QzdsAuthPreview() {
     QzdsAuth(
         Modifier
             .fillMaxWidth()
-            .wrapContentHeight(),
-        QzdsAuthUiState(
-            title = "Sync Your Progress",
-            message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
-            signInButtonText = "Sign in with Google",
-            emailSignInButtonText = "Sign in with Email",
-            dismissButtonText = "Continue as Guest",
-            isAuthenticating = false,
-            errorMessage = null
-        )
-    )
-}
-
-@Preview
-@Composable
-private fun QzdsAuthAuthenticatingPreview() {
-    QzdsAuth(
-        Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        QzdsAuthUiState(
-            title = "Sync Your Progress",
-            message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
-            signInButtonText = "Sign in with Google",
-            emailSignInButtonText = "Sign in with Email",
-            dismissButtonText = "Continue as Guest",
-            isAuthenticating = true,
-            errorMessage = null
-        )
-    )
-}
-
-@Preview
-@Composable
-private fun QzdsAuthErrorPreview() {
-    QzdsAuth(
-        Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        QzdsAuthUiState(
-            title = "Sync Your Progress",
-            message = "Sign in with Google to sync your game progress across devices and compete on the global leaderboard.",
-            signInButtonText = "Sign in with Google",
-            emailSignInButtonText = "Sign in with Email",
-            dismissButtonText = "Continue as Guest",
-            isAuthenticating = false,
-            errorMessage = "Sign in failed. Please try again."
-        )
+            .wrapContentHeight()
     )
 }

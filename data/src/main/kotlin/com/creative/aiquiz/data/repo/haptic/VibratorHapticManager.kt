@@ -41,14 +41,14 @@ class VibratorHapticManager(
     @Volatile
     private var lastPlayTimeMs = 0L
 
+    override val isHapticEnabled: Flow<Boolean> =
+        localDataManager.userSetting.map { it.hapticEnabled }
+
     init {
         scope.launch {
             isHapticEnabled.collect { hapticEnabledCached = it }
         }
     }
-
-    override val isHapticEnabled: Flow<Boolean> =
-        localDataManager.userSetting.map { it.hapticEnabled }
 
     override fun playHaptic(type: HapticType) {
         val v = vibrator ?: return

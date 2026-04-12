@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
@@ -32,7 +33,8 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.QzdsLinearProgress
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
@@ -76,12 +78,27 @@ internal fun WatchAdPopupContent(
     onWatchAdClick: () -> Unit = {},
     onTimeout: () -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     var currentTimeout by remember { mutableLongStateOf(0L) }
     LaunchedEffect(Unit) {
+        val stepMs = 50L
         currentTimeout = content.timeout
         while (currentTimeout > 0L) {
-            currentTimeout -= 16L
-            delay(16L)
+            delay(stepMs)
+            currentTimeout -= stepMs
         }
         onTimeout()
     }
@@ -133,19 +150,8 @@ internal fun WatchAdPopupContent(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -160,7 +166,7 @@ internal fun WatchAdPopupContent(
                         )
                     )
                     AsyncImage(
-                        model = R.drawable.ic_lightning, null, Modifier.size(
+                        model = R.drawable.ic_lightning, stringResource(GameR.string.continue_icon), Modifier.size(
                             QzdsPrimitiveIconSize.SmPlus
                         )
                     )

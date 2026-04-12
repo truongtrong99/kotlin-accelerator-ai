@@ -124,9 +124,9 @@ class FeatureNavigationRegistryTest {
         // When
         FeatureNavigationRegistry.discoverFeatureNavigationProviders()
 
-        // Then: Should log attempts for all 4 providers (game, menu, leaderboard, settings)
+        // Then: Should log attempts for all 3 providers (game, menu, paywall)
         // Since they're missing in test environment, we should see error logs
-        verify(atLeast = 4) {
+        verify(atLeast = 3) {
             mockTimberTree.e(
                 any<Throwable>(),
                 any<String>()
@@ -185,21 +185,7 @@ class FeatureNavigationRegistryTest {
             )
         }
 
-        // And: Should attempt to load LeaderboardNavigationProvider
-        verify(atLeast = 1) {
-            mockTimberTree.e(
-                any<Throwable>(),
-                match<String> { it.contains("LeaderboardNavigationProvider") }
-            )
-        }
 
-        // And: Should attempt to load SettingsNavigationProvider
-        verify(atLeast = 1) {
-            mockTimberTree.e(
-                any<Throwable>(),
-                match<String> { it.contains("SettingsNavigationProvider") }
-            )
-        }
     }
 
     @Test
@@ -209,7 +195,7 @@ class FeatureNavigationRegistryTest {
 
         // Then: Should log multiple errors (one for each missing provider)
         // This proves it doesn't stop after the first failure
-        verify(atLeast = 4) {
+        verify(atLeast = 3) {
             mockTimberTree.e(any<Throwable>(), any<String>())
         }
     }

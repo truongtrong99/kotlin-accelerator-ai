@@ -24,7 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderItemContent
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
@@ -91,7 +91,7 @@ fun MoneyLadderGrandItem(modifier: Modifier, content: MoneyLadderItemContent) {
         )
         AsyncImage(
             model = R.drawable.ic_tropy_big,
-            null,
+            "Grand prize trophy icon",
             modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Sm).size(QzdsPrimitiveIconSize.Xl)
         )
         Text(

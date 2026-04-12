@@ -8,12 +8,17 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -23,6 +28,9 @@ import coil3.compose.AsyncImage
 import com.creative.aiquiz.ui.components.R
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.ui.component.effect.QzdsRippleConfig
+import com.creative.aiquiz.ui.component.effect.qzdsRipple
+import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.cos
 import kotlin.math.sin
@@ -45,8 +53,12 @@ fun GameFeatureButton(
         label = "rotation"
     )
 
+    var rippleTrigger by remember { mutableIntStateOf(0) }
+
     Box(
         modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .alpha(if (uiState.isEnable) 1f else 0.38f)
             .clip(CircleShape)
             .let {
                 when {
@@ -67,13 +79,25 @@ fun GameFeatureButton(
                     }
                     else -> it
                 }
-            }.clickable(enabled = uiState.isEnable) { onClick() }
+            }
+            .qzdsRipple(
+                trigger = rippleTrigger,
+                config = QzdsRippleConfig(
+                    color = QzdsPrimitiveColors.White.copy(alpha = 0.5f),
+                    waveCount = 2,
+                    strokeWidth = 2f,
+                )
+            )
+            .clickable(enabled = uiState.isEnable) {
+                rippleTrigger++
+                onClick()
+            }
     ) {
         when {
             uiState.iconUrl != null -> {
                 AsyncImage(
                     model = uiState.iconUrl,
-                    contentDescription = null,
+                    contentDescription = uiState.contentDescription,
                     modifier = Modifier.size(QzdsPrimitiveIconSize.Md).align(Alignment.Center)
                 )
             }
@@ -81,7 +105,7 @@ fun GameFeatureButton(
             uiState.iconRes != null -> {
                 AsyncImage(
                     model = uiState.iconRes,
-                    contentDescription = null,
+                    contentDescription = uiState.contentDescription,
                     modifier = Modifier.size(QzdsPrimitiveIconSize.Md).align(Alignment.Center)
                 )
             }
@@ -98,6 +122,19 @@ fun GameFeatureButtonPreview() {
             iconRes = R.drawable.ic_bell_notification,
             gradientColors = persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400),
             isEnable = true
+        )
+    )
+}
+
+@Preview
+@Composable
+fun GameFeatureButtonDisabledPreview() {
+    GameFeatureButton(
+        modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl),
+        uiState = GameFeatureButtonUiState(
+            iconRes = R.drawable.ic_bell_notification,
+            gradientColors = persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400),
+            isEnable = false
         )
     )
 }

@@ -88,7 +88,7 @@ fun QzdsSnackbar(
                     variantIconRes(variant)?.let { iconRes ->
                         AsyncImage(
                             model = iconRes,
-                            contentDescription = null,
+                            contentDescription = "Snackbar status icon",
                             modifier = Modifier.size(tokens.iconSize),
                             colorFilter = ColorFilter.tint(contentColor),
                         )

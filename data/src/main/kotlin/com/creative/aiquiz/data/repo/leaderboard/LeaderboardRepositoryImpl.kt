@@ -13,7 +13,8 @@ class LeaderboardRepositoryImpl(
     @Volatile
     private var cachedEntries: List<LeaderboardEntry>? = null
 
-    override fun getCachedLeaderboard(): List<LeaderboardEntry>? = cachedEntries
+    override val cachedList: List<LeaderboardEntry>?
+        get() = cachedEntries
 
     override suspend fun fetchLeaderboard(limit: Int): Result<List<LeaderboardEntry>> =
         withContext(dispatchers.io) {
@@ -34,7 +35,7 @@ class LeaderboardRepositoryImpl(
                 supabaseClient.from("leaderboard")
                     .select {
                         filter {
-                            eq("id", userId)
+                            eq("auth_uuid", userId)
                         }
                     }
                     .decodeSingleOrNull<LeaderboardEntry>()

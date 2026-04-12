@@ -5,18 +5,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
 import com.creative.aiquiz.core.navigation.FeatureNavigationCallbacks
 import com.creative.aiquiz.core.navigation.FeatureNavigationRegistry
 import com.creative.aiquiz.core.navigation.GameRouteData
-import com.creative.aiquiz.core.navigation.LeaderboardRouteData
 import com.creative.aiquiz.core.navigation.MenuRouteData
-import com.creative.aiquiz.core.navigation.SettingsRouteData
+import com.creative.aiquiz.core.navigation.PaywallRouteData
 import timber.log.Timber
 
+@Suppress("ParamsComparedByRef")
 @Composable
 fun AppNavHost(
-    navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    navController: NavHostController= rememberNavController(),
 ) {
     // Discover navigation providers from dynamic feature modules
     val navigationRegistrars = remember { FeatureNavigationRegistry.discoverFeatureNavigationProviders() }
@@ -27,16 +28,16 @@ fun AppNavHost(
                 navController.navigate(MenuRouteData)
             }
 
-            override fun navigateToGame() {
-                navController.navigate(GameRouteData)
+            override fun navigateToGame(category: String?, isPractice: Boolean) {
+                navController.navigate(GameRouteData(category = category, isPractice = isPractice))
             }
 
-            override fun navigateToLeaderboard() {
-                navController.navigate(LeaderboardRouteData)
+            override fun navigateToDailyGame() {
+                navController.navigate(GameRouteData(isDailyChallenge = true))
             }
 
-            override fun navigateToSettings() {
-                navController.navigate(SettingsRouteData)
+            override fun navigateToPaywall() {
+                navController.navigate(PaywallRouteData)
             }
 
             override fun navigateBack() {
@@ -49,6 +50,10 @@ fun AppNavHost(
         navController = navController,
         startDestination = SplashRouteData,
         modifier = modifier,
+        enterTransition = { NavTransitions.enterTransition },
+        exitTransition = { NavTransitions.exitTransition },
+        popEnterTransition = { NavTransitions.popEnterTransition },
+        popExitTransition = { NavTransitions.popExitTransition },
     ) {
         splashScreen(
             onNavigateToMenu = {
@@ -60,7 +65,6 @@ fun AppNavHost(
 
         navigationRegistrars.forEach { registrar ->
             with(registrar) {
-                Timber.d("Registering navigation from: ${registrar::class.java.name}")
                 registerComposable(navigationCallbacks)
             }
         }

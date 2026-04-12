@@ -26,17 +26,17 @@ import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.ui.components.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.avatar.QzdsAvatar
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
@@ -53,7 +53,7 @@ import dev.chrisbanes.haze.hazeEffect
 
 @Composable
 fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeState: HazeState? = null) {
-    val tierName = uiState?.tier ?: UserProfileTier.NORMAL.displayName
+    val tier = uiState?.tier ?: UserProfileTier.NORMAL
 
     Box(
         modifier
@@ -65,27 +65,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
             )
             .background(
                 brush = Brush.linearGradient(
-                    colors = when (tierName) {
-                        UserProfileTier.GOLD.displayName -> listOf(
-                            QzdsPrimitiveColors.Scarlet, QzdsPrimitiveColors.Yellow700.copy(alpha = 0.3f), QzdsPrimitiveColors.Transparent
-                        )
-
-                        UserProfileTier.SILVER.displayName -> listOf(
-                            QzdsPrimitiveColors.Blue, QzdsPrimitiveColors.Mint500.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent
-                        )
-
-                        UserProfileTier.BRONZE.displayName -> listOf(
-                            QzdsPrimitiveColors.Purple, QzdsPrimitiveColors.Fuchsia.copy(alpha = 0.42F), QzdsPrimitiveColors.Transparent
-                        )
-
-                        UserProfileTier.MY_PROFILE.displayName -> listOf(
-                            QzdsPrimitiveColors.Green,
-                            QzdsPrimitiveColors.LimeGreen.copy(alpha = 0.5F),
-                            QzdsPrimitiveColors.Transparent
-                        )
-
-                        else -> listOf(QzdsPrimitiveColors.Purple100.copy(alpha = 0.1F), QzdsPrimitiveColors.Transparent)
-                    }
+                    colors = tier.backgroundColors
                 ), shape = QzdsPrimitiveShape.Lg
             )
             .background(brush = object : ShaderBrush() {
@@ -122,7 +102,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
     ) {
         Crossfade(
             targetState = uiState,
-            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.Long),
+            animationSpec = tween(durationMillis = QzdsPrimitiveMotion.LONG),
             label = "profile_crossfade"
         ) { state ->
             if (state == null) {
@@ -137,15 +117,8 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                     horizontalArrangement = Arrangement.Start
                 ) {
                     AsyncImage(
-                        model = when (state.tier) {
-                            UserProfileTier.GOLD.displayName -> R.drawable.ic_medal_gold
-                            UserProfileTier.SILVER.displayName -> R.drawable.ic_medal_silver
-                            UserProfileTier.BRONZE.displayName -> R.drawable.ic_medal_bron
-                            UserProfileTier.NORMAL.displayName -> R.drawable.ic_medal_normal
-                            UserProfileTier.MY_PROFILE.displayName -> R.drawable.ic_medal_normal
-                            else -> R.drawable.ic_medal_normal
-                        },
-                        null,
+                        model = state.tier.medalIcon,
+                        contentDescription = "${state.tier.displayName} rank medal",
                         modifier = Modifier.size(QzdsPrimitiveIconSize.Xl),
                         contentScale = ContentScale.Fit
                     )
@@ -172,7 +145,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                         ) {
                             AsyncImage(
                                 model = R.drawable.ic_money,
-                                null,
+                                contentDescription = stringResource(R.string.total_earnings),
                                 modifier = Modifier.size(QzdsPrimitiveIconSize.Md)
                             )
                             Spacer(Modifier.width(QzdsPrimitiveSpacing.Xxs))
@@ -207,40 +180,40 @@ fun LeaderBoardProfilePreview() {
         LeaderBoardProfile(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "Dan Tech", "12",
-                avatarUrl = null, tier = UserProfileTier.GOLD.displayName, totalMoney = "9,000,000,000",
+                "Dan Tech", 12L,
+                avatarUrl = null, tier = UserProfileTier.GOLD, totalMoney = "9,000,000,000",
                 percentile = 0.5F,
             )
         )
         LeaderBoardProfile(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "Sơn Tùng M-TP", "12",
-                avatarUrl = null, tier = UserProfileTier.SILVER.displayName, totalMoney = "5,000,000,000",
+                "Sơn Tùng M-TP", 12L,
+                avatarUrl = null, tier = UserProfileTier.SILVER, totalMoney = "5,000,000,000",
                 percentile = 0.5F,
             )
         )
         LeaderBoardProfile(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "J97", "12",
-                avatarUrl = null, tier = UserProfileTier.BRONZE.displayName, totalMoney = "3,000,000,000",
+                "J97", 12L,
+                avatarUrl = null, tier = UserProfileTier.BRONZE, totalMoney = "3,000,000,000",
                 percentile = 0F
             )
         )
         LeaderBoardProfile(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "Youtuber 0xFF", "12",
-                avatarUrl = null, tier = UserProfileTier.NORMAL.displayName, totalMoney = "3,000,000,000",
+                "Youtuber 0xFF", 12L,
+                avatarUrl = null, tier = UserProfileTier.NORMAL, totalMoney = "3,000,000,000",
                 percentile = 0F
             )
         )
         LeaderBoardProfile(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.HugePlus),
             UserProfileUiState(
-                "MY PROFILE 0xFF", "12",
-                avatarUrl = null, tier = UserProfileTier.MY_PROFILE.displayName, totalMoney = "3,000,000,000",
+                "MY PROFILE 0xFF", 12L,
+                avatarUrl = null, tier = UserProfileTier.MY_PROFILE, totalMoney = "3,000,000,000",
                 percentile = 0F
             )
         )

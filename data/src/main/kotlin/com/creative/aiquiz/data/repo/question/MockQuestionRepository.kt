@@ -2,6 +2,7 @@ package com.creative.aiquiz.data.repo.question
 
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 // Sample questions for testing
 private val sampleQuestions = listOf(
@@ -287,7 +288,8 @@ class MockQuestionRepository(
     override suspend fun getQuestionsByDifficulty(
         difficulty: QuestionDifficulty,
         count: Int,
-        excludeIds: List<Int>
+        excludeIds: List<Int>,
+        category: String?
     ): List<QuizData> = withContext(dispatchers.io) {
         val questionIds = when (difficulty) {
             QuestionDifficulty.EASY -> 1..5
@@ -296,7 +298,28 @@ class MockQuestionRepository(
         }
         sampleQuestions
             .filter { it.id in questionIds && it.id !in excludeIds }
+            .let { questions ->
+                if (category != null) questions.filter { it.category == category }
+                else questions
+            }
             .shuffled()
             .take(count)
+    }
+
+    override suspend fun getQuestionsBySeed(
+        seed: Int,
+        questionsPerDifficulty: Map<QuestionDifficulty, Int>
+    ): List<QuizData> = withContext(dispatchers.io) {
+        val random = Random(seed)
+        val questions = mutableListOf<QuizData>()
+        questionsPerDifficulty.forEach { (difficulty, count) ->
+            val pool = sampleQuestions.filter { it.difficulty == difficulty }
+            questions.addAll(pool.shuffled(random).take(count))
+        }
+        questions.shuffled(random)
+    }
+
+    override suspend fun getAvailableCategories(): List<String> = withContext(dispatchers.io) {
+        sampleQuestions.map { it.category }.distinct().sorted()
     }
 }

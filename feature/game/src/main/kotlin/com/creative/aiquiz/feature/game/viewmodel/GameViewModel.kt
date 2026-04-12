@@ -11,7 +11,9 @@ import com.creative.aiquiz.data.repo.haptic.HapticManager
 import com.creative.aiquiz.data.repo.haptic.HapticType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
 import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
+import com.creative.aiquiz.core.config.PremiumGateConfig
 import com.creative.aiquiz.data.service.analytics.AnalyticsManager
+import com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
 import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
 import com.creative.aiquiz.feature.game.screen.GameScreenUiState
@@ -38,6 +40,8 @@ class GameViewModel(
     private val audioManager: AudioManager,
     private val analyticsManager: AnalyticsManager,
     private val hapticManager: HapticManager,
+    private val subscriptionManager: SubscriptionManager,
+    private val premiumGateConfig: PremiumGateConfig,
 ) : ViewModel(), IGameViewModel {
 
     companion object {
@@ -103,7 +107,7 @@ class GameViewModel(
                 }
         }
 
-        // Observe game end phases for haptic feedback
+        // Observe game end phases for audio + haptic feedback
         viewModelScope.launch {
             gameManager.currentSession
                 .map { it.gamePhase }
@@ -112,9 +116,13 @@ class GameViewModel(
                     when (phase) {
                         is GamePhase.GameOver -> {
                             delay(500)
+                            audioManager.playSoundEffect(AudioType.SoundEffect.GameOver)
                             hapticManager.playHaptic(HapticType.GameOver)
                         }
-                        is GamePhase.Victory -> hapticManager.playHaptic(HapticType.Victory)
+                        is GamePhase.Victory -> {
+                            audioManager.playSoundEffect(AudioType.SoundEffect.Victory)
+                            hapticManager.playHaptic(HapticType.Victory)
+                        }
                         else -> { /* no-op */ }
                     }
                 }
@@ -149,6 +157,7 @@ class GameViewModel(
                             hapticManager.playHaptic(HapticType.TimerCritical)
                         }
                         secondsRemaining <= 10 && firedTimerThresholds.add(10) -> {
+                            audioManager.playSoundEffect(AudioType.SoundEffect.TimerWarning)
                             hapticManager.playHaptic(HapticType.TimerWarning)
                         }
                     }
@@ -176,10 +185,13 @@ class GameViewModel(
 
     override val gameScreenUiState: StateFlow<GameScreenUiState> = combine(
         gameManager.currentSession,
-        _isLoading
-    ) { session, isLoading ->
-        session.toGameScreenUiState(textContentRepository, isLoading)
-    }.stateIn(
+        _isLoading,
+        subscriptionManager.isPremium
+    ) { session, isLoading, isPremium ->
+        // When gate disabled, treat as effective premium to bypass upsell CTAs in GameEnded dialog.
+        val effectiveIsPremium = !premiumGateConfig.isEnabled || isPremium
+        session.toGameScreenUiState(textContentRepository, isLoading, effectiveIsPremium)
+    }.distinctUntilChanged().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = GameScreenUiState.empty
@@ -216,6 +228,14 @@ class GameViewModel(
         viewModelScope.launch {
             gameManager.startGame()
             analyticsManager.logEvent(AnalyticsEvent.GAME_STARTED)
+        }
+    }
+
+    override fun startDailyChallenge() {
+        Timber.tag(TAG).d("startDailyChallenge()")
+        viewModelScope.launch {
+            gameManager.startDailyChallenge()
+            analyticsManager.logEvent(AnalyticsEvent.GAME_STARTED, mapOf("mode" to "daily"))
         }
     }
 
@@ -339,6 +359,24 @@ class GameViewModel(
         viewModelScope.launch {
             gameManager.handleWatchAdTimeout()
         }
+    }
+
+    override fun onShareResult(text: String) {
+        Timber.tag(TAG).d("onShareResult()")
+        viewModelScope.launch {
+            _gameEvents.emit(GameEvent.ShareResult(text))
+        }
+    }
+
+    override fun onUpgradeClick() {
+        viewModelScope.launch {
+            _gameEvents.emit(GameEvent.NavigateToPaywall)
+        }
+    }
+
+    override fun setPracticeMode(enabled: Boolean) {
+        (gameManager as? com.creative.aiquiz.feature.game.domain.manage.GameManagerImpl)?.isPracticeMode = enabled
+        Timber.tag(TAG).d("setPracticeMode: $enabled")
     }
 
     override fun onCleared() {

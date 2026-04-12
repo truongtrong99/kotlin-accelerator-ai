@@ -15,7 +15,8 @@ data class CurrentGameSession(
 
     val gamePhase: GamePhase = GamePhase.NotStarted,
     val uiOverlay: UIOverlay = UIOverlay.None,
-    val watchAdCount: Int
+    val watchAdCount: Int,
+    val isDailyChallenge: Boolean = false
 ) {
     companion object {
         fun empty(): CurrentGameSession {
@@ -28,7 +29,8 @@ data class CurrentGameSession(
                 guaranteedAmount = 0L,
                 gamePhase = GamePhase.NotStarted,
                 uiOverlay = UIOverlay.None,
-                watchAdCount = 0
+                watchAdCount = 0,
+                isDailyChallenge = false
             )
         }
     }

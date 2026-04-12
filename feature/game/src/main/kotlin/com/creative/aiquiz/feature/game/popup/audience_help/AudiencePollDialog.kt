@@ -1,10 +1,6 @@
 package com.creative.aiquiz.feature.game.popup.audience_help
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,10 +12,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.ui.launcher.UniversalBackground
+import com.creative.aiquiz.ui.launcher.popup.DialogTransitions
 import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import kotlinx.collections.immutable.persistentListOf
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -34,8 +32,8 @@ fun AudiencePollDialog(
     AnimatedVisibility(
         visible = uiState != null,
         modifier = Modifier.fillMaxSize(),
-        enter = fadeIn(animationSpec = tween(easing = LinearEasing)),
-        exit = fadeOut(animationSpec = tween(easing = LinearEasing))
+        enter = DialogTransitions.enter,
+        exit = DialogTransitions.exit
     ) {
         Box(
             Modifier
@@ -69,7 +67,7 @@ fun AudiencePollDialogPreview() {
         )
         AudiencePollDialog(
             uiState = AudienceHelpUiState(
-                listAudienceHelps = listOf(
+                listAudienceHelps = persistentListOf(
                     AudienceHelpItemUiState("A", "45%", 0.45f),
                     AudienceHelpItemUiState("B", "25%", 0.25f),
                     AudienceHelpItemUiState("C", "15%", 0.15f),

@@ -19,7 +19,7 @@ internal fun QzdsForgotPasswordFields(
     email: String,
     onEmailChange: (String) -> Unit,
     textFieldColors: TextFieldColors,
-    isLoading: Boolean,
+    isLoading: Boolean = false,
     onSubmit: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current

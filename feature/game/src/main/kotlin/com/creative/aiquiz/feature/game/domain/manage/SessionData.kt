@@ -11,7 +11,8 @@ data class SessionData(
     val availableLifelines: List<LifelineState>,
     val moneyEarned: Long,
     val guaranteedAmount: Long,
-    val watchAdCount: Int
+    val watchAdCount: Int,
+    val isDailyChallenge: Boolean = false
 ) {
     companion object {
         fun empty() = SessionData(
@@ -21,7 +22,8 @@ data class SessionData(
             availableLifelines = emptyList(),
             moneyEarned = 0L,
             guaranteedAmount = 0L,
-            watchAdCount = 0
+            watchAdCount = 0,
+            isDailyChallenge = false
         )
     }
 

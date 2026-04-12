@@ -1,8 +1,10 @@
 package com.creative.aiquiz.feature.game.dialog.content
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 
+@Immutable
 data class AIExplanationContent(
     val question: String,
     val correctAnswer: String,

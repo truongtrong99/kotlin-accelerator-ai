@@ -9,9 +9,9 @@ interface FeatureNavigationRegistrar {
 
 interface FeatureNavigationCallbacks {
     fun navigateToMenu()
-    fun navigateToGame()
-    fun navigateToLeaderboard()
-    fun navigateToSettings()
+    fun navigateToGame(category: String? = null, isPractice: Boolean = false)
+    fun navigateToDailyGame()
+    fun navigateToPaywall()
     fun navigateBack()
 }
 
@@ -25,8 +25,7 @@ object FeatureNavigationRegistry {
     private val KNOWN_NAVIGATION_PROVIDERS = listOf(
         "com.creative.aiquiz.feature.game.navigation.GameNavigationProvider",
         "com.creative.aiquiz.feature.menu.navigation.MenuNavigationProvider",
-        "com.creative.aiquiz.feature.leaderboard.navigation.LeaderboardNavigationProvider",
-        "com.creative.aiquiz.feature.settings.navigation.SettingsNavigationProvider",
+        "com.creative.aiquiz.feature.paywall.navigation.PaywallNavigationProvider",
     )
 
     fun discoverFeatureNavigationProviders(): List<FeatureNavigationRegistrar> {

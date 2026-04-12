@@ -8,16 +8,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.creative.aiquiz.LauncherActivity
-import com.creative.aiquiz.R
-import com.creative.aiquiz.data.repo.question.QuestionDifficulty
-import com.creative.aiquiz.data.repo.question.QuestionRepository
-import com.creative.aiquiz.data.repo.question.QuizData
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.creative.aiquiz.core.R
 import timber.log.Timber
 
 class DailyQuizWorker(
-    private val questionRepository: QuestionRepository,
     private val context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
@@ -27,47 +21,24 @@ class DailyQuizWorker(
         const val NOTIFICATION_ID = 8888
     }
 
-    override suspend fun doWork(): Result = withContext(Dispatchers.Main) {
+    override suspend fun doWork(): Result {
         Timber.tag(TAG).d("doWork() called")
         try {
             if (!hasNotificationPermission(context)) {
                 Timber.tag(TAG).w("Notification permission not granted, skipping")
-                return@withContext Result.success()
+                return Result.success()
             }
-
-            val difficulties = listOf(
-                QuestionDifficulty.EASY,
-                QuestionDifficulty.MEDIUM,
-                QuestionDifficulty.HARD
-            )
-            val randomDifficulty = difficulties.random()
-            Timber.tag(TAG).d("Selected difficulty: $randomDifficulty")
-
-            val questions = questionRepository.getQuestionsByDifficulty(
-                difficulty = randomDifficulty,
-                count = 1
-            )
-
-            if (questions.isEmpty()) {
-                Timber.tag(TAG).w("No questions available for difficulty: $randomDifficulty")
-                return@withContext Result.retry()
-            }
-
-            val question = questions.first()
-            Timber.tag(TAG).d("Fetched question id=${question.id}")
-
-            showNotification(question)
-
-            Timber.tag(TAG).d("doWork() completed - notification sent for question id=${question.id}")
-            Result.success()
+            showDailyChallengeNotification()
+            Timber.tag(TAG).d("doWork() completed - notification sent")
+            return Result.success()
         } catch (e: Exception) {
-            Timber.tag(TAG).e(e, "doWork() failed with exception")
-            Result.retry()
+            Timber.tag(TAG).e(e, "doWork() failed")
+            return Result.retry()
         }
     }
 
-    private fun showNotification(question: QuizData) {
-        Timber.tag(TAG).d("showNotification() called - questionId=${question.id}")
+    private fun showDailyChallengeNotification() {
+        Timber.tag(TAG).d("showDailyChallengeNotification() called")
 
         val launchIntent = Intent(context, LauncherActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -79,19 +50,13 @@ class DailyQuizWorker(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val optionsText = question.options.mapIndexed { index, option ->
-            "${('A' + index)}) $option"
-        }.joinToString("\n")
-
         val notification = NotificationCompat.Builder(
             context,
             NotificationChannelManager.DAILY_QUIZ_CHANNEL_ID
         )
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_title))
-            .setContentText(question.question)
-            .setStyle(NotificationCompat.BigTextStyle()
-                .bigText("${question.question}\n\n$optionsText"))
+            .setContentTitle(context.getString(R.string.daily_challenge_notification_title))
+            .setContentText(context.getString(R.string.daily_challenge_notification_body))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -99,7 +64,7 @@ class DailyQuizWorker(
 
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-            Timber.tag(TAG).d("showNotification() completed - posted notificationId=$NOTIFICATION_ID")
+            Timber.tag(TAG).d("showDailyChallengeNotification() completed - posted notificationId=$NOTIFICATION_ID")
         } catch (e: SecurityException) {
             Timber.tag(TAG).e(e, "SecurityException posting notification - permission missing")
         }

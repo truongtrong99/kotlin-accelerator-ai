@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
@@ -28,7 +29,8 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
@@ -37,6 +39,7 @@ import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.theme.UiComponentsTheme
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun AudienceHelp(
@@ -44,6 +47,20 @@ fun AudienceHelp(
     uiState: AudienceHelpUiState,
     onUnderstandClick: () -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -79,19 +96,8 @@ fun AudienceHelp(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.86F), QzdsPrimitiveColors.Transparent),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -107,7 +113,7 @@ fun AudienceHelp(
                     )
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
-                        model = R.drawable.spark_colorful, null, Modifier.size(
+                        model = R.drawable.spark_colorful, stringResource(GameR.string.audience_poll_icon), Modifier.size(
                             QzdsPrimitiveIconSize.SmPlus
                         )
                     )
@@ -153,7 +159,7 @@ fun AudienceHelpPreview() {
     UiComponentsTheme {
         AudienceHelp(
             Modifier.wrapContentSize(), uiState = AudienceHelpUiState(
-                listOf(
+                persistentListOf(
                     AudienceHelpItemUiState("A", "30%", 0.3F),
                     AudienceHelpItemUiState("B", "10%", 0.1F),
                     AudienceHelpItemUiState("C", "50%", 0.5F),

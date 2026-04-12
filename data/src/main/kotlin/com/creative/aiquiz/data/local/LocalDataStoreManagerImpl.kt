@@ -6,8 +6,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
-import com.creative.aiquiz.data.config.LevelConfig
+import com.creative.aiquiz.core.config.LevelConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -21,7 +22,13 @@ class LocalDataStoreManagerImpl(
 
     companion object {
         const val TAG = "LocalDataStoreManagerImpl"
+        private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
+
+    override val onboardingCompleted: Flow<Boolean>
+        get() = context.dataStore.data.map { pref ->
+            pref[KEY_ONBOARDING_COMPLETED] ?: false
+        }
 
     override val userSetting: Flow<UserSettingLocal>
         get() = context.dataStore.data.map { pref ->
@@ -95,6 +102,14 @@ class LocalDataStoreManagerImpl(
         Timber.tag(TAG).d("Saving user profile: $profile")
     }
 
+    override suspend fun updateDisplayInfo(name: String, avatarUrl: String) = withContext(dispatchers.io) {
+        context.dataStore.edit { preferences ->
+            preferences[UserProfileLocal.KEY_USER_NAME] = name
+            preferences[UserProfileLocal.KEY_AVATAR_URL] = avatarUrl
+        }
+        Timber.tag(TAG).d("Updated display info: name=$name, avatarUrl=$avatarUrl")
+    }
+
     override suspend fun clearUserProfile() = withContext(dispatchers.io) {
         context.dataStore.edit { preferences ->
             preferences[UserProfileLocal.KEY_USER_NAME] = "0XFF"
@@ -118,5 +133,12 @@ class LocalDataStoreManagerImpl(
             preferences[UserSettingLocal.KEY_HAPTIC_ENABLED] = setting.hapticEnabled
         }
         Timber.tag(TAG).d("Saving user setting: $setting")
+    }
+
+    override suspend fun setOnboardingCompleted() {
+        Timber.tag(TAG).d("Setting onboarding completed")
+        context.dataStore.edit { preferences ->
+            preferences[KEY_ONBOARDING_COMPLETED] = true
+        }
     }
 }

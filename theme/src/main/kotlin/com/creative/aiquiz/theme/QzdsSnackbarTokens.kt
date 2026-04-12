@@ -50,8 +50,8 @@ val defaultQzdsSnackbar = QzdsSnackbarTokens(
     infoContentColor = QzdsPrimitiveColors.Blue100,
     iconSize = QzdsPrimitiveSpacing.Lg,
     iconPadding = QzdsPrimitiveSpacing.Sm2,
-    enterDurationMs = QzdsPrimitiveMotion.Medium,
-    exitDurationMs = QzdsPrimitiveMotion.Short,
+    enterDurationMs = QzdsPrimitiveMotion.MEDIUM,
+    exitDurationMs = QzdsPrimitiveMotion.SHORT,
     autoDismissDurationMs = 4000L,
 )
 

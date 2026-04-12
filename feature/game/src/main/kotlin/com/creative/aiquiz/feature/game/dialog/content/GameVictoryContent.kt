@@ -1,5 +1,8 @@
 package com.creative.aiquiz.feature.game.dialog.content
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class GameVictoryContent(
     val earnedAmount: String,
     val affirmationMessage: String

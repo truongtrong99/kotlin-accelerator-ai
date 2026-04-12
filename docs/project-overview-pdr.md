@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: March 7, 2026 (Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
-**Project Status**: 98% Complete - Email/Password auth, Gemini AI, 10 Audio Files, WorkManager Notifications, Qualified Scopes
+**Date**: March 28, 2026 (Screen Transitions + Game History + Category Picker + Vietnamese Localization + Accessibility)
+**Project Status**: 99% Complete - Screen animations, game history tracking, category selection, 6-module Vietnamese i18n, 30+ contentDescriptions
 **Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: copilot/add-build-logic-module (292 source files, 48 test files, convention plugins)
-**Codebase Metrics**: 12 modules, 292 source + 48 test files, ~17.6K source + ~13K test LOC | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
+**Current Branch**: claude/add-onboarding-flow-qpbMI (298 source files, 48 test files, convention plugins)
+**Codebase Metrics**: 12 modules, 298 source + 48 test files, ~17.8K source + ~13K test LOC | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -209,6 +209,50 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - ✅ `@Stable` on `MenuDialogState` and `UserProfile` for recomposition optimization
   - ✅ Memoized callbacks in `MenuRoute` via `remember { ::method }` pattern
 
+#### FR-15: Navigation Transitions (Status: ✅ Complete, Mar 28)
+- **Requirement**: Smooth screen animations with design tokens for visual polish
+- **Implementation**: `app/navigation/NavTransitions.kt` with Compose transition animations
+- **Acceptance Criteria** (Met):
+  - ✅ Fade and slide transitions between major screens (Menu → Game → Results)
+  - ✅ Design token-driven animation durations (300ms-500ms)
+  - ✅ Smooth entrance animations for game dialogs and overlays
+
+#### FR-16: Share Game Result (Status: ✅ Complete, Mar 28)
+- **Requirement**: Enable players to share game outcomes via Android share sheet
+- **Implementation**: Share button in Game Over and Victory dialogs, formatted share text with emoji/amounts
+- **Acceptance Criteria** (Met):
+  - ✅ Share button triggers Android share sheet from game end screens
+  - ✅ Share text includes final amount, rank, and motivational message
+  - ✅ Compatible with SMS, email, social media (WhatsApp, Facebook, Twitter)
+
+#### FR-17: Game History & Statistics (Status: ✅ Complete, Mar 28)
+- **Requirement**: Track and display player's game history with statistics
+- **Implementation**: `data/repo/history/GameHistoryRepository`, `LocalGameHistoryRepository`, `GameHistoryEntry` model, `GameHistoryDialog` component, DataStore persistence
+- **Acceptance Criteria** (Met):
+  - ✅ Local DataStore tracking of all completed games (timestamp, final amount, questions answered, streak)
+  - ✅ Best score displayed on menu screen with formatted currency
+  - ✅ Daily streak tracking (increments on consecutive-day plays, resets on miss)
+  - ✅ Game History dialog lists recent 20 games with filters (all/today/this week)
+  - ✅ History persists across app sessions
+
+#### FR-18: Quiz Category Picker (Status: ✅ Complete, Mar 28)
+- **Requirement**: Allow players to select quiz topic before game starts
+- **Implementation**: `CategoryPickerDialog.kt` screen with category selection, pre-game category assignment
+- **Acceptance Criteria** (Met):
+  - ✅ Category picker modal shown before game initialization
+  - ✅ Multiple categories available (General, Science, History, Sports, Entertainment, Technology)
+  - ✅ Selected category influences question set difficulty distribution
+  - ✅ Category displayed on game screen during gameplay
+
+#### FR-19: Vietnamese Localization (Status: ✅ Complete, Mar 28)
+- **Requirement**: Full Vietnamese language support across all modules
+- **Implementation**: `values-vi/strings.xml` for all 6 modules (app, data, domain, feature/game, feature/menu, ui-components)
+- **Acceptance Criteria** (Met):
+  - ✅ 500+ Vietnamese string translations
+  - ✅ All 6 modules localized (game, menu, settings, leaderboard, ui-components, notifications)
+  - ✅ Proper Vietnamese currency formatting (đ)
+  - ✅ Right-to-left layout support prepared (infrastructure)
+
 #### FR-13: Level & Rank System (Status: ✅ Complete, Jan 7)
 - **Requirement**: 100-level progression with 13-tier rank system and milestone-based XP multipliers
 - **Implementation**: `LevelConfig.kt` (XP formula, 30K base + 5K/level), `RankConfig.kt` (13 tiers), `BadgeType` enum (NORMAL, MINOR, MAJOR, ULTIMATE)
@@ -334,9 +378,10 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 ### 3.3 Launch Goals
 
-- **Feature Finalization Phase** (January 5 - March 1, 2026 - Complete)
+- **Feature Finalization Phase** (January 5 - March 28, 2026 - Complete)
   - Core quiz engine complete (10-state FSM - GamePhase 5 + UIOverlay 7 states) ✅
   - Google OAuth via Android Credential Manager fully integrated ✅
+  - Email/Password authentication with OTP recovery flow ✅
   - User profile sync with conflict resolution complete ✅
   - Leaderboard operational with time-based filters ✅
   - All 12+ UI dialogs implemented and tested ✅
@@ -348,6 +393,13 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
   - Gemini 2.0 Flash AI integration with Remote Config ✅
   - WorkManager charging sync (24h periodic with network check) ✅
   - ScopeQualifier pattern for qualified CoroutineScope injection ✅
+  - Screen transition animations with design tokens ✅
+  - Share game results via Android share sheet ✅
+  - Game history tracking with best score + daily streak ✅
+  - Quiz category picker (6 categories) ✅
+  - Full Vietnamese localization (500+ translations in 6 modules) ✅
+  - Accessibility improvements (30+ contentDescriptions) ✅
+  - Onboarding flow redesign ✅
 
 - **Phase 1: Production Launch** (April 2026)
   - Real Vietnamese question database integration
@@ -391,7 +443,14 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 | **ScopeQualifier Pattern** | Completed | 100% | SINGLETON vs FACTORY qualified CoroutineScope injection, replaces GlobalScope (Mar 1) |
 | **Email/Password Auth** | Completed | 100% | 5 use cases, AuthErrorMapper, 15+ UI components, OTP flow, Update Password in menu (Mar 4) |
 | **Compose Performance** | Completed | 100% | @Stable on MenuDialogState/UserProfile, memoized callbacks in MenuRoute (Mar 4) |
-| **Documentation** | Updated | 98% | 10 comprehensive files, all ≤800 LOC, email auth patterns documented |
+| **Screen Transitions** | Completed | 100% | NavTransitions.kt with design token animations (Mar 28) |
+| **Share Game Results** | Completed | 100% | Share button in Game Over/Victory dialogs with formatted text (Mar 28) |
+| **Game History & Stats** | Completed | 100% | GameHistoryRepository, DataStore tracking, best score + daily streak display, history dialog (Mar 28) |
+| **Quiz Category Picker** | Completed | 100% | CategoryPickerDialog with 6 categories, pre-game selection flow (Mar 28) |
+| **Vietnamese Localization** | Completed | 100% | 500+ translations in 6 modules (app, data, domain, feature/game, feature/menu, ui-components) (Mar 28) |
+| **Accessibility** | Completed | 100% | 30+ contentDescription attributes on AsyncImage components (Mar 28) |
+| **Onboarding Redesign** | Completed | 100% | Onboarding flow updated to follow project design language (Mar 28) |
+| **Documentation** | Updated | 99% | 10 comprehensive files, all ≤800 LOC, updated with screen transitions, history, category picker, i18n patterns |
 
 ### 4.2 Known Limitations
 

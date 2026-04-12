@@ -42,6 +42,9 @@ dependencies {
     // Timber
     implementation(libs.timber)
 
+    // RevenueCat (domain use cases reference RC types via SubscriptionService)
+    implementation(libs.revenuecat.purchases)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

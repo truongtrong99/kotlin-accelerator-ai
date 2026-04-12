@@ -1,0 +1,153 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_name">Kotlin Accelerator AI</string>
+    <string name="total_earned_reward">Total Earned Reward</string>
+    <string name="level">Level %1$d</string>
+    <string name="select_time_limit">SELECT TIME LIMIT</string>
+    <string name="need_a_retry">Need a retry?</string>
+    <string name="your_answers_is_incorrect">Your answers is incorrect!</string>
+    <string name="watch_ad">Watch ad</string>
+    <string name="watch_an_ad_and_answer_this_question_again">Watch an ad and answer this question again!</string>
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_is_thinking">AI is thinking…</string>
+    <string name="ai_s_answer_is">AI\'s answer is</string>
+    <string name="understand">Understand</string>
+    <string name="audience_help">Audience Help</string>
+    <string name="money_ladder">Money Ladder</string>
+    <string name="game_end">Game End!</string>
+    <string name="play_again">Play Again</string>
+    <string name="share_result">Share Result</string>
+    <string name="back_to_menu">Menu</string>
+    <string name="you_have_earned">You have earned</string>
+    <string name="ai_explanations">AI Explanations</string>
+    <string name="game_played">Game Played</string>
+    <string name="game_won">Game Won</string>
+    <string name="leaderboard">leaderboard</string>
+    <string name="your_answer_is_wrong">Your answer is wrong!</string>
+    <string name="question_won">Question Won</string>
+    <string name="knowledge_is_power">Knowledge is Power</string>
+    <string name="confirm_to_walk_away">Confirm to walk away</string>
+    <string name="stop_playing_now_and_take_home_your_current_winnings">Stop playing now and take home your current winnings</string>
+    <string name="slide_to_confirm">Slide to confirm</string>
+    <string name="continue_to_play">Continue to play</string>
+    <string name="congratulations">Congratulations!</string>
+    <string name="grand_prize_winner">Grand Prize Winner!</string>
+    <string name="you_won">You Won</string>
+    <string name="sync_your_progress">Sync Your Progress</string>
+    <string name="sync_progress_message">Sign in to sync your game progress across devices and compete on the global leaderboard.</string>
+    <string name="continue_as_guest">Continue as Guest</string>
+    <string name="tap_to_sign_in">Tap to sign in</string>
+    <string name="sign_in_failed_tap_retry">Sign-in failed. Tap to retry</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="tap_to_sign_out">Tap to sign out</string>
+    <string name="tap_to_retry_sign_in">Tap to retry sign in</string>
+    <string name="signing_in_please_wait">Signing in, please wait</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="sign_out_confirm_message">Your game progress is saved. You can sign in again anytime.</string>
+    <string name="cancel">Cancel</string>
+    <string name="sync_data">Sync Data</string>
+    <string name="syncing">Syncing…</string>
+    <string name="notification_title">Daily Quiz Challenge</string>
+    <string name="notification_text">Ready to test your knowledge? Tap to play!</string>
+    <string name="daily_challenge_notification_title">Daily Challenge Ready!</string>
+    <string name="daily_challenge_notification_body">Your daily quiz is waiting. Can you top the leaderboard today?</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Welcome to AI Quiz!</string>
+    <string name="onboarding_welcome_description">Test your knowledge with AI-powered questions across multiple categories. Earn rewards, level up, and compete on the global leaderboard.</string>
+    <string name="onboarding_sync_title">Sync Your Progress</string>
+    <string name="onboarding_sync_description">Sign in with Google to save your progress across devices and compete on the global leaderboard.</string>
+    <string name="onboarding_notification_title">Stay in the Game</string>
+    <string name="onboarding_notification_description">Enable notifications to get daily quiz reminders and never miss a challenge.</string>
+    <string name="onboarding_ready_title">You\'re All Set!</string>
+    <string name="onboarding_ready_description">You\'re ready to start your quiz journey. Good luck!</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_enable_notifications">Enable Notifications</string>
+    <string name="onboarding_maybe_later">Maybe Later</string>
+    <string name="close" translatable="false">Close</string>
+    <string name="achievements" translatable="false">Achievements</string>
+    <string name="achievement_locked" translatable="false">Locked</string>
+
+    <string name="title_settings">Settings</string>
+    <string name="settings">Settings</string>
+    <string name="save_settings">Save</string>
+    <string name="notification_time">Notification Time</string>
+    <string name="confirm">Confirm</string>
+    <string name="sound">Sound</string>
+    <string name="music">Music</string>
+    <string name="haptic">Haptic Feedback</string>
+    <string name="notifications">Notifications</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="notification_permission_required">Notification permission required</string>
+    <string name="settings_icon">Settings icon</string>
+    <string name="notification_bell_icon">Notification bell icon</string>
+    <string name="premium_active">Premium Active</string>
+    <string name="free_plan">Free Plan</string>
+    <string name="restore_purchases">Restore Purchases</string>
+    <string name="restore_success">Purchases restored! You now have Premium.</string>
+    <string name="restore_no_purchases">No purchases found to restore.</string>
+    <string name="restore_failed">Restore failed. Please try again.</string>
+
+    <string name="title_menu">Menu</string>
+    <string name="loading">Loading…</string>
+    <string name="lv">Lv. %1$d</string>
+    <string name="sign_in_with_email">Sign in with Email</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="start_game">Start Game</string>
+    <string name="game_history">Game History</string>
+    <string name="no_games_yet">No games played yet</string>
+    <string name="correct_format">%1$d/%2$d correct</string>
+    <string name="choose_category">Choose Category</string>
+    <string name="all_categories">All Categories</string>
+    <string name="best_score">Best Score</string>
+    <string name="day_streak">%1$d Day Streak</string>
+    <string name="practice_mode">Practice Mode</string>
+    <string name="upgrade_to_premium">Upgrade to Premium</string>
+
+    <!-- Daily Challenge -->
+    <string name="daily_challenge" >Daily Challenge</string>
+    <string name="daily_challenge_completed">Completed</string>
+    <string name="daily_challenge_ready">Ready to Play!</string>
+    <string name="daily_challenge_score">Score: %1$s</string>
+    <string name="daily_challenge_total">Total Completed: %1$d</string>
+    <string name="play">Play</string>
+
+    <!-- Achievements -->
+
+    <!-- Onboarding -->
+    <string name="confirm_success">Success!</string>
+
+    <string name="title_leaderboard">Leaderboard</string>
+    <string name="leaderboard_empty">No leaderboard data yet</string>
+    <string name="leaderboard_updated">Leaderboard updated</string>
+    <string name="leaderboard_header_image">Leaderboard header image</string>
+    <string name="retry">Retry</string>
+    <string name="back">Back</string>
+
+    <string name="guaranteed_format">Safe: %s</string>
+    <string name="player_level">Player level</string>
+    <string name="default_avatar">Default avatar</string>
+    <string name="total_earnings">Total earnings</string>
+    <string name="prize_amount">Prize amount</string>
+    <string name="answer_option_format">Option %1$s, %2$s</string>
+    <string name="answer_state_selected">Selected</string>
+    <string name="answer_state_correct">Correct</string>
+    <string name="answer_state_incorrect">Incorrect</string>
+    <string name="answer_audience_percent">%d percent audience vote</string>
+    <string name="sign_out_warning">Sign out warning</string>
+    <string name="update_password">Update Password</string>
+    <string name="don_t_have_an_account_sign_up">Don\'t have an account? Sign Up</string>
+    <string name="already_have_an_account_sign_in">Already have an account? Sign In</string>
+    <string name="back_to_sign_in">Back to Sign In</string>
+
+    <string name="sign_in">SIGN IN</string>
+    <string name="create_account">CREATE ACCOUNT</string>
+    <string name="reset_password">RESET PASSWORD</string>
+    <string name="verify_code">VERIFY CODE</string>
+    <string name="new_password">NEW PASSWORD</string>
+    <string name="send_otp">SEND OTP</string>
+    <string name="verify">VERIFY</string>
+
+    <string name="confirm_password">Confirm Password</string>
+</resources>

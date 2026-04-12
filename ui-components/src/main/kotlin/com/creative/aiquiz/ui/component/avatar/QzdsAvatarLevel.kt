@@ -14,10 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.ui.components.R
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
@@ -47,9 +48,9 @@ fun QzdsAvatarLevel(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        AsyncImage(R.drawable.ic_level, null, modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus))
+        AsyncImage(R.drawable.ic_level, contentDescription = stringResource(R.string.player_level), modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus))
         Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
-        Text(uiState.level, style = QzdsTheme.typography.body2Bold, color = QzdsPrimitiveColors.White)
+        Text(stringResource(R.string.lv, uiState.level.toInt()), style = QzdsTheme.typography.body2Bold, color = QzdsPrimitiveColors.White)
     }
 }
 
@@ -64,9 +65,9 @@ fun AvatarLevelPreview() {
                 .height(35.dp),
             UserProfileUiState(
                 name = "Username",
-                level = "LEVEL 12",
+                level = 12L,
                 avatarUrl = null,
-                tier = UserProfileTier.MY_PROFILE.displayName,
+                tier = UserProfileTier.MY_PROFILE,
                 percentile = 0.5F, totalMoney = ""
             )
         )

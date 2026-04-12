@@ -1,5 +1,6 @@
 package com.creative.aiquiz.feature.game.dialog
 
+import androidx.compose.runtime.Immutable
 import com.creative.aiquiz.feature.game.dialog.content.AIAssistantContent
 import com.creative.aiquiz.feature.game.dialog.content.AIExplanationContent
 import com.creative.aiquiz.feature.game.dialog.content.ConfirmExitGameContent
@@ -9,6 +10,7 @@ import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
 import com.creative.aiquiz.feature.game.dialog.content.WatchAdContent
 
+@Immutable
 sealed interface GameDialog {
 
     data object Hidden : GameDialog

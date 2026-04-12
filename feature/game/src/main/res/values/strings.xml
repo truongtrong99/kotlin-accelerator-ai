@@ -8,5 +8,21 @@
     <string name="congratulations">Congratulations!</string>
     <string name="money_ladder">Money Ladder</string>
     <string name="play_again">Play Again</string>
+    <string name="share_result">Share Result</string>
     <string name="understand">Understand</string>
+    <string name="fifty_fifty">50:50</string>
+    <string name="walk_away">Walk Away</string>
+    <string name="exit_game">Exit Game</string>
+    <string name="share_game_over">I earned %s on AI Quiz! Can you beat my score? 🏆</string>
+    <string name="share_victory">🏆 I won %s on AI Quiz! %s</string>
+    <string name="money_ladder_icon">Money ladder icon</string>
+    <string name="exit_game_icon">Exit game icon</string>
+    <string name="walk_away_icon">Walk away icon</string>
+    <string name="money_icon">Money icon</string>
+    <string name="continue_icon">Continue icon</string>
+    <string name="audience_poll_icon">Audience poll icon</string>
+    <string name="trophy_icon">Trophy icon</string>
+    <string name="correct_answer_icon">Correct answer icon</string>
+    <string name="unlock_premium">Unlock Premium</string>
+    <string name="daily_challenge_indicator">DAILY CHALLENGE</string>
 </resources>

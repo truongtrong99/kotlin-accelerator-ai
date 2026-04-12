@@ -39,8 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 :app (entry point, WorkManager, navigation host)
   ├── :feature:game      (dynamic) — FSM, lifelines, game dialogs
-  ├── :feature:menu      (dynamic) — auth flows, quiz selection
-  ├── :feature:settings  (dynamic) — preferences, permissions
+  ├── :feature:menu      (dynamic) — auth flows, quiz selection, settings
   ├── :feature:leaderboard (dynamic) — rankings
   ├── :domain            — use cases, managers (game, user, auth)
   ├── :data              — repositories, Supabase/Firebase/DataStore services
@@ -163,6 +162,17 @@ Do NOT `remember` callbacks that are already stable (e.g., direct method referen
 - **Route suffix**: Screen integration files — `MenuRoute.kt`, `GameRoute.kt`
 - Prefer `@Composable` parameters over complex state objects for leaf components
 - Use `derivedStateOf` for computed values that depend on frequently-changing state
+
+### Animation (Non-negotiable)
+
+- **Smooth animation is mandatory** for all UI transitions, state changes, and user interactions
+- Use `AnimatedVisibility`, `AnimatedContent`, `animateContentSize`, `Crossfade` for state-driven transitions
+- Use `animateFloatAsState`, `animateDpAsState`, `animateColorAsState` for property animations
+- Navigation transitions must use shared element transitions or `fadeIn`/`fadeOut` + `slideIn`/`slideOut`
+- Never snap between states — all visual changes must be animated with appropriate easing and duration
+- Prefer `spring()` for interactive/physical feel, `tween()` for precise timing
+- Minimum animation duration: 150ms for micro-interactions, 300ms for screen transitions
+- Use `QzdsMotionPresets` from `:ui-components` when available for consistent motion language
 
 ## Environment Setup
 

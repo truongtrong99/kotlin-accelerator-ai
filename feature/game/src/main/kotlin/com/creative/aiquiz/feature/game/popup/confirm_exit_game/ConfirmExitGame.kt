@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
@@ -27,10 +28,12 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
@@ -77,6 +80,23 @@ internal fun ConfirmExitGamePopupContent(
     onConfirm: () -> Unit = {},
     onCancel: () -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(
+                        QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F),
+                        QzdsPrimitiveColors.Transparent
+                    ),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -121,22 +141,8 @@ internal fun ConfirmExitGamePopupContent(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(
-                                            QzdsPrimitiveColors.Yellow100.copy(alpha = 0.42F),
-                                            QzdsPrimitiveColors.Transparent
-                                        ),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -152,7 +158,7 @@ internal fun ConfirmExitGamePopupContent(
                     )
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
-                        model = R.drawable.ic_x_circle, null, Modifier.size(
+                        model = R.drawable.ic_x_circle, stringResource(GameR.string.exit_game_icon), Modifier.size(
                             QzdsPrimitiveIconSize.SmPlus
                         )
                     )
@@ -186,7 +192,7 @@ internal fun ConfirmExitGamePopupContent(
                     ) {
                         AsyncImage(
                             model = R.drawable.ic_money,
-                            null,
+                            stringResource(GameR.string.money_icon),
                             modifier = Modifier.size(QzdsPrimitiveIconSize.Lg)
                         )
                         Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))

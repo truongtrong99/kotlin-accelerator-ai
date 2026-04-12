@@ -1,19 +1,15 @@
 package com.creative.aiquiz.ui.component.auth
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +22,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,56 +45,44 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.res.stringResource
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
-import com.creative.aiquiz.ui.components.R
-import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.ui.launcher.popup.defaultHazeStyle
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.rememberHazeState
 
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 fun QzdsUpdatePasswordDialog(
-    uiState: QzdsUpdatePasswordUiState?,
-    hazeState: HazeState,
+    uiState: QzdsUpdatePasswordUiState,
     onUpdatePassword: (newPassword: String, confirmPassword: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
-        visible = uiState != null,
-        modifier = Modifier,
-        enter = fadeIn(animationSpec = tween(easing = LinearEasing)),
-        exit = fadeOut(animationSpec = tween(easing = LinearEasing))
-    ) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .hazeEffect(hazeState, style = defaultHazeStyle)
-        ) {
-            uiState?.let {
-                QzdsUpdatePasswordForm(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(QzdsPrimitiveSpacing.Md)
-                        .clickable { },
-                    uiState = it,
-                    onUpdatePassword = onUpdatePassword,
-                    onDismiss = onDismiss
-                )
-            }
-        }
-    }
+    QzdsUpdatePasswordForm(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .padding(QzdsPrimitiveSpacing.Md)
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ) { /* consume clicks on content */ },
+        uiState = uiState,
+        onUpdatePassword = onUpdatePassword,
+        onDismiss = onDismiss
+    )
 }
 
 @Composable
@@ -176,7 +161,7 @@ private fun QzdsUpdatePasswordForm(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        "UPDATE PASSWORD",
+                        stringResource(R.string.update_password).uppercase(),
                         Modifier,
                         color = QzdsPrimitiveColors.White,
                         style = QzdsTheme.typography.subtitle2.copy(
@@ -189,7 +174,7 @@ private fun QzdsUpdatePasswordForm(
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_login,
-                        null,
+                        contentDescription = "Update password",
                         Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
@@ -203,10 +188,13 @@ private fun QzdsUpdatePasswordForm(
                         .padding(top = QzdsPrimitiveSpacing.Md)
                         .padding(horizontal = QzdsPrimitiveSpacing.Md)
                 ) {
-                    // Error message
-                    if (uiState.errorMessage != null) {
+                    AnimatedVisibility(
+                        visible = uiState.errorMessage != null,
+                        enter = fadeIn(tween(QzdsPrimitiveMotion.MEDIUM)) + expandVertically(tween(QzdsPrimitiveMotion.MEDIUM)),
+                        exit = fadeOut(tween(QzdsPrimitiveMotion.SHORT)) + shrinkVertically(tween(QzdsPrimitiveMotion.SHORT))
+                    ) {
                         Text(
-                            uiState.errorMessage,
+                            uiState.errorMessage.orEmpty(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = QzdsPrimitiveSpacing.Xs),
@@ -216,10 +204,13 @@ private fun QzdsUpdatePasswordForm(
                         )
                     }
 
-                    // Success message
-                    if (uiState.successMessage != null) {
+                    AnimatedVisibility(
+                        visible = uiState.successMessage != null,
+                        enter = fadeIn(tween(QzdsPrimitiveMotion.MEDIUM)) + expandVertically(tween(QzdsPrimitiveMotion.MEDIUM)),
+                        exit = fadeOut(tween(QzdsPrimitiveMotion.SHORT)) + shrinkVertically(tween(QzdsPrimitiveMotion.SHORT))
+                    ) {
                         Text(
-                            uiState.successMessage,
+                            uiState.successMessage.orEmpty(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = QzdsPrimitiveSpacing.Xs),
@@ -268,7 +259,7 @@ private fun QzdsUpdatePasswordForm(
                     OutlinedTextField(
                         value = confirmPassword,
                         onValueChange = { confirmPassword = it },
-                        label = { Text("Confirm Password", style = QzdsTheme.typography.caption1) },
+                        label = { Text(stringResource(R.string.confirm_password), style = QzdsTheme.typography.caption1) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
@@ -296,40 +287,48 @@ private fun QzdsUpdatePasswordForm(
                         verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(
-                                color = QzdsPrimitiveColors.Purple500,
-                                modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
-                            )
-                        } else {
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(
-                                    text = "UPDATE PASSWORD",
-                                    iconUrl = null,
-                                    iconRes = null,
+                        AnimatedContent(
+                            targetState = uiState.isLoading,
+                            transitionSpec = { fadeIn(tween(QzdsPrimitiveMotion.MEDIUM)) togetherWith fadeOut(tween(QzdsPrimitiveMotion.SHORT)) },
+                            label = "updatePw_loading"
+                        ) { isLoading ->
+                            if (isLoading) {
+                                CircularProgressIndicator(
                                     color = QzdsPrimitiveColors.Purple500,
-                                    textGlow = false
+                                    modifier = Modifier.size(QzdsPrimitiveIconSize.Xxl)
                                 )
-                            ) {
-                                onUpdatePassword(newPassword, confirmPassword)
-                            }
+                            } else {
+                                Column(verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)) {
+                                    QzdsGameButton(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(QzdsPrimitiveIconSize.Xxl),
+                                        QzdsGameButtonUiState(
+                                            text = "UPDATE PASSWORD",
+                                            iconUrl = null,
+                                            iconRes = null,
+                                            color = QzdsPrimitiveColors.Purple500,
+                                            textGlow = false
+                                        )
+                                    ) {
+                                        onUpdatePassword(newPassword, confirmPassword)
+                                    }
 
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(
-                                    text = "CANCEL",
-                                    iconUrl = null,
-                                    iconRes = null,
-                                    color = QzdsPrimitiveColors.Grey700,
-                                    textGlow = false
-                                )
-                            ) {
-                                onDismiss()
+                                    QzdsGameButton(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(QzdsPrimitiveIconSize.Xxl),
+                                        QzdsGameButtonUiState(
+                                            text = "CANCEL",
+                                            iconUrl = null,
+                                            iconRes = null,
+                                            color = QzdsPrimitiveColors.Grey700,
+                                            textGlow = false
+                                        )
+                                    ) {
+                                        onDismiss()
+                                    }
+                                }
                             }
                         }
                     }
@@ -342,37 +341,21 @@ private fun QzdsUpdatePasswordForm(
 @Preview
 @Composable
 private fun QzdsUpdatePasswordDialogPreview() {
-    Box(Modifier.fillMaxSize()) {
-        val haze = rememberHazeState()
-        UniversalBackground(
-            Modifier
-                .fillMaxSize()
-                .hazeSource(haze)
-        )
-        QzdsUpdatePasswordDialog(
-            uiState = QzdsUpdatePasswordUiState(),
-            hazeState = haze,
-            onUpdatePassword = { _, _ -> },
-            onDismiss = {}
-        )
-    }
+    QzdsUpdatePasswordDialog(
+        uiState = QzdsUpdatePasswordUiState(),
+        onUpdatePassword = { _, _ -> },
+        onDismiss = {},
+        modifier = Modifier.padding(QzdsPrimitiveSpacing.Md)
+    )
 }
 
 @Preview
 @Composable
 private fun QzdsUpdatePasswordDialogErrorPreview() {
-    Box(Modifier.fillMaxSize()) {
-        val haze = rememberHazeState()
-        UniversalBackground(
-            Modifier
-                .fillMaxSize()
-                .hazeSource(haze)
-        )
-        QzdsUpdatePasswordDialog(
-            uiState = QzdsUpdatePasswordUiState(errorMessage = "Passwords do not match"),
-            hazeState = haze,
-            onUpdatePassword = { _, _ -> },
-            onDismiss = {}
-        )
-    }
+    QzdsUpdatePasswordDialog(
+        uiState = QzdsUpdatePasswordUiState(errorMessage = "Passwords do not match"),
+        onUpdatePassword = { _, _ -> },
+        onDismiss = {},
+        modifier = Modifier.padding(QzdsPrimitiveSpacing.Md)
+    )
 }

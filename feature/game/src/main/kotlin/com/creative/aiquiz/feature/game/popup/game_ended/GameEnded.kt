@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
@@ -26,11 +27,13 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.creative.aiquiz.R
+import com.creative.aiquiz.core.R
+import com.creative.aiquiz.feature.game.R as GameR
 import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
@@ -50,7 +53,9 @@ internal fun GameEndedDialog(
     content: GameEndedContent?,
     hazeState: HazeState,
     onPlayAgain: () -> Unit,
-    onBackToMenu: () -> Unit
+    onBackToMenu: () -> Unit,
+    onShareResult: (String) -> Unit = {},
+    onUpgradeClick: () -> Unit = {}
 ) {
     DialogScaffold(content = content, hazeState = hazeState) { safeContent ->
         GameEndedPopupContent(
@@ -60,7 +65,9 @@ internal fun GameEndedDialog(
                 .padding(QzdsPrimitiveSpacing.Md),
             content = safeContent,
             onPlayAgain = onPlayAgain,
-            onBackToMenu = onBackToMenu
+            onBackToMenu = onBackToMenu,
+            onShareResult = onShareResult,
+            onUpgradeClick = onUpgradeClick
         )
     }
 }
@@ -70,8 +77,27 @@ internal fun GameEndedPopupContent(
     modifier: Modifier,
     content: GameEndedContent,
     onPlayAgain: () -> Unit = {},
-    onBackToMenu: () -> Unit = {}
+    onBackToMenu: () -> Unit = {},
+    onShareResult: (String) -> Unit = {},
+    onUpgradeClick: () -> Unit = {}
 ) {
+    val headerGlowBrush = remember {
+        object : ShaderBrush() {
+            override fun createShader(size: Size): Shader {
+                val biggerDimension = maxOf(size.height, size.width)
+                return RadialGradientShader(
+                    colors = listOf(
+                        QzdsPrimitiveColors.Red100.copy(alpha = 0.42F),
+                        QzdsPrimitiveColors.Transparent
+                    ),
+                    center = size.center,
+                    radius = biggerDimension / 2.5f,
+                    colorStops = listOf(0f, 0.95f)
+                )
+            }
+        }
+    }
+
     Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
         Box(
             Modifier
@@ -110,22 +136,8 @@ internal fun GameEndedPopupContent(
                                 color = QzdsPrimitiveColors.White.copy(alpha = 0.64F),
                             )
                         )
-                        .background(
-                            brush = object : ShaderBrush() {
-                                override fun createShader(size: Size): Shader {
-                                    val biggerDimension = maxOf(size.height, size.width)
-                                    return RadialGradientShader(
-                                        colors = listOf(
-                                            QzdsPrimitiveColors.Red100.copy(alpha = 0.42F),
-                                            QzdsPrimitiveColors.Transparent
-                                        ),
-                                        center = size.center,
-                                        radius = biggerDimension / 2.5f,
-                                        colorStops = listOf(0f, 0.95f)
-                                    )
-                                }
-                            },
-                        ), verticalAlignment = Alignment.CenterVertically,
+                        .background(brush = headerGlowBrush),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
@@ -142,7 +154,7 @@ internal fun GameEndedPopupContent(
                     Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
                     AsyncImage(
                         model = R.drawable.ic_lose,
-                        null,
+                        "Game over icon",
                         Modifier.size(QzdsPrimitiveIconSize.SmPlus)
                     )
                 }
@@ -191,7 +203,7 @@ internal fun GameEndedPopupContent(
                     ) {
                         AsyncImage(
                             model = R.drawable.ic_money,
-                            null,
+                            "Money icon",
                             modifier = Modifier.size(QzdsPrimitiveIconSize.Lg)
                         )
                         Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
@@ -206,6 +218,22 @@ internal fun GameEndedPopupContent(
                             textAlign = TextAlign.Center
                         )
                     }
+                    val shareText = stringResource(GameR.string.share_game_over, content.earnedAmount)
+                    QzdsGameButton(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(QzdsPrimitiveIconSize.Xxl),
+                        QzdsGameButtonUiState(
+                            text = stringResource(R.string.share_result).uppercase(),
+                            iconUrl = null,
+                            iconRes = null,
+                            color = QzdsPrimitiveColors.Blue500,
+                            textGlow = false
+                        )
+                    ) {
+                        onShareResult(shareText)
+                    }
+                    Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm2))
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
@@ -238,6 +266,21 @@ internal fun GameEndedPopupContent(
                         ) {
                             onPlayAgain.invoke()
                         }
+                    }
+                    if (content.showUpsell) {
+                        Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm2))
+                        QzdsGameButton(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(QzdsPrimitiveIconSize.Xxl),
+                            QzdsGameButtonUiState(
+                                text = stringResource(GameR.string.unlock_premium).uppercase(),
+                                iconRes = R.drawable.ic_sparkle,
+                                color = QzdsPrimitiveColors.Yellow600,
+                                textGlow = true
+                            ),
+                            onClick = onUpgradeClick
+                        )
                     }
                 }
             }

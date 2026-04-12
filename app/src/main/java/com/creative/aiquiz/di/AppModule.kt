@@ -1,5 +1,8 @@
 package com.creative.aiquiz.di
 
+import com.creative.aiquiz.BuildConfig
+import com.creative.aiquiz.core.config.DailyChallengeGateConfig
+import com.creative.aiquiz.core.config.PremiumGateConfig
 import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.notification.DailyNotificationScheduler
@@ -24,9 +27,10 @@ val viewModelModule = module {
     viewModel {
         SplashViewModel(
             audioManager = get(),
-            remoteConfigManager = get()
+            dispatchers = get()
         )
     }
+    // OnboardingViewModel removed - onboarding now handled by MenuViewModel
     // GameViewModel moved to gameFeatureModule in :feature:game
     // MenuViewModel moved to menuFeatureModule in :feature:menu
     // SettingViewModel moved to settingsFeatureModule in :feature:settings
@@ -35,7 +39,6 @@ val viewModelModule = module {
 val notificationModule = module {
     worker<DailyQuizWorker> { params ->
         DailyQuizWorker(
-            questionRepository = get(),
             context = androidContext(),
             params = params.get()
         )
@@ -53,6 +56,20 @@ val notificationModule = module {
     single<NotificationPermissionChecker> {
         object : NotificationPermissionChecker {
             override fun hasPermission(): Boolean = hasNotificationPermission(androidContext())
+        }
+    }
+}
+
+// App-level build-time config bindings (feature flags, kill-switches)
+val appConfigModule = module {
+    single<PremiumGateConfig> {
+        object : PremiumGateConfig {
+            override val isEnabled: Boolean = BuildConfig.PREMIUM_GATE_ENABLED
+        }
+    }
+    single<DailyChallengeGateConfig> {
+        object : DailyChallengeGateConfig {
+            override val isEnabled: Boolean = BuildConfig.DAILY_CHALLENGE_ENABLED
         }
     }
 }

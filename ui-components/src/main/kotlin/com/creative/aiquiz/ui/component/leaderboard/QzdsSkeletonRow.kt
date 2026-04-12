@@ -44,7 +44,7 @@ fun QzdsSkeletonRow(modifier: Modifier = Modifier) {
         initialValue = 0f,
         targetValue = 1000f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = QzdsPrimitiveMotion.VerySlow, easing = LinearEasing),
+            animation = tween(durationMillis = QzdsPrimitiveMotion.VERY_SLOW, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "shimmer_translate"

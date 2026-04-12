@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash theme with Android 12+ icon background -->
+    <style name="Theme.MillionaireAIQuiz.Splash" parent="Theme.SplashScreen">
+        <!-- Preview window background (shown during Application.onCreate) -->
+        <item name="android:windowBackground">@color/splash_background</item>
+        <!-- Splash screen content background -->
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.AIQuiz</item>
+    </style>
+</resources>

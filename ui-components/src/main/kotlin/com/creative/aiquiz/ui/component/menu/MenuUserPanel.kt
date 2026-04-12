@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.creative.aiquiz.ui.component.avatar.MenuProfile
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
+import com.creative.aiquiz.ui.component.avatar.MenuProfile
 
 @Composable
-fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick: () -> Unit) {
+fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick: () -> Unit, onGameHistoryClick: () -> Unit = {}) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm),
@@ -24,14 +24,14 @@ fun MenuUserPanel(modifier: Modifier, uiState: MenuUserPanelUiState, onAuthClick
             Modifier.fillMaxWidth().clickable(onClick = onAuthClick),
             uiState.userProfile
         )
-
         TotalRewardAmount(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Massive),
             uiState.totalReward
         )
         TotalGamePlayed(
             Modifier.fillMaxWidth().height(QzdsPrimitiveSpacing.Massive),
-            uiState.totalGamesPlayed
+            uiState.totalGamesPlayed,
+            onHistoryClick = onGameHistoryClick
         )
     }
 }
@@ -44,9 +44,9 @@ fun MenuUserPanelGuestPreview() {
         MenuUserPanelUiState(
             userProfile = UserProfileUiState(
                 name = "Guest",
-                level = "Lv. 1",
+                level = 1L,
                 avatarUrl = null,
-                tier = UserProfileTier.MY_PROFILE.displayName,
+                tier = UserProfileTier.MY_PROFILE,
                 totalMoney = "$ 0",
                 percentile = 0F
             ),
@@ -69,9 +69,9 @@ fun MenuUserPanelAuthenticatedPreview() {
         MenuUserPanelUiState(
             userProfile = UserProfileUiState(
                 name = "John Doeeeeeeeeeeeeee",
-                level = "Lv. 28",
+                level = 28L,
                 avatarUrl = null,
-                tier = UserProfileTier.GOLD.displayName,
+                tier = UserProfileTier.GOLD,
                 totalMoney = "$ 1,250,000,000",
                 percentile = 0.92F
             ),

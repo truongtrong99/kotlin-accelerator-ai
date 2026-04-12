@@ -3,11 +3,14 @@ package com.creative.aiquiz.ui.launcher.popup
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
@@ -29,8 +33,8 @@ fun <T : Any> DialogScaffold(
     content: T?,
     hazeState: HazeState,
     onBackdropClick: () -> Unit = {},
-    enter: EnterTransition = fadeIn(animationSpec = tween(easing = LinearEasing)),
-    exit: ExitTransition = fadeOut(animationSpec = tween(easing = LinearEasing)),
+    enter: EnterTransition = DialogTransitions.enter,
+    exit: ExitTransition = DialogTransitions.exit,
     dialogContent: @Composable BoxScope.(T) -> Unit
 ) {
     var lastContent by remember { mutableStateOf(content) }
@@ -49,7 +53,10 @@ fun <T : Any> DialogScaffold(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .clickable { onBackdropClick() }
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { onBackdropClick() }
                     .hazeEffect(hazeState, style = defaultHazeStyle)
             ) {
                 Box(Modifier.align(Alignment.Center)) {
@@ -58,4 +65,12 @@ fun <T : Any> DialogScaffold(
             }
         }
     }
+}
+
+object DialogTransitions {
+    val enter: EnterTransition =
+        fadeIn(animationSpec = tween(QzdsPrimitiveMotion.LONG, easing = QzdsPrimitiveMotion.EaseStandard))
+
+    val exit: ExitTransition =
+        fadeOut(animationSpec = tween(QzdsPrimitiveMotion.LONG, easing = QzdsPrimitiveMotion.EaseStandard))
 }

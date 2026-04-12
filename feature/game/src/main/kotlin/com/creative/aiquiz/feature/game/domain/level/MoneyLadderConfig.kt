@@ -12,7 +12,7 @@ object MoneyLadderConfig {
         MoneyLadderLevel(4, 10_000L, false, QuestionDifficulty.EASY),
         MoneyLadderLevel(5, 20_000L, true, QuestionDifficulty.EASY),     // Safe Haven 1
 
-        // Tier 2: Medium - stakes rise
+        // Tier 2: MEDIUM - stakes rise
         MoneyLadderLevel(6, 40_000L, false, QuestionDifficulty.MEDIUM),
         MoneyLadderLevel(7, 80_000L, false, QuestionDifficulty.MEDIUM),
         MoneyLadderLevel(8, 150_000L, false, QuestionDifficulty.MEDIUM),
