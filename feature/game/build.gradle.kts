@@ -53,6 +53,9 @@ dependencies {
     // Lifecycle
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
+    // DRE pattern
+    implementation("io.github.dantech0xff:dre-android:0.1.3")
+
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Testing

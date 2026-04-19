@@ -9,7 +9,6 @@ data class GameEndedContent(
     val earnedAmount: String,
     val playAgainButtonText: String,
     val backToMenuButtonText: String,
-    val showUpsell: Boolean = false
 ) {
     companion object {
         val sample = GameEndedContent(

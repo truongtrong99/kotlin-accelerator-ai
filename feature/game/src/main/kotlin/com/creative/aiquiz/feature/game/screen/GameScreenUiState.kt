@@ -5,7 +5,6 @@ import com.creative.aiquiz.ui.component.game.answer.AnswerOptionUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonUiState
 import com.creative.aiquiz.ui.component.game.money.GameMoneyAmountUiState
 import com.creative.aiquiz.ui.component.game.question.QuestionPanelUiState
-import com.creative.aiquiz.feature.game.dialog.GameDialog
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -16,20 +15,13 @@ data class GameScreenUiState(
     val questionPanelUiState: QuestionPanelUiState,
     val answerOptions: ImmutableList<AnswerOptionUiState>,
     val gameFeatureButtons: ImmutableList<GameFeatureButtonUiState>,
-
-    val dialog: GameDialog = GameDialog.Hidden,
-
-    val isLoading: Boolean = false,
-    val isDailyChallenge: Boolean = false,
 ) {
     companion object {
         val empty = GameScreenUiState(
             moneyAmountUiState = GameMoneyAmountUiState.empty,
             questionPanelUiState = QuestionPanelUiState.empty,
-            answerOptions = persistentListOf<AnswerOptionUiState>(),
-            gameFeatureButtons = persistentListOf<GameFeatureButtonUiState>(),
-            dialog = GameDialog.Hidden,
-            isLoading = false
+            answerOptions = persistentListOf(),
+            gameFeatureButtons = persistentListOf(),
         )
     }
 }

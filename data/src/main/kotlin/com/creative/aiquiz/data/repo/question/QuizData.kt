@@ -2,12 +2,6 @@ package com.creative.aiquiz.data.repo.question
 
 import kotlinx.serialization.Serializable
 
-enum class QuestionDifficulty(val value: String) {
-    EASY("easy"),
-    MEDIUM("medium"),
-    HARD("hard")
-}
-
 @Serializable
 data class QuizData(
     val id: Int,
@@ -20,9 +14,3 @@ data class QuizData(
     val difficulty: QuestionDifficulty
 )
 
-@Serializable
-data class QuestionExplanation(
-    val explainForTrueAnswer: String,
-    val explainForWrongAnswers: Map<String, String>,
-    val aiHintMessage: String,
-)

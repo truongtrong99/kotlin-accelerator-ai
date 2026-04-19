@@ -1,10 +1,9 @@
 package com.creative.aiquiz.feature.game.screen
 
 import com.creative.aiquiz.feature.game.domain.manage.CurrentGameSession
-import com.creative.aiquiz.feature.game.domain.manage.GamePhase
-import com.creative.aiquiz.feature.game.domain.manage.UIOverlay
-import com.creative.aiquiz.feature.game.domain.lifeline.LifelineState
-import com.creative.aiquiz.feature.game.domain.lifeline.LifelineType
+import com.creative.aiquiz.feature.game.domain.manage.GameUiOverlay
+import com.creative.aiquiz.data.model.LifelineState
+import com.creative.aiquiz.data.model.LifelineType
 import com.creative.aiquiz.data.repo.message.TextContentRepository
 import com.creative.aiquiz.data.repo.message.data.ConfirmExitGameContent
 import com.creative.aiquiz.data.repo.message.data.ConfirmWalkAwayContent
@@ -14,7 +13,8 @@ import com.creative.aiquiz.data.repo.question.QuestionDifficulty
 import com.creative.aiquiz.data.repo.question.QuestionExplanation
 import com.creative.aiquiz.data.repo.question.QuizData
 import com.creative.aiquiz.feature.game.dialog.GameDialog
-import com.creative.aiquiz.feature.game.screen.toGameScreenUiState
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,167 +27,136 @@ class GameDialogMapperTest {
     // ========== Hidden State Tests ==========
 
     @Test
-    fun `dialog is Hidden when UIOverlay None and Playing phase`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.None,
-            gamePhase = GamePhase.Playing
-        )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
-
-        assertEquals(GameDialog.Hidden, uiState.dialog)
+    fun `dialog is Hidden when UIOverlay None`() = runTest {
+        val (session, overlay) = createSession(gameUiOverlay = GameUiOverlay.None)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
+        assertEquals(GameDialog.Hidden, dialog)
     }
 
     @Test
-    fun `dialog is Hidden when AudiencePollResults overlay`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.AudiencePollResults(mapOf("A" to 0.5f, "B" to 0.3f, "C" to 0.15f, "D" to 0.05f)),
-            gamePhase = GamePhase.Playing
+    fun `dialog is AudiencePoll when AudiencePollResults overlay`() = runTest {
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.AudiencePollResults(persistentMapOf("A" to 0.5f, "B" to 0.3f, "C" to 0.15f, "D" to 0.05f)),
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
-
-        assertEquals(GameDialog.Hidden, uiState.dialog)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
+        assertTrue(dialog is GameDialog.AudiencePoll)
+        val content = (dialog as GameDialog.AudiencePoll).content
+        assertEquals(4, content.listAudienceHelps.size)
+        assertEquals("50%", content.listAudienceHelps[0].percentage)
+        assertEquals("A", content.listAudienceHelps[0].option)
     }
 
-    // ========== GamePhase Dialog Tests ==========
+    // ========== End-Game Overlay Tests ==========
 
     @Test
-    fun `dialog is GameEnded when GameOver phase`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.None,
-            gamePhase = GamePhase.GameOver(finalAmount = 32000L)
+    fun `dialog is GameEnded when GameEnded overlay`() = runTest {
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.GameEnded(finalAmount = 32000L)
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.GameEnded)
-        val content = (uiState.dialog as GameDialog.GameEnded).content
-        assertEquals("$ 32.000", content.earnedAmount)  // US format with dot separator
+        assertTrue(dialog is GameDialog.GameEnded)
+        val content = (dialog as GameDialog.GameEnded).content
+        assertEquals("$ 32.000", content.earnedAmount)
         assertEquals("Game Over", content.title)
     }
 
     @Test
-    fun `dialog is GameVictory when Victory phase`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.None,
-            gamePhase = GamePhase.Victory(totalAmount = 1000000L)
+    fun `dialog is GameVictory when GameVictory overlay`() = runTest {
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.GameVictory(totalAmount = 1000000L)
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.GameVictory)
-        val content = (uiState.dialog as GameDialog.GameVictory).content
-        assertEquals("$ 1.000.000", content.earnedAmount)  // US format with dot separator
+        assertTrue(dialog is GameDialog.GameVictory)
+        val content = (dialog as GameDialog.GameVictory).content
+        assertEquals("$ 1.000.000", content.earnedAmount)
     }
 
-    // ========== UIOverlay Dialog Tests ==========
+    // ========== GameUiOverlay Dialog Tests ==========
 
     @Test
     fun `dialog is MoneyLadder when UIOverlay MoneyLadder`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.MoneyLadder,
-            currentQuestionIndex = 0  // Level 1
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.MoneyLadder,
+            currentQuestionIndex = 0
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.MoneyLadder)
-        val content = (uiState.dialog as GameDialog.MoneyLadder).content
+        assertTrue(dialog is GameDialog.MoneyLadder)
+        val content = (dialog as GameDialog.MoneyLadder).content
         assertEquals(15, content.items.size)
         assertTrue(content.items.any { it.index == 1 && it.isCurrent })
     }
 
     @Test
     fun `dialog is ConfirmWalkAway with correct amount`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.ConfirmWalkAway(amount = 64000L)
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.ConfirmWalkAway(amount = 64000L)
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.ConfirmWalkAway)
-        val content = (uiState.dialog as GameDialog.ConfirmWalkAway).content
-        assertEquals("$ 64.000", content.currentAmount)  // US format with dot separator
+        assertTrue(dialog is GameDialog.ConfirmWalkAway)
+        val content = (dialog as GameDialog.ConfirmWalkAway).content
+        assertEquals("$ 64.000", content.currentAmount)
         assertEquals("Walk Away?", content.title)
     }
 
     @Test
     fun `dialog is ConfirmExitGame with guaranteed amount`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.ConfirmExitGame(guaranteedAmount = 1000L)
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.ConfirmExitGame(guaranteedAmount = 1000L)
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.ConfirmExitGame)
-        val content = (uiState.dialog as GameDialog.ConfirmExitGame).content
-        assertEquals("$ 1.000", content.guaranteedAmount)  // US format with dot separator
+        assertTrue(dialog is GameDialog.ConfirmExitGame)
+        val content = (dialog as GameDialog.ConfirmExitGame).content
+        assertEquals("$ 1.000", content.guaranteedAmount)
     }
 
     @Test
     fun `dialog is AIExplanation for correct answer`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.Explanation(isCorrect = true)
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.Explanation(isCorrect = true)
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.AIExplanation)
-        val content = (uiState.dialog as GameDialog.AIExplanation).content
+        assertTrue(dialog is GameDialog.AIExplanation)
+        val content = (dialog as GameDialog.AIExplanation).content
         assertEquals("Correct explanation", content.explanation)
         assertEquals("UNDERSTAND", content.buttonText)
     }
 
     @Test
     fun `dialog is AIExplanation for wrong answer`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.Explanation(isCorrect = false, wrongAnswer = "B")
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.Explanation(isCorrect = false, wrongAnswer = "B")
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.AIExplanation)
-        val content = (uiState.dialog as GameDialog.AIExplanation).content
+        assertTrue(dialog is GameDialog.AIExplanation)
+        val content = (dialog as GameDialog.AIExplanation).content
         assertEquals("Wrong answer B explanation", content.explanation)
-    }
-
-    @Test
-    fun `dialog is WatchAd when WatchAdPrompt overlay`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.WatchAdPrompt
-        )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
-
-        assertTrue(uiState.dialog is GameDialog.WatchAd)
-        val content = (uiState.dialog as GameDialog.WatchAd).content
-        assertEquals(10000L, content.timeout)
-        assertEquals("Watch Ad", content.buttonText)
     }
 
     // ========== AI Assistant Tests ==========
 
     @Test
     fun `dialog is AIAssistant when AIAssistantHint overlay`() = runTest {
-        val session = createSession(
-            uiOverlay = UIOverlay.AIAssistantHint(
+        val (session, overlay) = createSession(
+            gameUiOverlay = GameUiOverlay.AIAssistantHint(
                 selectedAnswer = "C",
                 hint = "AI thinks C is correct",
                 confidence = 85
             )
         )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
+        val dialog = session.buildGameDialog(mockTextRepo, overlay = overlay)
 
-        assertTrue(uiState.dialog is GameDialog.AIAssistant)
-        val content = (uiState.dialog as GameDialog.AIAssistant).content
+        assertTrue(dialog is GameDialog.AIAssistant)
+        val content = (dialog as GameDialog.AIAssistant).content
         assertEquals("C", content.selectedAnswer)
         assertEquals(85, content.confidencePercentage)
         assertEquals("AI thinks C is correct", content.explanation)
-    }
-
-    // ========== Priority Tests ==========
-
-    @Test
-    fun `UIOverlay takes precedence over GamePhase`() = runTest {
-        // MoneyLadder overlay should show even during GameOver phase
-        val session = createSession(
-            uiOverlay = UIOverlay.MoneyLadder,
-            gamePhase = GamePhase.GameOver(finalAmount = 0L)
-        )
-        val uiState = session.toGameScreenUiState(mockTextRepo)
-
-        assertTrue(uiState.dialog is GameDialog.MoneyLadder)
     }
 
     private fun createQuestion() = QuizData(
@@ -209,26 +178,28 @@ class GameDialogMapperTest {
         difficulty = QuestionDifficulty.EASY
     )
 
+    private data class SessionContext(
+        val session: CurrentGameSession,
+        val overlay: GameUiOverlay,
+    )
+
     private fun createSession(
-        uiOverlay: UIOverlay = UIOverlay.None,
-        gamePhase: GamePhase = GamePhase.Playing,
+        gameUiOverlay: GameUiOverlay = GameUiOverlay.None,
         currentQuestionIndex: Int = 0
-    ): CurrentGameSession {
-        return CurrentGameSession(
+    ): SessionContext {
+        val session = CurrentGameSession(
             sessionId = "test-session",
-            questions = listOf(createQuestion()),
+            questions = persistentListOf(createQuestion()),
             currentQuestionIndex = currentQuestionIndex,
-            availableLifelines = listOf(
+            availableLifelines = persistentListOf(
                 LifelineState(type = LifelineType.FIFTY_FIFTY, isUsed = false, isAvailable = true),
                 LifelineState(type = LifelineType.AUDIENCE_POLL, isUsed = false, isAvailable = true),
                 LifelineState(type = LifelineType.AI_ASSISTANT, isUsed = false, isAvailable = true)
             ),
             moneyEarned = 0L,
             guaranteedAmount = 0L,
-            gamePhase = gamePhase,
-            uiOverlay = uiOverlay,
-            watchAdCount = 1
         )
+        return SessionContext(session, gameUiOverlay)
     }
 
     private class MockTextContentRepository : TextContentRepository {
@@ -249,17 +220,17 @@ class GameDialogMapperTest {
         )
 
         override suspend fun getConfirmExitGameContent(): ConfirmExitGameContent = ConfirmExitGameContent(
-            title = "Exit?",
-            message = "You will lose progress",
+            title = "Exit Game?",
+            message = "You will lose your progress",
             confirmButtonText = "Exit",
-            cancelButtonText = "Cancel"
+            cancelButtonText = "Continue"
         )
 
         override suspend fun getGameEndedContent(): GameEndedContent = GameEndedContent(
             title = "Game Over",
-            subtitle = "Better luck next time",
+            subtitle = "Better luck next time!",
             playAgainButtonText = "Play Again",
-            backToMenuButtonText = "Menu"
+            backToMenuButtonText = "Back to Menu"
         )
     }
 }

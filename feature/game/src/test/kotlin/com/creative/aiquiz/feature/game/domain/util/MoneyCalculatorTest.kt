@@ -1,7 +1,7 @@
 package com.creative.aiquiz.feature.game.domain.util
 
 import com.creative.aiquiz.data.repo.question.QuestionDifficulty
-import com.creative.aiquiz.feature.game.domain.manage.MoneyLadderLevel
+import com.creative.aiquiz.data.model.MoneyLadderLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

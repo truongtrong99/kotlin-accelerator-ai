@@ -3,12 +3,12 @@ package com.creative.aiquiz.feature.game.dialog
 import androidx.compose.runtime.Composable
 import com.creative.aiquiz.feature.game.popup.ai_assistant.AIAssistantDialog
 import com.creative.aiquiz.feature.game.popup.ai_explan.AIExplanationDialog
+import com.creative.aiquiz.feature.game.popup.audience_help.AudiencePollDialog
 import com.creative.aiquiz.feature.game.popup.confirm_exit_game.ConfirmExitGameDialog
 import com.creative.aiquiz.feature.game.popup.confirm_walkaway.ConfirmWalkAwayDialog
 import com.creative.aiquiz.feature.game.popup.game_ended.GameEndedDialog
 import com.creative.aiquiz.feature.game.popup.game_victory.GameVictoryDialog
 import com.creative.aiquiz.feature.game.popup.money_ladder.MoneyLadderDialog
-import com.creative.aiquiz.feature.game.popup.watchad.WatchAdDialog
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
@@ -36,8 +36,7 @@ fun GameDialogHost(
         hazeState = hazeState,
         onPlayAgain = listener::onPlayAgain,
         onBackToMenu = listener::onBackToMenu,
-        onShareResult = listener::onShareResult,
-        onUpgradeClick = listener::onUpgradeClick
+        onShareResult = listener::onShareResult
     )
 
     GameVictoryDialog(
@@ -68,10 +67,9 @@ fun GameDialogHost(
         onCancel = listener::onDismissDialog
     )
 
-    WatchAdDialog(
-        content = (dialog as? GameDialog.WatchAd)?.content,
+    AudiencePollDialog(
+        uiState = (dialog as? GameDialog.AudiencePoll)?.content,
         hazeState = hazeState,
-        onWatchAd = listener::onWatchAd,
-        onTimeout = listener::onWatchAdTimeout
+        onDismiss = listener::onDismissDialog
     )
 }

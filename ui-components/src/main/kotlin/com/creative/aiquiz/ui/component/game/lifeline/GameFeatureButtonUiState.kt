@@ -1,6 +1,7 @@
 package com.creative.aiquiz.ui.component.game.lifeline
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import kotlinx.collections.immutable.ImmutableList
 
@@ -14,6 +15,7 @@ data class GameFeatureButtonUiState(
     val contentDescription: String? = null,
 )
 
+@Stable
 enum class GameFeatureButtonType {
     LIFELINE_FIFTY_FIFTY,
     LIFELINE_AUDIENCE_POLL,

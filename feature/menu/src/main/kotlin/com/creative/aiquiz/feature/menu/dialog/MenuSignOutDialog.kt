@@ -1,7 +1,6 @@
 package com.creative.aiquiz.feature.menu.dialog
 
 import androidx.compose.runtime.Composable
-import com.creative.aiquiz.feature.menu.screen.MenuContentUiState
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
 import com.creative.aiquiz.feature.menu.viewmodel.IMenuViewModel
 import com.creative.aiquiz.ui.component.auth.QzdsSignOutConfirmDialog

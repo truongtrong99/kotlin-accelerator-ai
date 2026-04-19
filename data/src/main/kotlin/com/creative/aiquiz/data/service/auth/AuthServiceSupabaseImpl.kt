@@ -46,7 +46,7 @@ class AuthServiceSupabaseImpl(
 
     override suspend fun loadAuthState(): AuthState? = withContext(dispatchers.io) {
         runCatching {
-            val user = supabaseClient.auth.sessionManager.loadSession()?.user ?: return@withContext AuthState.Guest
+            val user = supabaseClient.auth.currentSessionOrNull()?.user ?: return@withContext AuthState.Guest
             AuthState.Authenticated(
                 AuthUser(
                     uid = user.id,

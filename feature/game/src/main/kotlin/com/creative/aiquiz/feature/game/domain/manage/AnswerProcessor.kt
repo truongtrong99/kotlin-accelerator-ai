@@ -1,16 +1,13 @@
 package com.creative.aiquiz.feature.game.domain.manage
 
 import com.creative.aiquiz.data.repo.question.QuizData
-import com.creative.aiquiz.feature.game.domain.util.GameConfig
 import com.creative.aiquiz.feature.game.domain.util.MoneyCalculator
+import com.creative.aiquiz.data.QuizGameConfig
 import timber.log.Timber
 
-class AnswerProcessor(
-    private val config: GameConfig = GameConfig.Default
-) {
+class AnswerProcessor {
     companion object {
         private const val TAG = "AnswerProcessor"
-
         const val TIMEOUT_ANSWER = ""
     }
 
@@ -37,7 +34,7 @@ class AnswerProcessor(
         )
 
         return if (isCorrect) {
-            val moneyLadderLevel = config.moneyLadder.getOrNull(questionIndex)
+            val moneyLadderLevel = QuizGameConfig.MONEY_LADDER.getOrNull(questionIndex)
             if (moneyLadderLevel == null) {
                 Timber.tag(TAG).e("Invalid money ladder index: %d", questionIndex)
                 AnswerResult(
@@ -74,6 +71,4 @@ class AnswerProcessor(
 
     fun hasMoreQuestions(currentIndex: Int, totalQuestions: Int): Boolean =
         currentIndex < totalQuestions - 1
-
-    fun canWatchAdToContinue(watchAdCount: Int): Boolean = watchAdCount > 0
 }

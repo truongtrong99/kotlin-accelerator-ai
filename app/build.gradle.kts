@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.aiquiz.jacoco)
+    alias(libs.plugins.aiquiz.detekt)
 }
 
 val localProps = Properties().apply {

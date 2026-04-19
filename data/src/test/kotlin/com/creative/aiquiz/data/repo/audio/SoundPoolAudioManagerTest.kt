@@ -2,8 +2,6 @@ package com.creative.aiquiz.data.repo.audio
 
 import android.content.Context
 import android.content.res.Resources
-import android.media.MediaPlayer
-import android.media.SoundPool
 import app.cash.turbine.test
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.creative.aiquiz.data.local.LocalDataManager
@@ -12,8 +10,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkConstructor
-import io.mockk.verify
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -53,6 +49,7 @@ class SoundPoolAudioManagerTest {
         mockDispatchers = object : QzDispatchers {
             override val io: CoroutineDispatcher = testDispatcher
             override val main: CoroutineDispatcher = testDispatcher
+            override val mainImmediate: CoroutineDispatcher = testDispatcher
         }
 
         every { mockContext.resources } returns mockResources

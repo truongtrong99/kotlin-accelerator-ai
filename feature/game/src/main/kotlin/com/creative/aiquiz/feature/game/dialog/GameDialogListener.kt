@@ -13,11 +13,5 @@ interface GameDialogListener {
 
     fun onPlayAgain()
 
-    fun onWatchAd()
-
-    fun onWatchAdTimeout()
-
     fun onShareResult(text: String)
-
-    fun onUpgradeClick()
 }

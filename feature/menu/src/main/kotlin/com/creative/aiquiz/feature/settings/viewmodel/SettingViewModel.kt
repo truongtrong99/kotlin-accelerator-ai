@@ -4,14 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.creative.aiquiz.core.config.PremiumGateConfig
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.haptic.HapticManager
-import com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
 import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
-import com.creative.aiquiz.domain.usecase.subscription.RestorePurchasesUseCase
 import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.settings.SettingType
 import com.creative.aiquiz.feature.settings.dialog.TimePickerDialogUiState
@@ -19,7 +16,17 @@ import com.creative.aiquiz.feature.settings.screen.SettingItem
 import com.creative.aiquiz.feature.settings.screen.SettingScreenUiState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -30,9 +37,6 @@ class SettingViewModel(
     private val localDataManager: LocalDataManager,
     private val notificationScheduler: NotificationScheduler,
     private val notificationPermissionChecker: NotificationPermissionChecker,
-    private val subscriptionManager: SubscriptionManager,
-    private val restorePurchasesUseCase: RestorePurchasesUseCase,
-    private val premiumGateConfig: PremiumGateConfig,
     private val context: Context
 ) : ViewModel(), ISettingViewModel {
 
@@ -40,13 +44,8 @@ class SettingViewModel(
     // State Flows
     // ============================================================
 
-    private val _isRestoring = MutableStateFlow(false)
-
-    override val settingUiState: StateFlow<SettingScreenUiState> = combine(
-        localDataManager.userSetting,
-        subscriptionManager.isPremium,
-        _isRestoring
-    ) { setting, isPremium, isRestoring ->
+    override val settingUiState: StateFlow<SettingScreenUiState> = localDataManager.userSetting
+        .map { setting ->
         val notificationsEnabled = setting.notificationEnabled && notificationPermissionChecker.hasPermission()
         buildList {
             add(
@@ -80,27 +79,6 @@ class SettingViewModel(
                         R.drawable.ic_filter, context.getString(R.string.notification_time),
                         setting.notificationHour, setting.notificationMinute,
                         SettingType.NOTIFICATIONS
-                    )
-                )
-            }
-            // Subscription section — hidden entirely when premium gate disabled
-            if (premiumGateConfig.isEnabled) {
-                val statusLabel = if (isPremium)
-                    context.getString(R.string.premium_active)
-                else
-                    context.getString(R.string.free_plan)
-                add(
-                    SettingItem.SettingItemActionUiState(
-                        R.drawable.ic_medal_gold, statusLabel,
-                        settingType = SettingType.SUBSCRIPTION_STATUS
-                    )
-                )
-                add(
-                    SettingItem.SettingItemActionUiState(
-                        R.drawable.ic_shopping,
-                        context.getString(R.string.restore_purchases),
-                        isLoading = isRestoring,
-                        settingType = SettingType.RESTORE_PURCHASES
                     )
                 )
             }
@@ -166,11 +144,6 @@ class SettingViewModel(
             SettingType.SOUND -> audioManager.setSoundEnabled(isEnabled)
             SettingType.MUSIC -> audioManager.setMusicEnabled(isEnabled)
             SettingType.HAPTIC -> hapticManager.setHapticEnabled(isEnabled)
-            SettingType.SUBSCRIPTION_STATUS,
-            SettingType.RESTORE_PURCHASES,
-            SettingType.MANAGE_SUBSCRIPTION -> { /* Handled by action methods */
-            }
-
             SettingType.NOTIFICATIONS -> {
                 if (isEnabled) {
                     // Check permission before enabling notifications
@@ -197,26 +170,6 @@ class SettingViewModel(
         viewModelScope.launch {
             val current = localDataManager.userSetting.first()
             localDataManager.saveUserSetting(current.copy(notificationEnabled = enabled))
-        }
-    }
-
-    override fun restorePurchases() {
-        viewModelScope.launch {
-            _isRestoring.value = true
-            try {
-                val isPremium = restorePurchasesUseCase(Unit)
-                subscriptionManager.refresh()
-                val msg = if (isPremium)
-                    context.getString(R.string.restore_success)
-                else
-                    context.getString(R.string.restore_no_purchases)
-                _uiEvents.emit(SettingUiEvent.ShowSnackBar(msg))
-            } catch (e: Exception) {
-                Timber.w(e, "Restore purchases failed")
-                _uiEvents.emit(SettingUiEvent.ShowSnackBar(context.getString(R.string.restore_failed)))
-            } finally {
-                _isRestoring.value = false
-            }
         }
     }
 

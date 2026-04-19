@@ -8,4 +8,6 @@ class QzDispatchersImpl : QzDispatchers {
         get() = Dispatchers.IO
     override val main: CoroutineDispatcher
         get() = Dispatchers.Main
+    override val mainImmediate: CoroutineDispatcher
+        get() = Dispatchers.Main.immediate
 }

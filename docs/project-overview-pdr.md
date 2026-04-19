@@ -1,11 +1,11 @@
 # AI Quiz - Project Overview & Product Development Requirements
 
-**Date**: March 28, 2026 (Screen Transitions + Game History + Category Picker + Vietnamese Localization + Accessibility)
-**Project Status**: 99% Complete - Screen animations, game history tracking, category selection, 6-module Vietnamese i18n, 30+ contentDescriptions
+**Date**: April 19, 2026 (DRE-KT Migration + Paywall Feature + 7 Side Effect Handlers + Detekt)
+**Project Status**: 100% Feature Complete - DRE-KT pure reducer pattern, paywall UI, 7 handlers, static analysis, production-ready
 **Version**: 1.0.0-beta
 **Target Audience**: Android users (Min API 26, Target/Compile API 36, Min Android 8.0)
-**Current Branch**: claude/add-onboarding-flow-qpbMI (298 source files, 48 test files, convention plugins)
-**Codebase Metrics**: 12 modules, 298 source + 48 test files, ~17.8K source + ~13K test LOC | Feature modules: 4 | Components: 55+ | Audio files: 10 (1.8MB)
+**Current Branch**: feature-improve-game-view-model (~300 source files, 48 test files, DRE-KT)
+**Codebase Metrics**: 12 modules, ~300 source + 48 test files, ~18K source + ~13K test LOC | Feature modules: 3 (game, menu, paywall) | Components: 55+ | Audio files: 10 (1.8MB)
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### 1.1 Project Purpose
 
-AI Quiz is a mobile trivia game for Android devices inspired by the television format "Ai là triệu phú" (Who Wants to Be a Millionaire?). Players answer progressively difficult questions, win virtual currency, use strategic lifelines (50:50, Audience Poll, AI Assistant), navigate a 15-level money ladder, and compete on a global leaderboard. Built with Kotlin 2.3.0, Jetpack Compose 2026.01.00, Koin 4.1.1 DI, and Supabase 3.3.0 backend.
+AI Quiz is a mobile trivia game for Android devices inspired by the television format "Ai là triệu phú" (Who Wants to Be a Millionaire?). Players answer progressively difficult questions, win virtual currency, use strategic lifelines (50:50, Audience Poll, AI Assistant), navigate a 15-level money ladder, and compete on a global leaderboard. Built with Kotlin 2.3.0, Jetpack Compose 2025.12.01, Koin 4.1.1 DI, dre-kt state management library, and Supabase 3.2.6 backend. Premium monetization via integrated paywall.
 
 ### 1.2 Vision Statement
 
@@ -28,15 +28,18 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 ### 1.4 Technical Architecture
 
-- **Modular Architecture**: 11 Gradle modules with clear separation of concerns
-- **Dynamic Feature Loading**: FeatureRegistry for runtime feature discovery
-- **Dual FSM**: GamePhase (logic) + UIOverlay (presentation) decoupling
+- **Modular Architecture**: 12 Gradle modules with clear separation of concerns
+- **DRE-KT State Management**: Pure reducer (GameStateMachine) + 7 side effect handlers + async operations
+- **Dynamic Feature Loading**: FeatureRegistry for runtime feature discovery (game, menu, paywall)
+- **Dual FSM**: GamePhase (5 logic states) + GameUiOverlay (8 presentation states) decoupling
 - **Route Pattern**: Integration layer for NavController-ViewModel-Screen coordination
-- **100% Compose UI**: 5 screens, 9 dialogs, 55+ Qzds* components
+- **100% Compose UI**: 5 screens, 10+ dialogs, 55+ Qzds* components
 - **Multi-Module DI**: Koin 4.1.1 with feature-scoped dependency injection
 - **Reactive Timer**: 16ms tick (60fps), StateFlow-based state management
 - **Cross-Module Navigation**: FeatureNavigationRegistry for decoupled routing
 - **Remote Config-Driven AI**: Firebase Remote Config dynamically configures Gemini parameters (model, temperature, tokens, base_url)
+- **Static Analysis**: Detekt with warning-only enforcement, Compose rules plugin
+- **Premium Paywall**: UI component for subscription monetization
 
 ---
 
@@ -46,17 +49,17 @@ Deliver an engaging, AI-assisted trivia experience that maintains competitive in
 
 | Module | Files | Responsibility |
 |--------|-------|----------------|
-| **build-logic** | - | Convention plugins (Android, Compose, JaCoCo, Kotlin config) |
-| **app** | 19 | Entry point, DI bootstrap, feature discovery |
-| **core** | 17 | Infrastructure (DI, navigation, dispatchers) |
-| **data** | 66 | Repositories, Supabase client, DataStore, Firebase services (Analytics, Remote Config) |
-| **domain** | 30 | Business logic, use cases (incl. 5 email auth use cases + AuthErrorMapper) |
+| **build-logic** | - | Convention plugins (Android, Compose, JaCoCo, Kotlin, Detekt) |
+| **app** | 19 | Entry point, DI bootstrap, feature discovery, WorkManager |
+| **core** | 17 | Infrastructure (DI, navigation, dispatchers, ScopeQualifier) |
+| **data** | 72 | Repositories, Supabase client, DataStore, Firebase (Analytics, Remote Config), shared models |
+| **domain** | 30 | Business logic, use cases (incl. 5 email auth + AuthErrorMapper) |
 | **theme** | 5 | Material 3 design system |
-| **ui-components** | 58 | 55+ Qzds* reusable components (incl. 15+ email auth UI, WheelPicker, etc) |
-| **feature/game** | ~68 | Game FSM, lifelines, dialogs, tests |
-| **feature/menu** | 10 | Menu, auth (Google + email), navigation, @Stable state |
-| **feature/settings** | 10 | Settings, permissions |
-| **feature/leaderboard** | 5 | Rankings display |
+| **ui-components** | 58 | 55+ Qzds* reusable components (buttons, avatars, cards, auth UI, etc) |
+| **feature/game** | ~72 | Game FSM (DRE-KT GameStateMachine + 7 handlers), lifelines, dialogs, tests |
+| **feature/menu** | ~55 | Quiz selection, auth (Google + email), navigation, Settings + Leaderboard subpackages |
+| **feature/paywall** | 6 | Premium subscription UI, monetization integration (NEW) |
+| **secrets** | - | NDK C++ XOR-obfuscated API keys (optional) |
 
 ---
 

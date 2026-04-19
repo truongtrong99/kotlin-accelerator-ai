@@ -30,6 +30,7 @@ class LeaderboardRepositoryImplTest {
         mockDispatchers = object : QzDispatchers {
             override val io: CoroutineDispatcher = testDispatcher
             override val main: CoroutineDispatcher = testDispatcher
+            override val mainImmediate: CoroutineDispatcher = testDispatcher
         }
 
         sut = LeaderboardRepositoryImpl(

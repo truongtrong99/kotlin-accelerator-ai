@@ -37,11 +37,11 @@ This course teaches modern Android development through a real-world project — 
 
 | Document | Description |
 |----------|-------------|
-| [System Architecture](docs/system-architecture.md) | Complete 5-layer architecture breakdown, patterns, data flow |
-| [Code Standards](docs/code-standards.md) | Naming conventions, error handling, best practices |
+| [System Architecture](docs/system-architecture.md) | DRE-KT pattern, pure reducer, 7 handlers, module interactions, data flow |
+| [Code Standards](docs/code-standards.md) | Naming conventions, error handling, DRE reducer pattern, best practices |
 | [Design Guidelines](docs/design-guidelines.md) | Compose patterns, Qzds component library, theming |
-| [Codebase Summary](docs/codebase-summary.md) | File organization, subsystem details, key classes |
-| [Project Overview](docs/project-overview-pdr.md) | Requirements, features, XP/badge system design |
+| [Codebase Summary](docs/codebase-summary.md) | File organization, subsystem details, DRE architecture, key classes |
+| [Project Overview](docs/project-overview-pdr.md) | Requirements, features, paywall, XP/badge system design |
 | [Deployment Guide](docs/deployment-guide.md) | Build, release, ProGuard, Play Store prep |
 
 ### 🔧 Utility Tools (`.claude/skills/`)
@@ -58,12 +58,14 @@ This course teaches modern Android development through a real-world project — 
 
 A fully-featured quiz game demonstrating production patterns:
 
-- **Dual FSM** game engine: 6 logic states (GamePhase) + 8 presentation states (UIOverlay)
+- **DRE-KT** game engine: GameStateMachine (pure reducer) + 7 SideEffectHandlers (Timer, Feedback, Analytics, Navigation, Overlay, GameStats)
+- **Dual FSM** state management: 5 logic states (GamePhase) + 8 presentation states (GameUiOverlay)
 - **3 lifelines**: 50:50, Audience Poll, AI Assistant (Gemini 2.0 Flash powered)
-- **AI Integration**: Gemini API with provider pattern, fallback hints, token counting
+- **AI Integration**: Gemini API with provider pattern, fallback hints, token counting, Remote Config-driven parameters
 - **Auth system**: Google OAuth + email/password (sign-up, sign-in, forgot password, OTP, update password)
 - **User system**: profiles (L1-100), 13-tier ranks, XP milestones
 - **Leaderboard**: Global rankings with time-based filters
+- **Premium Paywall**: Subscription UI component (NEW) for monetization integration
 - **Audio**: 10 production MP3 files (1.8MB), low-latency SFX, background music
 - **Notifications**: WorkManager scheduling, BigTextStyle with question preview
 - **Remote Config**: Firebase-driven Gemini parameters (model, temperature, tokens, retry logic)
@@ -75,6 +77,7 @@ A fully-featured quiz game demonstrating production patterns:
 - **Vietnamese Localization**: Full i18n support for 6/6 modules (500+ translations)
 - **Accessibility**: contentDescription on 30+ interactive images
 - **Haptic Feedback**: 14 distinct vibration patterns (button click, correct/wrong answer, victory, etc.)
+- **Static Analysis**: Detekt with warning-only enforcement, Compose rules plugin
 
 ---
 
@@ -82,14 +85,15 @@ A fully-featured quiz game demonstrating production patterns:
 
 | Category | Technologies |
 |----------|--------------|
-| **Core** | Kotlin 2.3.0, Jetpack Compose BOM 2026.01.00, Coroutines 1.10.2 |
-| **Architecture** | MVVM + Clean, Dynamic Feature Modules, Koin 4.1.1 |
-| **Backend** | Supabase 3.3.0, Ktor 3.4.0, Firebase BOM 34.8.0, Credential Manager 1.5.0, AGP 9.0.0 |
+| **Core** | Kotlin 2.3.0, Jetpack Compose BOM 2025.12.01, Coroutines 1.10.2 |
+| **Architecture** | MVVM + Clean, DRE-KT (Pure Reducer + Side Effects), Dynamic Feature Modules, Koin 4.1.1 |
+| **Backend** | Supabase 3.2.6, Ktor 3.4.0, Firebase BOM 34.8.0, Credential Manager 1.5.0, AGP 9.0.0 |
 | **AI** | Gemini 2.0 Flash, Ktor MockEngine for testing |
 | **UI** | Material 3, Coil 3.3.0, Haze 1.7.1, Navigation 2.9.6 |
 | **Auth** | Google Credential Manager 1.5.0, Supabase email/password, OTP recovery flow |
 | **Testing** | JUnit 4, MockK 1.14.7, Turbine 1.2.1, JaCoCo 0.8.12, Kotlinx Serialization 1.10.0 |
-| **Build** | Gradle 8.13.2, AGP 9.0.0, CMake 4.1.2 (NDK) |
+| **Build** | Gradle 8.13.2, AGP 9.0.0, CMake 4.1.2 (NDK), Detekt static analysis |
+| **State Management** | dre-kt library (dev.drekt), GameStateMachine (pure reducer), 7 SideEffectHandlers |
 
 **SDK**: Min 26 (Android 8.0) | Target/Compile 36 (Android 15) | JVM 17
 
@@ -98,29 +102,29 @@ A fully-featured quiz game demonstrating production patterns:
 ## Project Structure (Modular)
 
 ```
-├── build-logic/            # Convention plugins (Gradle, JaCoCo, Compose, Kotlin config)
+├── build-logic/            # Convention plugins (Gradle, JaCoCo, Compose, Kotlin config, Detekt)
 ├── app/                    # Entry point, bootstraps all modules, WorkManager sync
 ├── core/                   # Infrastructure (DI, navigation, dispatchers, ScopeQualifier)
-├── data/                   # Repositories, Supabase, DataStore, Firebase services
+├── data/                   # Repositories, Supabase, DataStore, Firebase services, shared models
 ├── domain/                 # Managers, services, business logic
 ├── theme/                  # Material 3 design system
 ├── ui-components/          # 55+ Qzds* Compose components
 ├── feature/                # Dynamic feature modules (autonomous DI + routing)
-│   ├── game/               # Game FSM, lifelines, dialogs (~68 files)
-│   ├── menu/               # Quiz selection, auth (Google + email), routing (10 files)
-│   ├── settings/           # Preferences, permissions (10 files)
-│   └── leaderboard/        # Rankings display (5 files)
+│   ├── game/               # Game FSM (DRE-KT), lifelines, dialogs, 7 handlers (~72 files)
+│   ├── menu/               # Quiz selection, auth (Google + email), routing, settings, leaderboard (~55 files)
+│   └── paywall/            # Premium subscription UI (6 files, NEW)
 ├── docs/                   # Documentation (system design, code standards, roadmap)
 ├── scripts/                # Build utilities (encode-secrets.py)
 └── .claude/                # Development agent configurations
 ```
 
-**Key Metrics** (Mar 7, 2026):
-- **12 Gradle modules** | **292 source files + 48 test files** | **~17.6K source + ~13K test LOC**
-- **4 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
+**Key Metrics** (Apr 19, 2026):
+- **12 Gradle modules** | **~300 source files + 48 test files** | **~18K source + ~13K test LOC**
+- **3 feature modules** with FeatureModuleInitializer + FeatureNavigationProvider
 - **710+ test methods** covering all layers
+- **DRE-KT library** (pure reducer GameStateMachine + 7 SideEffectHandlers)
 - **10 audio files** (1.8MB) | **55+ Compose components** | **Gemini + Notification Scheduling**
-- **Email + Google OAuth** | **Charging sync** with network connectivity checks | **Convention plugins for build configuration**
+- **Email + Google OAuth** | **Charging sync** | **Convention plugins** | **Detekt static analysis** | **Paywall UI**
 
 ---
 
@@ -207,13 +211,14 @@ python3 scripts/encode-secrets.py
 
 ## Key Patterns Demonstrated
 
-1. **Route Pattern**: NavController → ViewModel → Screen composable
-2. **Non-nullable Session**: `empty()` factory + `isInitialized()` checks
-3. **Two-Phase Init**: Load (Menu) → Start (GameRoute) separation
-4. **Dual FSM**: GamePhase (logic) + UIOverlay (presentation)
-5. **Direct Modification**: Lifelines modify question state directly
-6. **Reactive Timer**: 16ms tick → StateFlow (60fps smooth display)
-7. **NDK Secrets**: JNI bridge to XOR-obfuscated C++ library
+1. **DRE-KT Pattern**: Pure reducer (GameStateMachine) + async operations (GameAsyncOp) + side effects (GameSideEffect) + 7 handlers
+2. **Route Pattern**: NavController → ViewModel → Screen composable
+3. **Non-nullable Session**: `empty()` factory + `isInitialized()` checks
+4. **Two-Phase Init**: Load (Menu) → Start (GameRoute) separation
+5. **Dual FSM**: GamePhase (5 logic states) + GameUiOverlay (8 presentation states)
+6. **Direct Modification**: Lifelines modify question state directly
+7. **Reactive Timer**: 16ms tick → StateFlow (60fps smooth display)
+8. **NDK Secrets**: JNI bridge to XOR-obfuscated C++ library
 
 ---
 
@@ -222,13 +227,14 @@ python3 scripts/encode-secrets.py
 | Category | Count |
 |----------|-------|
 | **Gradle Modules** | 12 |
-| **Source Files** | 292 |
+| **Source Files** | ~300 |
 | **Test Files** | 48 |
-| **Source LOC** | ~17.6K |
+| **Source LOC** | ~18K |
 | **Test LOC** | ~13K |
 | **Test Methods** | 710+ |
 | **Compose Components** | 55+ |
-| **Feature Modules** | 4 (with FeatureModuleInitializer pattern) |
+| **Feature Modules** | 3 (game, menu, paywall) |
+| **Side Effect Handlers** | 7 (TimerSideEffectHandler, FeedbackSideEffectHandler, AnalyticsSideEffectHandler, NavigationSideEffectHandler, OverlaySideEffectHandler, GameStatsSideEffectHandler, GameAsyncOpExecutor) |
 
 ---
 
@@ -247,5 +253,5 @@ This project is for educational purposes. See individual documentation files for
 
 ---
 
-**Kotlin Accelerator** | Dan Tech Academy | March 7, 2026 (Build Logic Convention Plugins + Email Auth + Gemini + Audio + Notification Scheduling)
-Kotlin 2.3.0 • Compose BOM 2026.01.00 • Koin 4.1.1 • Supabase 3.3.0 • WorkManager 2.11.0 • 12-Module Architecture • 292+48 Files
+**Kotlin Accelerator** | Dan Tech Academy | April 19, 2026 (DRE-KT Migration + Paywall Feature + 7 Side Effect Handlers + Detekt + 3 Feature Modules)
+Kotlin 2.3.0 • Compose BOM 2025.12.01 • Koin 4.1.1 • Supabase 3.2.6 • WorkManager 2.11.0 • DRE-KT • 12-Module Architecture • ~300 Source Files • 710+ Tests

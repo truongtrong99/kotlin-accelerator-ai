@@ -8,8 +8,7 @@ import com.creative.aiquiz.feature.game.dialog.content.ConfirmWalkAwayContent
 import com.creative.aiquiz.feature.game.dialog.content.GameEndedContent
 import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
-import com.creative.aiquiz.feature.game.dialog.content.WatchAdContent
-
+import com.creative.aiquiz.feature.game.popup.audience_help.AudienceHelpUiState
 @Immutable
 sealed interface GameDialog {
 
@@ -29,5 +28,5 @@ sealed interface GameDialog {
 
     data class ConfirmExitGame(val content: ConfirmExitGameContent) : GameDialog
 
-    data class WatchAd(val content: WatchAdContent) : GameDialog
+    data class AudiencePoll(val content: AudienceHelpUiState) : GameDialog
 }

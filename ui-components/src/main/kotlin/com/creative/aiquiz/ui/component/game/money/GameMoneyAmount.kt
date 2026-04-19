@@ -1,10 +1,5 @@
 package com.creative.aiquiz.ui.component.game.money
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -22,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.geometry.Size
@@ -32,20 +26,20 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import coil3.compose.AsyncImage
 import com.creative.aiquiz.core.R
-import com.creative.aiquiz.ui.component.effect.QzdsGlitchConfig
-import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
-import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
 import com.creative.aiquiz.theme.QzdsPrimitiveShape
 import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.theme.QzdsTheme
+import com.creative.aiquiz.ui.component.effect.QzdsGlitchConfig
+import com.creative.aiquiz.ui.component.effect.qzdsGlitchEffect
+import com.creative.aiquiz.ui.component.text.QzDsAnimatedText
 
 @Composable
 fun GameMoneyAmount(
@@ -72,7 +66,8 @@ fun GameMoneyAmount(
         }
     }
 
-    Box(modifier
+    Box(
+        modifier
         .clickable { onClick() }
         .padding(bottom = QzdsPrimitiveSpacing.Lg)
         .padding(QzdsPrimitiveSpacing.Md).wrapContentSize()) {
@@ -133,29 +128,10 @@ fun GameMoneyAmount(
         }
 
         AsyncImage(
-            model = uiState.iconRes, contentDescription = stringResource(R.string.prize_amount),
+            model = com.creative.aiquiz.ui.components.R.drawable.ic_money,
+            contentDescription = stringResource(R.string.prize_amount),
             modifier = Modifier.align(Alignment.TopCenter).size(QzdsPrimitiveIconSize.Xl)
         )
-
-        AnimatedVisibility(
-            visible = uiState.guaranteedAmount != null,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn() + slideInVertically { -it / 2 },
-            exit = fadeOut() + slideOutVertically { -it / 2 }
-        ) {
-            uiState.guaranteedAmount?.let { guaranteed ->
-                Text(
-                    stringResource(R.string.guaranteed_format, guaranteed),
-                    modifier = Modifier
-                        .clip(QzdsPrimitiveShape.Full)
-                        .background(QzdsPrimitiveColors.Green700.copy(alpha = 0.85f), QzdsPrimitiveShape.Full)
-                        .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xxs),
-                    style = QzdsTheme.typography.caption1,
-                    color = QzdsPrimitiveColors.White,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
     }
 }
 
@@ -178,7 +154,6 @@ fun GameMoneyAmountGuaranteedPreview() {
         modifier = Modifier.wrapContentSize(),
         uiState = GameMoneyAmountUiState(
             amount = "$ 32.000",
-            guaranteedAmount = "$ 1.000"
         ),
         onClick = {}
     )

@@ -1,7 +1,7 @@
 # Millionaire AI Quiz - Code Standards & Conventions
 
-**Last Updated**: March 28, 2026 | **Status**: Screen Transitions + Game History + Category Picker + Vietnamese i18n + @Immutable (24+ classes) + Accessibility (30+ contentDescriptions)
-**Scope**: 12 Gradle modules, 298 source files, ~17.8K LOC | **Architecture**: Modular MVVM + Clean | **Pattern**: Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password | **Localization**: 6 modules (Vietnamese complete)
+**Last Updated**: April 19, 2026 | **Status**: DRE-KT Migration (7 handlers, GameStateMachine pure reducer) + Paywall Feature + Detekt static analysis
+**Scope**: 12 Gradle modules, ~300 source files, ~18K LOC | **Architecture**: Modular MVVM + Clean + DRE-KT | **Pattern**: Pure Reducer + 7 handlers + Dual FSM | **DI**: Koin 4.1.1 | **AI**: Gemini 2.0 | **Auth**: Google + Email/Password | **Localization**: 6 modules (Vietnamese complete)
 
 ---
 
@@ -137,60 +137,184 @@ fun GameScreen(uiState: GameScreenUiState) { ... }
 
 ---
 
-## 4. State Management Patterns (Dual FSM)
+## 4. State Management Patterns
 
-### 4.1 GamePhase (Core Game Logic - 6 States)
+### 4.0 DRE-KT Pure Reducer Pattern (Apr 19, 2026 - CURRENT)
+
+**dre-kt library** integration for game state management (dev.drekt:core):
+
+```kotlin
+// 1. Implement DRE traits
+data class GameState(
+    val phase: GamePhase,
+    val currentQuestion: Question?,
+    val sessionData: CurrentGameSession,
+    val overlayController: GameOverlayQueueManager
+) : DreState
+
+sealed interface GameAction : DreAction {
+    data object StartGame : GameAction
+    data class SubmitAnswer(val selectedAnswer: String) : GameAction
+    data class AnswerRevealed(val isCorrect: Boolean) : GameAction
+    // 16 more variants...
+}
+
+sealed interface GameSideEffect : DreEffect {
+    data object PauseTimer : GameSideEffect
+    data class ProcessAnswer(val answer: String) : GameSideEffect
+    data class PlayFeedback(val type: FeedbackType) : GameSideEffect
+    // 10 more variants...
+}
+
+sealed interface GameAsyncOp : DreAsyncOp {
+    data object LoadGame : GameAsyncOp
+    data class ProcessAnswer(val answer: String) : GameAsyncOp
+    data class RequestLifelines(val type: LifelineType) : GameAsyncOp
+}
+
+// 2. Pure reducer: Implements Reducer<S, A, E, O>
+class GameStateMachine : Reducer<GameState, GameAction, GameSideEffect, GameAsyncOp> {
+    private val handlers: Map<Class<out GameAction>, (state, action) -> ReduceResult> = mapOf(
+        GameAction.StartGame::class.java to { state, _ -> handleStartGame(state) },
+        // 18 more...
+    )
+    
+    override fun reduce(state: GameState, action: GameAction): ReduceResult<GameState, GameSideEffect, GameAsyncOp> {
+        val handler = handlers[action::class.java]
+            ?: error("Unhandled GameAction: ${action::class.simpleName}")
+        return handler(state, action)
+    }
+}
+
+// 3. Async operation executor (separate from handlers)
+class GameAsyncOpExecutor(...) {
+    suspend fun execute(op: GameAsyncOp): GameAction = when (op) {
+        is GameAsyncOp.LoadGame -> {
+            val questions = questionRepository.fetchQuestions()
+            GameAction.GameLoaded(questions)
+        }
+        is GameAsyncOp.ProcessAnswer -> {
+            val result = answerProcessor.processAnswer(op.answer)
+            GameAction.AnswerRevealed(result.isCorrect)
+        }
+        // ...
+    }
+}
+
+// 4. Side effect handlers (7 total, implement SideEffectHandler)
+class TimerSideEffectHandler(...) : SideEffectHandler<GameSideEffect> {
+    override suspend fun handle(effect: GameSideEffect) { ... }
+}
+
+// 5. ViewModel: DreStoreViewModel<GameState, GameAction, GameSideEffect, GameAsyncOp>
+class GameViewModel(
+    reducer: GameStateMachine,
+    private val asyncOpExecutor: GameAsyncOpExecutor
+) : DreStoreViewModel<GameState, GameAction, GameSideEffect, GameAsyncOp>(
+    reducer = reducer,
+    dispatchContext = dispatchers.mainImmediate
+)
+```
+
+**Key Differences from Custom Pattern**:
+- `dre-kt` library provides base classes (DreState, DreAction, DreEffect, DreAsyncOp, Reducer, DreStoreViewModel)
+- `ReduceResult<State, Effect, AsyncOp>` replaces `Pair<State, List<Effect>>`
+- `SideEffectHandler<E>` interface from library, more structured
+- Built-in async op support (no custom channel/loop)
+- Type-safe dispatch and effect processing
+
+**Benefits**:
+- **Reducer is pure**: No mocks, no async, fully testable
+- **Type-safe**: Compiler enforces all effects/actions handled
+- **Async ops isolated**: Separate executor from side effects
+- **Testable handlers**: Each handler tested independently
+- **Production-ready library**: dre-kt maintained by community
+
+**Testing**:
+```kotlin
+@Test fun `submitAnswer when correct updates phase`() {
+    val result = stateMachine.reduce(
+        GameState.initial,
+        GameAction.SubmitAnswer("correct_answer")
+    )
+    assertThat(result.newState.phase).isInstanceOf(GamePhase.Answered::class)
+    assertThat(result.effects).hasSize(3)  // PauseTimer, ProcessAnswer, PlayFeedback
+}
+```
+
+### 4.1 GamePhase (Core Game Logic - 5 States - Apr 19, 2026)
 
 Controls actual game progression:
 
 ```kotlin
 sealed class GamePhase {
-    data object NotStarted : GamePhase()
-    data object Loaded : GamePhase()
-    data object Playing : GamePhase()
+    data object NotStarted : GamePhase()           // Initial state
+    data object Playing : GamePhase()              // Question active, timer running
     data class Answered(
         val selectedAnswer: String,
         val isCorrect: Boolean,
         val revealState: AnswerRevealState
-    ) : GamePhase()
-    data class GameOver(val finalAmount: Long) : GamePhase()
-    data class Victory(val totalAmount: Long) : GamePhase()
+    ) : GamePhase()                                 // Waiting for reveal animation
+    data class GameOver(val finalAmount: Long) : GamePhase()   // Lost, show amount
+    data class Victory(val totalAmount: Long) : GamePhase()    // Won all 15 questions
 }
 ```
+
+**Note**: `Loaded` state removed in Apr 2026 refactor. Game transitions directly NotStarted → Playing → Answered → (GameOver | Victory).
 
 **Usage**: Changes ~5-6 times per game, represents actual game state.
 
-### 4.2 UIOverlay (Presentation Layer - 8 States)
+### 4.2 GameUiOverlay (Presentation Layer - 8 States)
 
-Controls modal presentations independently:
+Controls modal presentations independently (renamed from UIOverlay in Apr 2026):
 
 ```kotlin
-sealed class UIOverlay {
-    data object None : UIOverlay()
-    data object MoneyLadder : UIOverlay()
-    data class ConfirmWalkAway(val amount: Long) : UIOverlay()
-    data class ConfirmExitGame(val guaranteedAmount: Long) : UIOverlay()
-    data object WatchAdPrompt : UIOverlay()
-    data class Explanation(val isCorrect: Boolean, val wrongAnswer: String? = null) : UIOverlay()
-    data class AudiencePollResults(val results: Map<String, Float>) : UIOverlay()
-    data class AIAssistantHint(val selectedAnswer: String, val hint: String, val confidence: Int, val isLoading: Boolean = false) : UIOverlay()
+sealed class GameUiOverlay {
+    data object None : GameUiOverlay()
+    data object MoneyLadder : GameUiOverlay()
+    data class ConfirmWalkAway(val amount: Long) : GameUiOverlay()
+    data class ConfirmExitGame(val guaranteedAmount: Long) : GameUiOverlay()
+    data class Explanation(val isCorrect: Boolean, val wrongAnswer: String? = null) : GameUiOverlay()
+    data class AudiencePollResults(val results: Map<String, Float>) : GameUiOverlay()
+    data class AIAssistantHint(val hint: String, val confidence: Int, val isLoading: Boolean = false) : GameUiOverlay()
+    data object GameEnded : GameUiOverlay()
 }
 ```
 
+**Note**: `WatchAdToContinue` overlay removed in Apr 2026. End-game dialogs now modeled as overlays.
+
 **Usage**: Changes ~10-15 times per game, independent of game phase.
 
-### 4.3 StateFlow Separation by Update Frequency
+### 4.3 StateFlow Separation by Update Frequency (DRE-KT)
 
-| StateFlow | Updates/Game | Purpose | Update Trigger |
+| StateFlow | Updates/Game | Purpose | Managed By |
 |-----------|---------|---------|--------|
-| **gamePhase** | ~5 | Core progression | Answer validated |
-| **uiOverlay** | ~10-15 | Modal state | UI interaction |
-| **sessionData** | ~20 | Player stats | Money updated |
-| **timerData** | ~60/sec | 16ms ticks | Timer callback |
+| **state** | ~20 | All game state (public DreStoreViewModel) | GameStateMachine reducer |
+| **_timerData** | ~60/sec | 16ms ticks | GameTimer callback |
+| **uiState** | ~20 | Derived UI state | GameViewModel combine (state + timerData) |
+| **dialog** | ~10 | Dialog type | GameScreenMapper (state → GameDialog) |
 
-**Key Pattern**: Never modify GamePhase from UI; always coordinate via GameOrchestrator.
+**Key Pattern**: GameViewModel is thin dispatcher. All mutations via reducer. UI derives from state via combine + map.
 
-### 4.4 MenuViewModel BizData Pattern (Apr 2026)
+### 4.4 Side Effect Handlers (7 Handlers - Apr 19, 2026)
+
+Each handler implements `SideEffectHandler<E>` from dre-kt, processes one concern:
+
+| Handler | Purpose | Processes | LOC |
+|---------|---------|--------|-----|
+| **TimerSideEffectHandler** | Countdown timer | Timer start/pause/stop effects | 30 |
+| **FeedbackSideEffectHandler** | Audio + haptics | Play/stop feedback, vibration | 33 |
+| **AnalyticsSideEffectHandler** | Event tracking | Log analytics events | 15 |
+| **NavigationSideEffectHandler** | Navigation | Navigate to menu, share results | 19 |
+| **OverlaySideEffectHandler** | Modal queue | Enqueue/dismiss overlays | 40 |
+| **GameStatsSideEffectHandler** | Game stats | Track wins, streaks, earnings | 33 |
+| **GameAsyncOpExecutor** | Async operations | Load questions, process answers, run lifelines | 85 |
+
+**Note**: `GameIOSideEffectHandler` replaced with `GameAsyncOpExecutor` (separate from handlers) + domain-specific handlers.
+
+**Key**: All handlers run in parallel for each effect via `launch`. Result actions (AnswerRevealed, etc.) are dispatched back to reducer, creating new state → new effects → loop continues.
+
+### 4.5 MenuViewModel BizData Pattern (Apr 2026)
 
 For complex features with multiple independent state concerns (auth, profile, dialogs), use BizData pattern:
 
@@ -431,15 +555,46 @@ object DialogTransitions {
 
 ---
 
-## 8. Testing Patterns
+## 8. Static Analysis (Detekt)
 
-### 8.1 Mocking Strategy
+**Detekt** is auto-applied to all modules via convention plugins (AndroidLibrary, AndroidFeature).
+
+| Setting | Value |
+|---------|-------|
+| **Plugin** | `io.gitlab.arturbosch.detekt` |
+| **Config** | `config/detekt/detekt.yml` (shared) |
+| **Compose Rules** | `io.nlopez.compose.rules` (detekt plugin) |
+| **Severity** | Warning-only (`ignoreFailures = true` — build never fails) |
+| **Parallel** | Enabled for speed on multi-module projects |
+
+**Usage**: `./gradlew detekt`
+
+**Reports**: HTML (`build/reports/detekt/`) + XML per module.
+
+**Common Detekt Rules**:
+- `LongMethod`, `CyclomaticComplexity`: Keep functions under 200 LOC, nesting ≤ 3 levels
+- `LongParameterList`: Use data classes if > 5 parameters
+- `MagicNumber`: Use named constants instead of raw numbers
+- `TooManyFunctions`: Max ~30 per class, extract concerns
+- `Compose`: Check for recomposition inefficiencies (e.g., remember, derivedStateOf usage)
+
+**Ignoring violations** (rare, document why):
+```kotlin
+@Suppress("LongMethod")  // Detail-heavy loading logic, refactoring creates fragmentation
+fun loadComplexData() { ... }
+```
+
+---
+
+## 9. Testing Patterns
+
+### 9.1 Mocking Strategy
 
 - **Interfaces required** - All managers/services have interface + impl
 - **Dispatcher injection** - Use `QzDispatchers` for async test control
 - **Test doubles** - Fake implementations for repositories
 
-### 8.2 Test Naming
+### 9.2 Test Naming
 
 ```kotlin
 // Pattern: [Function]_[Condition]_[Expected]
@@ -447,7 +602,7 @@ fun answerQuestion_whenCorrect_increasesMoneyAndPhaseToAnswered()
 fun loadGame_whenNetworkFails_emitsError()
 ```
 
-### 8.3 State Mapper Testing
+### 9.3 State Mapper Testing
 
 Test mappers that convert domain state to UI state using exhaustive when:
 
@@ -464,11 +619,11 @@ Test mappers that convert domain state to UI state using exhaustive when:
 
 ---
 
-## 8.4 Email Auth Use Case Pattern (Mar 2026)
+## 9.4 Email Auth Use Case Pattern (Mar 2026)
 
 **Pattern**: Each auth flow is a `UseCase<Input, Result<T>>`. `AuthErrorMapper` (domain module) maps exceptions to user-friendly strings. See `domain/usecase/auth/` for implementations (SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase).
 
-## 8.5 Compose Stability Annotations (Mar 28)
+## 9.5 Compose Stability Annotations (Mar 28)
 
 Mark state holders with `@Stable` or `@Immutable` to prevent unnecessary recompositions:
 
@@ -490,7 +645,7 @@ data class GameScreenUiState(
 
 ---
 
-## 8.7 Firebase Remote Config Patterns
+## 9.7 Firebase Remote Config Patterns
 
 **Keys** (centralized in `RemoteConfigKey` object): feature flags (`FEATURE_AI_HINTS`, `FEATURE_LEADERBOARD`, `FEATURE_AUDIO`), game config (`TIMER_DURATION_SECONDS`, `MAX_QUESTIONS_PER_GAME`), Gemini config (`GEMINI_BASE_URL`, `GEMINI_MODEL`, `GEMINI_TEMPERATURE`, `GEMINI_MAX_OUTPUT_TOKENS`, `GEMINI_MAX_RETRIES`, `GEMINI_TOP_P`), app config (`MINIMUM_APP_VERSION`).
 
@@ -500,9 +655,9 @@ data class GameScreenUiState(
 
 ---
 
-## 9. Background Tasks & Notifications (WorkManager)
+## 10. Background Tasks & Notifications (WorkManager)
 
-### 9.1 Qualified CoroutineScope Injection (ScopeQualifier Pattern - NEW Mar 1)
+### 10.1 Qualified CoroutineScope Injection (ScopeQualifier Pattern - NEW Mar 1)
 
 **Replace GlobalScope with qualified scopes via ScopeQualifier enum**:
 
@@ -542,7 +697,7 @@ class ScheduleChargingSyncUseCase(
 - **No GlobalScope**: Avoids memory leaks from uncancelled tasks
 - **Lifecycle-aware**: Singleton survives activity recreation, factory scopes can be GC'd
 
-### 9.2 WorkManager Integration Pattern
+### 10.2 WorkManager Integration Pattern
 
 **Use CoroutineWorker for async operations**:
 
@@ -574,7 +729,7 @@ val notificationModule = module {
 }
 ```
 
-### 9.3 Charging Sync Pattern (WorkManager - NEW Mar 1)
+### 10.3 Charging Sync Pattern (WorkManager - NEW Mar 1)
 
 **Periodic sync when device charges with network connectivity**:
 
@@ -646,7 +801,7 @@ class App : Application() {
 - **Debug Mode**: Override with 5-second delay for testing
 - **Retry on Failure**: Automatically retries next charge cycle
 
-### 9.4 Notification Permission Handling (API 33+)
+### 10.4 Notification Permission Handling (API 33+)
 
 **Pattern for runtime permission checks**:
 
@@ -664,7 +819,7 @@ fun hasNotificationPermission(context: Context): Boolean {
 
 ---
 
-## 10. Accessibility Patterns (Mar 28)
+## 11. Accessibility Patterns (Mar 28)
 
 ### 10.1 Content Descriptions for Images
 
@@ -699,7 +854,7 @@ AsyncImage(
 
 ---
 
-## 11. Localization Patterns (Mar 28)
+## 12. Localization Patterns (Mar 28)
 
 ### 11.1 Vietnamese Translation Strategy
 
@@ -754,7 +909,7 @@ val formatter = NumberFormat.getInstance(Locale("vi", "VN"))
 
 ---
 
-## 12. Dependency Injection (Koin 6+ Modules)
+## 13. Dependency Injection (Koin 6+ Modules)
 
 ### 12.1 Module Organization (AppModule.kt)
 
@@ -777,7 +932,7 @@ val formatter = NumberFormat.getInstance(Locale("vi", "VN"))
 
 ---
 
-## 13. Timber Logging Standards
+## 14. Timber Logging Standards
 
 ### 13.1 Logging Locations
 
@@ -799,7 +954,7 @@ Timber.tag("DailyQuizWorker").d("showNotification() called")  // Worker-tagged
 
 ---
 
-## 14. JNI & NDK Integration
+## 15. JNI & NDK Integration
 
 Use interface abstraction (NativeSecretProvider) with `external` functions for JNI. Implement C++ via encode-secrets.py (XOR obfuscation). CMakeLists.txt minimal setup (4.1.2+). Fallback to static secrets if library load fails.
 
@@ -826,7 +981,7 @@ class SecretManagerImpl(
 
 ---
 
-## 15. Testing & Coverage
+## 16. Testing & Coverage
 
 ### 15.1 JaCoCo Code Coverage
 
@@ -872,7 +1027,7 @@ Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
 
 ---
 
-## 16. Code Review Checklist
+## 17. Code Review Checklist
 
 Before PR submission verify:
 - **Naming**: PascalCase for classes/files, camelCase for variables

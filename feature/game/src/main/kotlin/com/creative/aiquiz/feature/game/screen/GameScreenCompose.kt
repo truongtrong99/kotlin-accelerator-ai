@@ -1,11 +1,8 @@
 package com.creative.aiquiz.feature.game.screen
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +18,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -31,32 +26,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import com.creative.aiquiz.theme.QzdsPrimitiveColors
-import com.creative.aiquiz.theme.QzdsPrimitiveMotion
-import com.creative.aiquiz.theme.QzdsTheme
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.aiquiz.core.R
-import com.creative.aiquiz.feature.game.R as GameR
-import com.creative.aiquiz.ui.component.game.answer.AnswerOptionUiState
-import com.creative.aiquiz.ui.component.game.answer.AnswerState
-import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
-import com.creative.aiquiz.ui.component.game.money.GameMoneyAmountUiState
-import com.creative.aiquiz.ui.component.game.question.QuestionPanelUiState
-import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonUiState
+import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
+import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.component.button.QzdsActionButton
 import com.creative.aiquiz.ui.component.game.answer.AnswerOption
+import com.creative.aiquiz.ui.component.game.answer.AnswerOptionUiState
+import com.creative.aiquiz.ui.component.game.answer.AnswerState
 import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimer
+import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButton
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
+import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonUiState
 import com.creative.aiquiz.ui.component.game.money.GameMoneyAmount
+import com.creative.aiquiz.ui.component.game.money.GameMoneyAmountUiState
 import com.creative.aiquiz.ui.component.game.question.QuestionPanel
+import com.creative.aiquiz.ui.component.game.question.QuestionPanelUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
-import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
+import com.creative.aiquiz.feature.game.R as GameR
 
 @Composable
 fun GameScreenCompose(
@@ -81,32 +74,6 @@ fun GameScreenCompose(
                 .fillMaxWidth()
                 .padding(horizontal = QzdsPrimitiveSpacing.Xs)
         ) {
-            AnimatedVisibility(
-                visible = uiState.isDailyChallenge,
-                enter = fadeIn(tween(QzdsPrimitiveMotion.MEDIUM)),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = QzdsPrimitiveSpacing.Xs),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(GameR.string.daily_challenge_indicator),
-                        style = QzdsTheme.typography.caption1,
-                        color = QzdsPrimitiveColors.Yellow300,
-                        modifier = Modifier
-                            .background(
-                                QzdsPrimitiveColors.Yellow600.copy(alpha = 0.2f),
-                                RoundedCornerShape(QzdsPrimitiveSpacing.Sm)
-                            )
-                            .padding(
-                                horizontal = QzdsPrimitiveSpacing.Sm,
-                                vertical = QzdsPrimitiveSpacing.Xxs
-                            )
-                    )
-                }
-            }
 
             GameMoneyAmount(
                 Modifier.fillMaxWidth().wrapContentHeight(),

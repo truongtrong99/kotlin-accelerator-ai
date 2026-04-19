@@ -1,6 +1,6 @@
 package com.creative.aiquiz.feature.game.domain.util
 
-import com.creative.aiquiz.feature.game.domain.manage.MoneyLadderLevel
+import com.creative.aiquiz.data.model.MoneyLadderLevel
 import kotlin.math.max
 
 object MoneyCalculator {

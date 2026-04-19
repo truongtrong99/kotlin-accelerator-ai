@@ -34,6 +34,7 @@ class GeminiHintProviderTest {
     private val testDispatchers = object : QzDispatchers {
         override val io: CoroutineDispatcher = testDispatcher
         override val main: CoroutineDispatcher = testDispatcher
+            override val mainImmediate: CoroutineDispatcher = testDispatcher
     }
 
     @Before

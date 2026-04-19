@@ -4,8 +4,6 @@ sealed class GamePhase {
 
     data object NotStarted : GamePhase()
 
-    data object Loaded : GamePhase()
-
     data object Playing : GamePhase()
 
     data class Answered(

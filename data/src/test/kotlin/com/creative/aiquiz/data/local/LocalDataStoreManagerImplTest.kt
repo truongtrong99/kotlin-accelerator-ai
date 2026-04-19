@@ -28,6 +28,7 @@ class LocalDataStoreManagerImplTest {
         testDispatchers = object : QzDispatchers {
             override val io: CoroutineDispatcher = StandardTestDispatcher(testScheduler)
             override val main: CoroutineDispatcher = StandardTestDispatcher(testScheduler)
+            override val mainImmediate: CoroutineDispatcher = StandardTestDispatcher(testScheduler)
         }
         sut = LocalDataStoreManagerImpl(mockContext, testDispatchers)
     }

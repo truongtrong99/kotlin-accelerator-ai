@@ -11,7 +11,6 @@ import com.creative.aiquiz.core.navigation.FeatureNavigationRegistry
 import com.creative.aiquiz.core.navigation.GameRouteData
 import com.creative.aiquiz.core.navigation.MenuRouteData
 import com.creative.aiquiz.core.navigation.PaywallRouteData
-import timber.log.Timber
 
 @Suppress("ParamsComparedByRef")
 @Composable
@@ -29,11 +28,11 @@ fun AppNavHost(
             }
 
             override fun navigateToGame(category: String?, isPractice: Boolean) {
-                navController.navigate(GameRouteData(category = category, isPractice = isPractice))
+                navController.navigate(GameRouteData)
             }
 
             override fun navigateToDailyGame() {
-                navController.navigate(GameRouteData(isDailyChallenge = true))
+                navController.navigate(GameRouteData)
             }
 
             override fun navigateToPaywall() {

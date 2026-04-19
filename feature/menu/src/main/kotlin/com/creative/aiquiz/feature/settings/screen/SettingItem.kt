@@ -23,11 +23,4 @@ sealed class SettingItem(open val settingType: SettingType) {
             get() = String.format("%02d:%02d", hour, minute)
     }
 
-    data class SettingItemActionUiState(
-        val iconRes: Int,
-        val label: String,
-        val subtitle: String? = null,
-        val isLoading: Boolean = false,
-        override val settingType: SettingType
-    ) : SettingItem(settingType)
 }

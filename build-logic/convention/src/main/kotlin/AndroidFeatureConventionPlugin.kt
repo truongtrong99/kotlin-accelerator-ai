@@ -19,6 +19,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.dynamic-feature")
+            pluginManager.apply(DetektConventionPlugin::class.java)
 
             extensions.configure<DynamicFeatureExtension> {
                 compileSdk = 36

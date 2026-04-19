@@ -68,12 +68,13 @@ fun MenuProfile(
 @Preview
 @Composable
 fun MenuProfilePreview() {
-    MenuProfile(Modifier, UserProfileUiState(
-        name = "TÀU HỦ ĐÁ",
-        level = 12L,
-        avatarUrl = null,
-        tier = UserProfileTier.GOLD,
-        totalMoney = "", percentile = 0.87F
-    )
+    MenuProfile(
+        Modifier, UserProfileUiState(
+            name = "TÀU HỦ ĐÁ",
+            level = 12L,
+            avatarUrl = null,
+            tier = UserProfileTier.GOLD,
+            totalMoney = "", percentile = 0.87F
+        )
     )
 }

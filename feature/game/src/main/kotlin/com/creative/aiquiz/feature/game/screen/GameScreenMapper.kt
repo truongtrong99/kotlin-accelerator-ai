@@ -4,11 +4,12 @@ import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.game.domain.manage.AnswerRevealState
 import com.creative.aiquiz.feature.game.domain.manage.CurrentGameSession
 import com.creative.aiquiz.feature.game.domain.manage.GamePhase
-import com.creative.aiquiz.feature.game.domain.manage.UIOverlay
-import com.creative.aiquiz.feature.game.domain.level.MoneyLadderConfig
-import com.creative.aiquiz.feature.game.domain.lifeline.LifelineType
+import com.creative.aiquiz.feature.game.domain.manage.GameUiOverlay
+import com.creative.aiquiz.data.model.LifelineType
 import com.creative.aiquiz.core.util.toMoneyDisplay
 import com.creative.aiquiz.data.repo.message.TextContentRepository
+import com.creative.aiquiz.feature.game.popup.audience_help.AudienceHelpItemUiState
+import com.creative.aiquiz.feature.game.popup.audience_help.AudienceHelpUiState
 import com.creative.aiquiz.ui.component.game.answer.AnswerOptionUiState
 import com.creative.aiquiz.ui.component.game.answer.AnswerState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
@@ -24,17 +25,15 @@ import com.creative.aiquiz.feature.game.dialog.content.GameEndedContent
 import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderContent
 import com.creative.aiquiz.feature.game.dialog.content.MoneyLadderItemContent
-import com.creative.aiquiz.feature.game.dialog.content.WatchAdContent
+import com.creative.aiquiz.data.QuizGameConfig
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 
-suspend fun CurrentGameSession.toGameScreenUiState(
-    textContentRepository: TextContentRepository,
-    isLoading: Boolean = false,
-    isPremium: Boolean = false
+fun CurrentGameSession.toGameScreenUiState(
+    gamePhase: GamePhase = GamePhase.NotStarted,
 ): GameScreenUiState {
     if (!isInitialized()) {
         return GameScreenUiState.empty
@@ -42,21 +41,17 @@ suspend fun CurrentGameSession.toGameScreenUiState(
     return GameScreenUiState(
         moneyAmountUiState = buildMoneyAmountUiState(),
         questionPanelUiState = buildQuestionPanelUiState(),
-        answerOptions = buildAnswerOptions(),
-        gameFeatureButtons = buildGameFeatureButtons(),
-        dialog = buildGameDialog(textContentRepository, isPremium),
-        isLoading = isLoading,
-        isDailyChallenge = isDailyChallenge
+        answerOptions = buildAnswerOptions(gamePhase),
+        gameFeatureButtons = buildGameFeatureButtons(gamePhase),
     )
 }
 
-private suspend fun CurrentGameSession.buildGameDialog(
+suspend fun CurrentGameSession.buildGameDialog(
     textContentRepository: TextContentRepository,
-    isPremium: Boolean = false
+    overlay: GameUiOverlay = GameUiOverlay.None
 ): GameDialog {
-    // UIOverlay takes precedence
-    return when (val overlay = uiOverlay) {
-        is UIOverlay.AIAssistantHint -> {
+    return when (overlay) {
+        is GameUiOverlay.AIAssistantHint -> {
             GameDialog.AIAssistant(
                 content = AIAssistantContent(
                     selectedAnswer = overlay.selectedAnswer,
@@ -67,7 +62,7 @@ private suspend fun CurrentGameSession.buildGameDialog(
             )
         }
 
-        is UIOverlay.Explanation -> {
+        is GameUiOverlay.Explanation -> {
             val explanation = if (overlay.isCorrect) {
                 currentQuestion.explanation.explainForTrueAnswer
             } else {
@@ -85,11 +80,11 @@ private suspend fun CurrentGameSession.buildGameDialog(
             )
         }
 
-        is UIOverlay.MoneyLadder -> {
+        is GameUiOverlay.MoneyLadder -> {
             val currentLevel = currentQuestionIndex + 1
             GameDialog.MoneyLadder(
                 content = MoneyLadderContent(
-                    items = MoneyLadderConfig.DEFAULT_LADDER.map { level ->
+                    items = QuizGameConfig.MONEY_LADDER.map { level ->
                         MoneyLadderItemContent(
                             index = level.level,
                             amount = level.amount.toMoneyDisplay(),
@@ -101,7 +96,7 @@ private suspend fun CurrentGameSession.buildGameDialog(
             )
         }
 
-        is UIOverlay.ConfirmWalkAway -> {
+        is GameUiOverlay.ConfirmWalkAway -> {
             val content = textContentRepository.getConfirmWalkAwayContent()
             GameDialog.ConfirmWalkAway(
                 content = ConfirmWalkAwayContent(
@@ -115,7 +110,7 @@ private suspend fun CurrentGameSession.buildGameDialog(
             )
         }
 
-        is UIOverlay.ConfirmExitGame -> {
+        is GameUiOverlay.ConfirmExitGame -> {
             val content = textContentRepository.getConfirmExitGameContent()
             GameDialog.ConfirmExitGame(
                 content = ConfirmExitGameContent(
@@ -128,57 +123,41 @@ private suspend fun CurrentGameSession.buildGameDialog(
             )
         }
 
-        is UIOverlay.WatchAdPrompt -> {
-            val content = textContentRepository.getWatchAdContent()
-            GameDialog.WatchAd(
-                content = WatchAdContent(
+        is GameUiOverlay.AudiencePollResults -> {
+            GameDialog.AudiencePoll(
+                content = buildAudiencePollContent(overlay.results)
+            )
+        }
+
+        is GameUiOverlay.GameEnded -> {
+            val content = textContentRepository.getGameEndedContent()
+            GameDialog.GameEnded(
+                content = GameEndedContent(
                     title = content.title,
-                    message = content.message,
-                    buttonText = content.buttonText,
-                    timeout = 10000L
+                    subtitle = content.subtitle,
+                    earnedAmount = overlay.finalAmount.toMoneyDisplay(),
+                    playAgainButtonText = content.playAgainButtonText,
+                    backToMenuButtonText = content.backToMenuButtonText,
                 )
             )
         }
 
-        is UIOverlay.AudiencePollResults -> {
-            // Audience poll shows inline on answer buttons, not as dialog
-            GameDialog.Hidden
+        is GameUiOverlay.GameVictory -> {
+            GameDialog.GameVictory(
+                content = GameVictoryContent(
+                    earnedAmount = overlay.totalAmount.toMoneyDisplay(),
+                    affirmationMessage = textContentRepository.getAffirmationMessage()
+                )
+            )
         }
 
-        UIOverlay.None -> {
-            // Check game phase for end-game dialogs
-            when (val phase = gamePhase) {
-                is GamePhase.GameOver -> {
-                    val content = textContentRepository.getGameEndedContent()
-                    GameDialog.GameEnded(
-                        content = GameEndedContent(
-                            title = content.title,
-                            subtitle = content.subtitle,
-                            earnedAmount = phase.finalAmount.toMoneyDisplay(),
-                            playAgainButtonText = content.playAgainButtonText,
-                            backToMenuButtonText = content.backToMenuButtonText,
-                            showUpsell = !isPremium
-                        )
-                    )
-                }
-
-                is GamePhase.Victory -> {
-                    GameDialog.GameVictory(
-                        content = GameVictoryContent(
-                            earnedAmount = phase.totalAmount.toMoneyDisplay(),
-                            affirmationMessage = textContentRepository.getAffirmationMessage()
-                        )
-                    )
-                }
-
-                else -> GameDialog.Hidden
-            }
-        }
+        GameUiOverlay.None -> GameDialog.Hidden
     }
 }
 
-private fun CurrentGameSession.buildAnswerOptions(): ImmutableList<AnswerOptionUiState> {
-    val pollResults = (uiOverlay as? UIOverlay.AudiencePollResults)?.results
+private fun CurrentGameSession.buildAnswerOptions(
+    gamePhase: GamePhase = GamePhase.NotStarted,
+): ImmutableList<AnswerOptionUiState> {
     return currentQuestion.options.mapIndexed { index, optionText ->
         AnswerOptionUiState(
             answerLabel = ('A' + index).toString(),
@@ -188,15 +167,28 @@ private fun CurrentGameSession.buildAnswerOptions(): ImmutableList<AnswerOptionU
                 correctAnswer = currentQuestion.correctOption,
                 gamePhase = gamePhase,
             ),
-            percentile = pollResults?.get(optionText)?.let { (it * 100).toInt() }
+            percentile = audiencePollResults?.get(optionText)?.let { (it * 100).toInt() }
         )
     }.toImmutableList()
+}
+
+private fun CurrentGameSession.buildAudiencePollContent(
+    results: Map<String, Float>
+): AudienceHelpUiState {
+    val items = currentQuestion.options.mapIndexed { index, optionText ->
+        val progress = results[optionText] ?: 0f
+        AudienceHelpItemUiState(
+            option = ('A' + index).toString(),
+            percentage = "${(progress * 100).toInt()}%",
+            progress = progress
+        )
+    }.toImmutableList()
+    return AudienceHelpUiState(listAudienceHelps = items)
 }
 
 private fun CurrentGameSession.buildMoneyAmountUiState(): GameMoneyAmountUiState {
     return GameMoneyAmountUiState(
         amount = moneyEarned.toMoneyDisplay(),
-        guaranteedAmount = if (guaranteedAmount > 0) guaranteedAmount.toMoneyDisplay() else null
     )
 }
 
@@ -211,16 +203,21 @@ private fun CurrentGameSession.buildQuestionPanelUiState(): QuestionPanelUiState
 }
 
 private val LIFELINE_GRADIENT_ENABLED = persistentListOf(QzdsPrimitiveColors.Mint500, QzdsPrimitiveColors.Blue400)
-private val LIFELINE_GRADIENT_DISABLED = persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
+private val LIFELINE_GRADIENT_DISABLED =
+    persistentListOf(QzdsPrimitiveColors.Mint500.copy(alpha = 0.3f), QzdsPrimitiveColors.Blue400.copy(alpha = 0.3f))
 private val WALK_AWAY_GRADIENT_ENABLED = persistentListOf(QzdsPrimitiveColors.Red700, QzdsPrimitiveColors.Red500)
-private val WALK_AWAY_GRADIENT_DISABLED = persistentListOf(QzdsPrimitiveColors.Red700.copy(alpha = 0.3f), QzdsPrimitiveColors.Red500.copy(alpha = 0.3f))
+private val WALK_AWAY_GRADIENT_DISABLED =
+    persistentListOf(QzdsPrimitiveColors.Red700.copy(alpha = 0.3f), QzdsPrimitiveColors.Red500.copy(alpha = 0.3f))
 
 private fun lifelineGradient(enabled: Boolean) = if (enabled) LIFELINE_GRADIENT_ENABLED else LIFELINE_GRADIENT_DISABLED
 
-private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeatureButtonUiState> {
-    val canFiftyFifty = canUseLifeline(LifelineType.FIFTY_FIFTY)
-    val canAudiencePoll = canUseLifeline(LifelineType.AUDIENCE_POLL)
-    val canAIAssistant = canUseLifeline(LifelineType.AI_ASSISTANT)
+private fun CurrentGameSession.buildGameFeatureButtons(
+    gamePhase: GamePhase = GamePhase.NotStarted
+): ImmutableList<GameFeatureButtonUiState> {
+    val isPlaying = gamePhase is GamePhase.Playing
+    val canFiftyFifty = availableLifelines.find { it.type == LifelineType.FIFTY_FIFTY }?.canBeUsed() == true && isPlaying
+    val canAudiencePoll = availableLifelines.find { it.type == LifelineType.AUDIENCE_POLL }?.canBeUsed() == true && isPlaying
+    val canAIAssistant = availableLifelines.find { it.type == LifelineType.AI_ASSISTANT }?.canBeUsed() == true && isPlaying
 
     return mutableListOf(
         GameFeatureButtonUiState(
@@ -243,7 +240,6 @@ private fun CurrentGameSession.buildGameFeatureButtons(): ImmutableList<GameFeat
         ),
     ).apply {
         if (guaranteedAmount > 0) {
-            val isPlaying = gamePhase is GamePhase.Playing
             add(
                 GameFeatureButtonUiState(
                     iconRes = R.drawable.ic_tropy_big,

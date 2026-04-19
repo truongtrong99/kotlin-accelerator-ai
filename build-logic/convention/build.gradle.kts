@@ -6,6 +6,7 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -25,6 +26,10 @@ gradlePlugin {
         register("jacocoConvention") {
             id = "aiquiz.jacoco"
             implementationClass = "JacocoConventionPlugin"
+        }
+        register("detektConvention") {
+            id = "aiquiz.detekt"
+            implementationClass = "DetektConventionPlugin"
         }
     }
 }

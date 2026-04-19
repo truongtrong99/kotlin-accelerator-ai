@@ -65,15 +65,14 @@ jobs:
         run: ./gradlew jacocoReportAll --build-cache
         continue-on-error: false
 
-      - name: 📤 Upload Coverage Reports
-        uses: actions/upload-artifact@v4
+      - name: 📊 Print Coverage Summary
         if: always()
-        with:
-          name: coverage-reports
-          path: |
-            build/reports/jacoco/all/
-            **/build/reports/jacoco/jacocoTestReport/
-          retention-days: 14
+        run: |
+          echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
+          if [ -f build/reports/jacoco/all/html/index.html ]; then
+            grep -oP '(?<=<tfoot>).*?(?=</tfoot>)' build/reports/jacoco/all/html/index.html | grep -oP '\d+%' | head -1 | xargs -I{} echo "Overall coverage: {}" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "Coverage HTML reports generated in build/reports/jacoco/" >> $GITHUB_STEP_SUMMARY
 
       - name: 📊 Publish Test Results
         uses: EnricoMi/publish-unit-test-result-action@v2

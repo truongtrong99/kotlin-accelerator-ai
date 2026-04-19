@@ -45,3 +45,5 @@ app/google-services.json
 /.claude/session-state
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
+build-logic/.kotlin/
+repomix-output.xml

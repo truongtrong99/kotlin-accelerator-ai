@@ -54,8 +54,7 @@ internal fun GameEndedDialog(
     hazeState: HazeState,
     onPlayAgain: () -> Unit,
     onBackToMenu: () -> Unit,
-    onShareResult: (String) -> Unit = {},
-    onUpgradeClick: () -> Unit = {}
+    onShareResult: (String) -> Unit = {}
 ) {
     DialogScaffold(content = content, hazeState = hazeState) { safeContent ->
         GameEndedPopupContent(
@@ -66,8 +65,7 @@ internal fun GameEndedDialog(
             content = safeContent,
             onPlayAgain = onPlayAgain,
             onBackToMenu = onBackToMenu,
-            onShareResult = onShareResult,
-            onUpgradeClick = onUpgradeClick
+            onShareResult = onShareResult
         )
     }
 }
@@ -78,8 +76,7 @@ internal fun GameEndedPopupContent(
     content: GameEndedContent,
     onPlayAgain: () -> Unit = {},
     onBackToMenu: () -> Unit = {},
-    onShareResult: (String) -> Unit = {},
-    onUpgradeClick: () -> Unit = {}
+    onShareResult: (String) -> Unit = {}
 ) {
     val headerGlowBrush = remember {
         object : ShaderBrush() {
@@ -266,21 +263,6 @@ internal fun GameEndedPopupContent(
                         ) {
                             onPlayAgain.invoke()
                         }
-                    }
-                    if (content.showUpsell) {
-                        Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm2))
-                        QzdsGameButton(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(QzdsPrimitiveIconSize.Xxl),
-                            QzdsGameButtonUiState(
-                                text = stringResource(GameR.string.unlock_premium).uppercase(),
-                                iconRes = R.drawable.ic_sparkle,
-                                color = QzdsPrimitiveColors.Yellow600,
-                                textGlow = true
-                            ),
-                            onClick = onUpgradeClick
-                        )
                     }
                 }
             }

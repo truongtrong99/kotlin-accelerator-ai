@@ -1,9 +1,9 @@
 # Millionaire AI Quiz - System Architecture
 
-**Date**: March 7, 2026 (Build Logic Convention Plugins + Email Auth + @Stable + Memoized Callbacks + Notification Scheduling)
-**Architecture**: Modular MVVM + Clean Architecture (12 Gradle modules with convention plugins, dynamic feature loading)
-**UI**: 100% Jetpack Compose 2026.01.00 (55+ Qzds components) | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Backend**: Supabase 3.3.0 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **Tests**: 710+ methods | **Status**: Production-ready
+**Date**: April 19, 2026 (DRE-KT Library Migration + 7 Side Effect Handlers + Paywall Feature)
+**Architecture**: Modular MVVM + Clean Architecture (12 Gradle modules, DRE-KT pure reducer pattern, dynamic feature loading)
+**UI**: 100% Jetpack Compose 2025.12.01 (55+ Qzds components) | **Pattern**: GameStateMachine (pure reducer) + 7 handlers + Dual FSM
+**Backend**: Supabase 3.2.6 (Auth + Postgrest) | **DI**: Koin 4.1.1 multi-module | **AI**: Gemini 2.0 Flash (Ktor REST) | **Sync**: WorkManager charging sync | **State**: dre-kt library | **Tests**: 710+ methods | **Status**: Production-ready
 
 ---
 
@@ -114,21 +114,59 @@ when (val dialog = uiState.dialog) {
 
 | Feature | Module | Purpose |
 |---------|--------|---------|
-| **Game** | feature/game | FSM orchestration (GamePhase 6 states + UIOverlay 8), lifelines, 9 dialog types |
-| **Menu** | feature/menu | Quiz selection, Google OAuth + email auth, settings (preferences, permissions), navigation hub |
-| **Leaderboard** | feature/leaderboard | Rankings, profile display, time-based filters |
+| **Game** | feature/game | Game FSM (DRE-KT GameStateMachine pure reducer + 7 handlers), GamePhase 5 states + GameUiOverlay 8, lifelines, 10+ dialog types |
+| **Menu** | feature/menu | Quiz selection, Google OAuth + email auth, navigation hub, GameHistoryDialog, CategoryPickerDialog, Settings + Leaderboard subpackages |
+| **Paywall** | feature/paywall | Premium subscription UI, monetization integration (NEW) |
 
 **Common Patterns** (all features):
 - Implement `FeatureModuleInitializer` to provide Koin modules
 - Implement `FeatureNavigationProvider` to register routes
 - Route pattern: Create ViewModel inside route via `koinViewModel()`
-- StateFlow-based UI state management
+- StateFlow-based UI state management (or DreStoreViewModel for game feature)
 
-### 2.2.1 Business Logic Distribution (across modules)
+### 2.2.1 DRE-KT Architecture (NEW - Apr 2026)
+
+**Pure Reducer Pattern**: GameStateMachine implements dre-kt `Reducer<GameState, GameAction, GameSideEffect, GameAsyncOp>`:
+
+```kotlin
+class GameStateMachine : Reducer<GameState, GameAction, GameSideEffect, GameAsyncOp> {
+    private val handlers: Map<Class<out GameAction>, (state, action) -> ReduceResult> = mapOf(
+        GameAction.StartGame::class.java to { state, _ -> handleStartGame(state) },
+        // 18 more handlers...
+    )
+    
+    override fun reduce(state: GameState, action: GameAction): ReduceResult<...> {
+        return handlers[action::class.java]?.invoke(state, action)
+            ?: error("Unhandled: ${action::class.simpleName}")
+    }
+}
+```
+
+**Traits**:
+- `GameState`: `@Immutable` data class extending `DreState`
+- `GameAction`: Sealed interface extending `DreAction` (19 action types)
+- `GameSideEffect`: Sealed interface extending `DreEffect` (12 effect types)
+- `GameAsyncOp`: Sealed interface extending `DreAsyncOp` (4 async ops: LoadGame, ProcessAnswer, RequestLifelines, etc)
+
+**ViewModel** (DreStoreViewModel):
+```kotlin
+class GameViewModel(...) : DreStoreViewModel<GameState, GameAction, GameSideEffect, GameAsyncOp>(
+    reducer = reducer,
+    dispatchContext = dispatchers.mainImmediate,
+)
+```
+
+Thin dispatcher: receives GameAction, delegates to reducer, manages 7 side effect handlers.
+
+### 2.2.2 Business Logic Distribution (across modules)
 
 | Subsystem | Module | Key Classes |
 |-----------|--------|-----------|
-| **GameManager** | domain + feature/game | GameManagerImpl (~560 LOC), AnswerProcessor (119 LOC), dual FSM |
+| **GameStateMachine** | feature/game | Pure reducer (Reducer trait), 19 action handlers, deterministic, no I/O, fully testable |
+| **GameAsyncOpExecutor** | feature/game | Executes async ops (LoadGame, ProcessAnswer, RequestLifelines), bridges to repositories |
+| **SideEffectHandlers** (7) | feature/game | TimerSideEffectHandler, FeedbackSideEffectHandler, AnalyticsSideEffectHandler, NavigationSideEffectHandler, OverlaySideEffectHandler, GameStatsSideEffectHandler (replaces GameIO), AsyncOpExecutor |
+| **GameViewModel** | feature/game | Thin dispatcher (257 LOC), creates handlers, runs side effect loop |
+| **AnswerProcessor** | feature/game | Answer validation + money calculation (119 LOC) |
 | **UserProfileManager** | domain | Profiles, levels (100-level ladder), ranks (13-tier system) |
 | **AuthService** | domain | Google OAuth + email/password Supabase integration |
 | **SyncManager** | domain | Local/remote sync, timestamp-based conflict resolution |
@@ -141,6 +179,7 @@ when (val dialog = uiState.dialog) {
 | **HapticManager** | data | Vibrator API integration for haptic feedback patterns |
 | **Notification** | app | WorkManager daily quizzes at 8 PM |
 | **AIHintService** | data | AI-powered hint generation with provider abstraction |
+| **Detekt** | build-logic | Static analysis (warning-only, Compose rules plugin, 118-line config) |
 
 ### 2.2.2 AI Hint Service Architecture (Feb 2026)
 
@@ -460,38 +499,97 @@ sealed class UIOverlay {
 | StateFlow | Updates/Game | Purpose | Triggers |
 |-----------|---------|---------|----------|
 | **gamePhase** | ~5 | Core progression | Answer validated |
-| **uiOverlay** | ~10-15 | Modal state | UI interaction |
+| **gameUiOverlay** | ~10-15 | Modal state | UI interaction |
 | **sessionData** | ~20 | Player stats | Money updated |
 | **timerData** | ~60/sec | 16ms ticks | Timer callback (60fps) |
 
 **Key Pattern**: Never modify GamePhase from UI; always coordinate via GameOrchestrator.
 
-### 3.4 GameManagerImpl (560 LOC - Merged Orchestrator + Manager)
+### 3.4 GameStateMachine (Pure Reducer - Apr 2026)
 
-Centralizes state coordination (merged GameOrchestrator into GameManagerImpl Jan 2026):
+Pure deterministic reducer: `(GameState, GameAction) → (GameState, List<GameSideEffect>)`. No I/O, no coroutines, fully testable without mocks.
 
 ```kotlin
-// Coordinates both phase + overlay transitions
-fun onAnswerSelected(answerId: Int) {
-    val correct = validateAnswer(answerId)
-    _gamePhase.update { Answered(correct) }
-
-    if (correct) {
-        _uiOverlay.update { ShowingAnswer }
-        updateMoney()
-    } else {
-        _uiOverlay.update { ExplainWrongAnswer }
+// Pure state transformation
+fun reduce(state: GameState, action: GameAction): Pair<GameState, List<GameSideEffect>> {
+    return when (action) {
+        is GameAction.SubmitAnswer -> {
+            val newState = state.copy(phase = GamePhase.Answered(...))
+            newState to listOf(
+                GameSideEffect.PauseTimer,
+                GameSideEffect.PlayFeedback(...),
+                GameSideEffect.ProcessAnswer(action.answer)  // I/O deferred
+            )
+        }
+        // ... 20+ action handlers
     }
 }
 ```
 
-### 3.5 AnswerProcessor (119 LOC)
+**Benefits**:
+- **No mutation**: Immutable state transformations
+- **No side effects**: All I/O effects deferred to handlers
+- **Fully testable**: No mocks, no async, no coroutines
+- **Deterministic**: Same input always produces same output
 
-Extracted answer validation + reveal logic:
+### 3.5 Side Effect Handlers (6 Implementations - Apr 2026)
+
+Event bus pattern: Each handler owns single concern, filters effects it cares about, dispatches result actions back to state machine.
 
 ```kotlin
-fun processAnswer(answerId: Int): AnswerResult {
-    val correct = question.correctAnswerId == answerId
+fun interface SideEffectHandler {
+    suspend fun handle(effect: GameSideEffect, dispatchAction: (GameAction) -> Unit)
+}
+
+// TimerSideEffectHandler: Starts/pauses timer, ticks every 16ms
+// GameIOSideEffectHandler: Async loads, processes answers, handles lifelines
+// FeedbackSideEffectHandler: Plays SFX + haptics
+// AnalyticsSideEffectHandler: Logs analytics events
+// OverlaySideEffectHandler: Manages overlay queue via GameOverlayController
+// NavigationSideEffectHandler: Emits navigation events to GameEvent bus
+```
+
+**Key**: Side effect loop runs all 6 handlers in parallel for each effect. Handlers filter irrelevant effects and dispatch internal actions (e.g., `GameAction.AnswerRevealed`) back to state machine, creating new state → new effects → loop continues.
+
+### 3.6 GameViewModel (Thin Dispatcher - ~190 LOC)
+
+Bridges UI events to state machine, manages side effect loop:
+
+```kotlin
+class GameViewModel(...) {
+    private val _state = MutableStateFlow(GameState.initial)
+    private val _sideEffects = Channel<GameSideEffect>()
+    
+    // 6 side effect handlers created in init
+    private val sideEffectHandlers: List<SideEffectHandler> = listOf(...)
+    
+    // Dispatch user action → reduce state → emit effects
+    fun dispatch(action: GameAction) {
+        val (newState, effects) = stateMachine.reduce(_state.value, action)
+        _state.value = newState
+        effects.forEach { _sideEffects.trySend(it) }
+    }
+    
+    // Loop: consume effects → run all handlers in parallel
+    private fun startSideEffectLoop() {
+        viewModelScope.launch {
+            for (effect in _sideEffects) {
+                sideEffectHandlers.forEach { handler ->
+                    launch { handler.handle(effect, ::dispatch) }
+                }
+            }
+        }
+    }
+}
+```
+
+### 3.7 AnswerProcessor (119 LOC)
+
+Pure answer validation + money calculation:
+
+```kotlin
+fun processAnswer(answer: String): AnswerResult {
+    val correct = question.correctAnswerId == answer
     val newMoney = if (correct) calculateNextMoney() else currentMoney
     return AnswerResult(correct, newMoney, explanation)
 }
@@ -577,21 +675,35 @@ fun mergeProfiles(local: UserProfile, remote: UserProfile): UserProfile {
 
 ## 5. Component Interactions
 
-### 5.1 Game Flow
+### 5.1 Game Flow (Pure Reducer + Event Bus)
 
 ```
-MenuRoute loads game → GameRoute displays screen → User selects answer
+User taps answer option in GameScreen
     ↓
-GameViewModel calls gameManager.answerQuestion(answerId)
+GameRoute calls: gameViewModel.submitAnswer(answer)
     ↓
-GameOrchestrator validates answer + updates gamePhase + uiOverlay
+GameViewModel.dispatch(GameAction.SubmitAnswer(answer))
     ↓
-AnswerProcessor calculates money + reveal state
+GameStateMachine.reduce() — pure transformation:
+  • Updates phase to Answered(...)
+  • Emits effects: [PauseTimer, PlayFeedback, ProcessAnswer, LogAnalytics]
     ↓
-UI observes StateFlow changes → Recomposes to show answer
+_sideEffects Channel receives all effects
     ↓
-User proceeds → Next question loaded → cycle repeats
+Side Effect Loop (parallel for each effect):
+  • TimerSideEffectHandler: PauseTimer → pauses countdown
+  • FeedbackSideEffectHandler: PlayFeedback → plays SFX
+  • GameIOSideEffectHandler: ProcessAnswer → validates, calculates money → GameAction.AnswerRevealed
+  • AnalyticsSideEffectHandler: LogAnalytics → logs event
+    ↓
+GameIOSideEffectHandler dispatches: GameAction.AnswerRevealed(result)
+    ↓
+GameViewModel.dispatch(GameAction.AnswerRevealed) — loops back to reducer
+    ↓
+New state emitted → UI observes & recomposes
 ```
+
+**Key**: All computation deterministic + testable. Side effects deferred. Pure reducer → effects → handlers → new actions → loop.
 
 ### 5.2 Lifeline Flow
 
@@ -599,7 +711,7 @@ User proceeds → Next question loaded → cycle repeats
 ```
 User taps lifeline → GameViewModel.useLifeline(type)
     ↓
-GameOrchestrator updates uiOverlay → LifelineActive(type)
+GameOrchestrator updates gameUiOverlay → LifelineActive(type)
     ↓
 DefaultLifelineHelper executes lifeline logic
     ↓
@@ -784,16 +896,30 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ---
 
-## 11. Recent Changes (Mar-Apr 2026 - Email Auth + MenuViewModel Redesign)
+## 11. Recent Changes (Mar-Apr 2026 - Pure Reducer + Event Bus + Email Auth)
 
-- **MenuViewModel Redesign (Apr 2026)**: Introduced BizData pattern with MutableStateFlow<MenuBizData> as single source of truth. Deleted MenuAuthDelegate.kt and MenuDialogQueueController.kt. IMenuViewModel now exposes 2 StateFlows (contentState + dialogState) instead of 3. New types: MenuBizData (AuthBiz + ProfileBiz + DialogBiz), MenuContentUiState.
-- **Email/Password Auth**: Full sign-in, sign-up, forgot password, OTP verify, update password flows
+### Apr 2026: GameViewModel Redesign (Pure Reducer + Event Bus Pattern)
+- **GameManagerImpl deleted** — Replaced with `GameStateMachine` (pure reducer, deterministic)
+- **SessionData deleted** — Merged into `CurrentGameSession`
+- **GamePhaseTransitions deleted** — Validation now in reducer guards
+- **6 SideEffectHandlers introduced**: Timer, GameIO, Feedback, Analytics, Overlay, Navigation
+- **GameViewModel rewritten** as thin dispatcher (~190 LOC): Creates handlers, runs side effect loop
+- **Pattern**: `(GameState, GameAction) → (GameState, List<GameSideEffect>)` → Handlers filter + dispatch new actions → Loop
+- **Benefits**: Pure testable logic, no mocks needed for reducer, deterministic behavior, parallel effect handling
+
+### Apr 2026: MenuViewModel Redesign
+- **MenuViewModel Redesign**: Introduced BizData pattern with MutableStateFlow<MenuBizData> as single source of truth
+- **Deleted**: MenuAuthDelegate.kt, MenuDialogQueueController.kt
+- **New types**: MenuBizData (AuthBiz + ProfileBiz + DialogBiz), MenuContentUiState
+- **@Stable annotations**: MenuDialogState, UserProfile for Compose performance
+- **Memoized callbacks**: MenuRoute uses `remember { ::methodName }` pattern
+
+### Mar 2026: Email Auth
+- **Full flows**: Sign-in, sign-up, forgot password, OTP verify, update password
 - **5 new use cases**: SignInWithEmailUseCase, SignUpWithEmailUseCase, ResetPasswordUseCase, VerifyRecoveryOtpUseCase, UpdatePasswordUseCase
 - **AuthErrorMapper**: Maps Supabase errors to user-friendly strings (domain module)
-- **15+ auth UI components**: QzdsEmailAuthDialog, QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, QzdsVerifyOtpFields, QzdsUpdatePasswordDialog, etc.
+- **15+ auth UI components**: QzdsEmailAuthDialog, QzdsEmailAuthForm, QzdsSignInFields, QzdsSignUpFields, etc.
 - **Update Password relocated**: From Settings screen to Menu sign-out dialog
-- **@Stable annotations**: MenuDialogState, UserProfile marked @Stable for Compose performance
-- **Memoized callbacks**: MenuRoute uses `remember { ::methodName }` pattern
 
 ## 12. Future Improvements
 

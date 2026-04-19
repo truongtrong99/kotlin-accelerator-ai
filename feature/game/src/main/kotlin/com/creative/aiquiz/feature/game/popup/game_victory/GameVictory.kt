@@ -37,8 +37,6 @@ import com.creative.aiquiz.ui.component.button.QzdsGameButton
 import com.creative.aiquiz.ui.component.button.QzdsGameButtonUiState
 import com.creative.aiquiz.ui.launcher.UniversalBackground
 import com.creative.aiquiz.feature.game.dialog.content.GameVictoryContent
-import com.creative.aiquiz.ui.component.effect.QzdsConfettiConfig
-import com.creative.aiquiz.ui.component.effect.QzdsConfettiOverlay
 import com.creative.aiquiz.ui.launcher.popup.DialogScaffold
 import com.creative.aiquiz.theme.QzdsPrimitiveColors
 import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
@@ -96,41 +94,29 @@ internal fun GameVictoryPopupContent(
         }
     }
 
-    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
-        // Celebration confetti — fires once when victory popup appears
-        QzdsConfettiOverlay(
-            trigger = 1,
-            modifier = Modifier.fillMaxSize(),
-            config = QzdsConfettiConfig(particleCount = 80)
-        )
-
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .background(
-                    brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
-                    shape = QzdsPrimitiveShape.Lg
-                )
-                .border(
-                    QzdsPrimitiveSpacing.Xxxs,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            QzdsPrimitiveColors.White.copy(alpha = 0.3F),
-                            QzdsPrimitiveColors.White.copy(alpha = 0.1F)
-                        )
-                    ),
-                    QzdsPrimitiveShape.Lg
-                )
-                .padding(QzdsPrimitiveSpacing.Md)
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
-                    .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
-            ) {
+    Box(
+        modifier
+            .padding(QzdsPrimitiveSpacing.Sm)
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .background(
+                brush = Brush.verticalGradient(colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)),
+                shape = QzdsPrimitiveShape.Lg
+            )
+            .border(
+                QzdsPrimitiveSpacing.Xxxs,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        QzdsPrimitiveColors.White.copy(alpha = 0.3F),
+                        QzdsPrimitiveColors.White.copy(alpha = 0.1F)
+                    )
+                ),
+                QzdsPrimitiveShape.Lg
+            )
+            .padding(QzdsPrimitiveSpacing.Md)
+            .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+            .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg)
+    ) {
                 Row(
                     Modifier
                         .align(Alignment.TopCenter)
@@ -212,7 +198,8 @@ internal fun GameVictoryPopupContent(
                             textAlign = TextAlign.Center
                         )
                     }
-                    val shareText = stringResource(GameR.string.share_victory, content.earnedAmount, content.affirmationMessage)
+                    val shareText =
+                        stringResource(GameR.string.share_victory, content.earnedAmount, content.affirmationMessage)
                     QzdsGameButton(
                         Modifier
                             .fillMaxWidth()
@@ -263,8 +250,6 @@ internal fun GameVictoryPopupContent(
                         }
                     }
                 }
-            }
-        }
     }
 }
 

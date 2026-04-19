@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.creative.aiquiz.feature.settings.SettingType
 import com.creative.aiquiz.feature.settings.dialog.NotificationTimePickerDialog
 import com.creative.aiquiz.feature.settings.viewmodel.ISettingViewModel
 import com.creative.aiquiz.feature.settings.viewmodel.SettingUiEvent
@@ -70,15 +69,6 @@ fun SettingsPopup(
             viewModel.showTimePicker(item.hour, item.minute)
         }
     }
-    val onActionClick = remember {
-        { item: SettingItem.SettingItemActionUiState ->
-            when (item.settingType) {
-                SettingType.RESTORE_PURCHASES -> viewModel.restorePurchases()
-                else -> {}
-            }
-        }
-    }
-
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier
@@ -95,7 +85,6 @@ fun SettingsPopup(
                 uiState = uiState,
                 onSettingToggle = viewModel::toggleSetting,
                 onTimePickerClick = onTimePickerClick,
-                onActionClick = onActionClick,
                 onSaveSettings = viewModel::saveSettings
             )
         }

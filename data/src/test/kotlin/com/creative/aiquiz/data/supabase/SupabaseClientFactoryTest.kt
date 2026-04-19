@@ -2,7 +2,6 @@ package com.creative.aiquiz.data.supabase
 
 import com.creative.aiquiz.secrets.SecretManager
 import com.creative.aiquiz.secrets.StaticSecretKey
-import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.postgrest
 import io.mockk.every

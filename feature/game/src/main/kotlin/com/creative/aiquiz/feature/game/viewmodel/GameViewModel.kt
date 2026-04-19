@@ -1,24 +1,38 @@
 package com.creative.aiquiz.feature.game.viewmodel
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.creative.aiquiz.feature.game.domain.manage.AnswerRevealState
-import com.creative.aiquiz.feature.game.domain.manage.GameManager
-import com.creative.aiquiz.feature.game.domain.manage.GamePhase
-import com.creative.aiquiz.data.repo.audio.AudioManager
-import com.creative.aiquiz.data.repo.audio.AudioType
-import com.creative.aiquiz.data.repo.haptic.HapticManager
-import com.creative.aiquiz.data.repo.haptic.HapticType
+import com.creative.aiquiz.core.dispatchers.QzDispatchers
 import com.creative.aiquiz.data.repo.message.TextContentRepository
-import com.creative.aiquiz.data.service.analytics.AnalyticsEvent
-import com.creative.aiquiz.core.config.PremiumGateConfig
+import com.creative.aiquiz.data.repo.question.QuestionRepository
 import com.creative.aiquiz.data.service.analytics.AnalyticsManager
-import com.creative.aiquiz.domain.manage.subscription.SubscriptionManager
+import com.creative.aiquiz.domain.manage.user.UserProfileManager
+import com.creative.aiquiz.feature.game.dialog.GameDialog
+import com.creative.aiquiz.feature.game.domain.lifeline.LifelineHelper
+import com.creative.aiquiz.feature.game.domain.manage.AnswerProcessor
+import com.creative.aiquiz.feature.game.domain.manage.GameAction
+import com.creative.aiquiz.feature.game.domain.manage.GameAsyncOp
+import com.creative.aiquiz.feature.game.domain.manage.GameAsyncOpExecutor
+import com.creative.aiquiz.feature.game.domain.manage.GameFeedbackController
+import com.creative.aiquiz.feature.game.domain.manage.GameOverlayQueueManager
+import com.creative.aiquiz.feature.game.domain.manage.GameSideEffect
+import com.creative.aiquiz.feature.game.domain.manage.GameState
+import com.creative.aiquiz.feature.game.domain.manage.GameStateMachine
+import com.creative.aiquiz.feature.game.domain.manage.TimerData
+import com.creative.aiquiz.feature.game.domain.manage.handler.AnalyticsSideEffectHandler
+import com.creative.aiquiz.feature.game.domain.manage.handler.FeedbackSideEffectHandler
+import com.creative.aiquiz.feature.game.domain.manage.handler.GameStatsSideEffectHandler
+import com.creative.aiquiz.feature.game.domain.manage.handler.NavigationSideEffectHandler
+import com.creative.aiquiz.feature.game.domain.manage.handler.OverlaySideEffectHandler
+import com.creative.aiquiz.feature.game.domain.manage.handler.TimerSideEffectHandler
+import com.creative.aiquiz.feature.game.domain.util.GameTimer
+import com.creative.aiquiz.feature.game.screen.GameScreenUiState
+import com.creative.aiquiz.feature.game.screen.buildGameDialog
+import com.creative.aiquiz.feature.game.screen.toGameScreenUiState
 import com.creative.aiquiz.ui.component.game.countdown.GameCountDownTimerUiState
 import com.creative.aiquiz.ui.component.game.lifeline.GameFeatureButtonType
-import com.creative.aiquiz.feature.game.screen.GameScreenUiState
-import com.creative.aiquiz.feature.game.screen.toGameScreenUiState
-import kotlinx.coroutines.Job
+import dev.drekt.android.DreStoreViewModel
+import dev.drekt.core.SideEffectHandler
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,177 +41,158 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 import timber.log.Timber
 
 class GameViewModel(
-    private val gameManager: GameManager,
+    reducer: GameStateMachine,
+    private val overlayQueueManager: GameOverlayQueueManager,
+    gameTimer: GameTimer,
+    private val feedbackController: GameFeedbackController,
     private val textContentRepository: TextContentRepository,
-    private val audioManager: AudioManager,
-    private val analyticsManager: AnalyticsManager,
-    private val hapticManager: HapticManager,
-    private val subscriptionManager: SubscriptionManager,
-    private val premiumGateConfig: PremiumGateConfig,
-) : ViewModel(), IGameViewModel {
+    analyticsManager: AnalyticsManager,
+    questionRepository: QuestionRepository,
+    lifelineHelper: LifelineHelper,
+    userProfileManager: UserProfileManager,
+    dispatchers: QzDispatchers,
+) : DreStoreViewModel<GameState, GameAction, GameSideEffect, GameAsyncOp>(
+    reducer = reducer,
+    dispatchContext = dispatchers.mainImmediate,
+), IGameViewModel {
 
     companion object {
         private const val TAG = "GameViewModel"
+        private const val ANSWER_REVEAL_DELAY_MS = 1500L
+        private const val EXPLANATION_SHOW_DELAY_MS = 1000L
+
+        private val FEATURE_BUTTON_ACTIONS = mapOf(
+            GameFeatureButtonType.LIFELINE_FIFTY_FIFTY to GameAction.UseFiftyFifty,
+            GameFeatureButtonType.LIFELINE_AUDIENCE_POLL to GameAction.UseAudiencePoll,
+            GameFeatureButtonType.LIFELINE_AI_ASSISTANT to GameAction.UseAIAssistant,
+            GameFeatureButtonType.WALK_AWAY to GameAction.ShowConfirmWalkAway,
+            GameFeatureButtonType.EXIT_GAME to GameAction.ShowConfirmExitGame,
+        )
     }
 
-    // Track question index for sound triggers
-    private var lastQuestionIndex = -1
+    // region Async executor
 
-    // Track timer thresholds fired per question
-    private val firedTimerThresholds = mutableSetOf<Int>()
+    private val asyncOpExecutor = GameAsyncOpExecutor(
+        questionRepository = questionRepository,
+        lifelineHelper = lifelineHelper,
+        answerProcessor = AnswerProcessor(),
+        dispatchers = dispatchers,
+    )
 
-    // Track delayed reveal haptic for cancellation
-    private var revealHapticJob: Job? = null
+    // endregion
 
-    // Track last guaranteed amount for milestone detection
-    private var lastGuaranteedAmount = 0L
+    // region DreStoreViewModel overrides
 
-    init {
-        // Observe question changes to trigger sounds and reset timer thresholds
-        viewModelScope.launch {
-            gameManager.currentSession
-                .map { session ->
-                    if (session.isInitialized()) session.currentQuestionIndex else -1
-                }
-                .distinctUntilChanged()
-                .collect { questionIndex ->
-                    if (questionIndex >= 0) {
-                        firedTimerThresholds.clear()
-                        audioManager.playSoundEffect(AudioType.SoundEffect.QuestionOpening)
+    override val initialState: GameState = GameState.initial
 
-                        if (lastQuestionIndex in 0..<questionIndex) {
-                            audioManager.playSoundEffect(AudioType.SoundEffect.LevelUp)
-                            hapticManager.playHaptic(HapticType.LevelUp)
-                        }
-                        lastQuestionIndex = questionIndex
-                    }
-                }
-        }
+    // endregion
 
-        // Observe answer reveal for correct/wrong sounds + correct-answer-reveal haptic
-        viewModelScope.launch {
-            gameManager.currentSession
-                .map { it.gamePhase }
-                .distinctUntilChanged()
-                .collect { phase ->
-                    if (phase is GamePhase.Answered && phase.revealState == AnswerRevealState.REVEALED) {
-                        revealHapticJob?.cancel()
-                        if (phase.isCorrect) {
-                            audioManager.playSoundEffect(AudioType.SoundEffect.AnswerCorrect)
-                            hapticManager.playHaptic(HapticType.AnswerCorrect)
-                        } else {
-                            audioManager.playSoundEffect(AudioType.SoundEffect.AnswerWrong)
-                            hapticManager.playHaptic(HapticType.AnswerWrong)
-                            revealHapticJob = viewModelScope.launch {
-                                delay(400)
-                                hapticManager.playHaptic(HapticType.CorrectAnswerReveal)
-                            }
-                        }
-                    } else if (phase is GamePhase.GameOver || phase is GamePhase.Victory) {
-                        revealHapticJob?.cancel()
-                    }
-                }
-        }
+    // region ViewModel-owned state (not part of DRE state)
 
-        // Observe game end phases for audio + haptic feedback
-        viewModelScope.launch {
-            gameManager.currentSession
-                .map { it.gamePhase }
-                .distinctUntilChanged()
-                .collect { phase ->
-                    when (phase) {
-                        is GamePhase.GameOver -> {
-                            delay(500)
-                            audioManager.playSoundEffect(AudioType.SoundEffect.GameOver)
-                            hapticManager.playHaptic(HapticType.GameOver)
-                        }
-                        is GamePhase.Victory -> {
-                            audioManager.playSoundEffect(AudioType.SoundEffect.Victory)
-                            hapticManager.playHaptic(HapticType.Victory)
-                        }
-                        else -> { /* no-op */ }
-                    }
-                }
-        }
-
-        // Reset tracking state on game phase transitions (handles Play Again Q0→Q0)
-        viewModelScope.launch {
-            gameManager.currentSession
-                .map { it.gamePhase }
-                .distinctUntilChanged()
-                .collect { phase ->
-                    if (phase is GamePhase.NotStarted || phase is GamePhase.Loaded) {
-                        firedTimerThresholds.clear()
-                        lastGuaranteedAmount = 0L
-                    }
-                }
-        }
-
-        // Timer tension haptics — map to seconds to avoid 60fps churn
-        viewModelScope.launch {
-            gameManager.timerData
-                .map { if (it.isInitialized()) (it.timeRemaining / 1000).toInt() else -1 }
-                .distinctUntilChanged()
-                .collect { secondsRemaining ->
-                    if (secondsRemaining < 0) return@collect
-
-                    when {
-                        secondsRemaining <= 3 && firedTimerThresholds.add(3) -> {
-                            hapticManager.playHaptic(HapticType.TimerCritical)
-                        }
-                        secondsRemaining <= 5 && firedTimerThresholds.add(5) -> {
-                            hapticManager.playHaptic(HapticType.TimerCritical)
-                        }
-                        secondsRemaining <= 10 && firedTimerThresholds.add(10) -> {
-                            audioManager.playSoundEffect(AudioType.SoundEffect.TimerWarning)
-                            hapticManager.playHaptic(HapticType.TimerWarning)
-                        }
-                    }
-                }
-        }
-
-        // Milestone haptics (safe haven reached)
-        viewModelScope.launch {
-            gameManager.currentSession
-                .map { it.guaranteedAmount }
-                .distinctUntilChanged()
-                .drop(1)
-                .collect { guaranteedAmount ->
-                    if (guaranteedAmount > lastGuaranteedAmount && guaranteedAmount > 0L) {
-                        hapticManager.playHaptic(HapticType.MilestoneReached)
-                    }
-                    lastGuaranteedAmount = guaranteedAmount
-                }
-        }
-    }
-
-    private val _isLoading = MutableStateFlow(false)
+    private val _timerData = MutableStateFlow(TimerData.empty())
     private val _gameEvents = MutableSharedFlow<GameEvent>()
+
     override val gameEvents: SharedFlow<GameEvent> = _gameEvents.asSharedFlow()
 
-    override val gameScreenUiState: StateFlow<GameScreenUiState> = combine(
-        gameManager.currentSession,
-        _isLoading,
-        subscriptionManager.isPremium
-    ) { session, isLoading, isPremium ->
-        // When gate disabled, treat as effective premium to bypass upsell CTAs in GameEnded dialog.
-        val effectiveIsPremium = !premiumGateConfig.isEnabled || isPremium
-        session.toGameScreenUiState(textContentRepository, isLoading, effectiveIsPremium)
+    // endregion
+
+    // region Side effect handlers (fire-and-forget only)
+
+    override val sideEffectHandlers: List<SideEffectHandler<GameSideEffect>> = listOf(
+        TimerSideEffectHandler(
+            gameTimer = gameTimer,
+            onTimerStart = { totalMs ->
+                _timerData.update { TimerData(timeRemaining = totalMs, totalTime = totalMs) }
+            },
+            onTick = { remaining ->
+                _timerData.update { it.copy(timeRemaining = remaining) }
+                feedbackController.onTimerTick((remaining / 1000).toInt())
+            },
+            onTimerComplete = { dispatch(GameAction.TimeOut) },
+        ),
+        GameStatsSideEffectHandler(userProfileManager, dispatchers),
+        FeedbackSideEffectHandler(feedbackController),
+        AnalyticsSideEffectHandler(analyticsManager),
+        OverlaySideEffectHandler(overlayQueueManager),
+        NavigationSideEffectHandler(_gameEvents),
+    )
+
+    // endregion
+
+    // region Async operations
+
+    override suspend fun executeAsyncOp(op: GameAsyncOp, stateSnapshot: GameState) {
+        Timber.tag(TAG).d("executeAsyncOp: %s", op::class.simpleName)
+        val session = stateSnapshot.session
+        when (op) {
+            is GameAsyncOp.LoadGame -> {
+                val (loadedSession, timePerQuestion) = asyncOpExecutor.loadGame()
+                dispatch(GameAction.GameLoaded(loadedSession, timePerQuestion))
+            }
+
+            is GameAsyncOp.ProcessAnswer -> {
+                val result = asyncOpExecutor.processAnswer(op.answer, session)
+                delay(ANSWER_REVEAL_DELAY_MS)
+                dispatch(GameAction.AnswerRevealed(result))
+            }
+
+            is GameAsyncOp.ShowExplanation -> {
+                delay(EXPLANATION_SHOW_DELAY_MS)
+                dispatch(GameAction.ShowExplanation(op.isCorrect, op.wrongAnswer))
+            }
+
+            is GameAsyncOp.LoadNextQuestion -> {
+                dispatch(GameAction.NextQuestionLoaded)
+            }
+
+            is GameAsyncOp.RequestFiftyFifty -> {
+                val updatedSession = asyncOpExecutor.requestFiftyFifty(session)
+                dispatch(GameAction.FiftyFiftyApplied(updatedSession))
+            }
+
+            is GameAsyncOp.RequestAudiencePoll -> {
+                val results = asyncOpExecutor.requestAudiencePoll(session)
+                dispatch(GameAction.AudiencePollResult(results))
+            }
+
+            is GameAsyncOp.RequestAIAssistant -> {
+                val data = asyncOpExecutor.requestAIAssistant(session)
+                dispatch(GameAction.AIAssistantResult(data))
+            }
+        }
+    }
+
+    // endregion
+
+    // region UI StateFlows
+
+    override val gameScreenUiState: StateFlow<GameScreenUiState> = state.map { gameState ->
+        gameState.session.toGameScreenUiState(gamePhase = gameState.phase)
     }.distinctUntilChanged().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = GameScreenUiState.empty
     )
 
-    override val timerUiState: StateFlow<GameCountDownTimerUiState?> = gameManager.timerData
+    override val dialogState: StateFlow<GameDialog> = combine(
+        state,
+        overlayQueueManager.currentOverlay,
+    ) { gameState, overlay ->
+        if (!gameState.session.isInitialized()) GameDialog.Hidden
+        else gameState.session.buildGameDialog(textContentRepository, overlay = overlay)
+    }.distinctUntilChanged().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = GameDialog.Hidden
+    )
+
+    override val timerUiState: StateFlow<GameCountDownTimerUiState?> = _timerData
         .map { timerData ->
             if (timerData.isInitialized()) {
                 GameCountDownTimerUiState(
@@ -215,173 +210,48 @@ class GameViewModel(
             initialValue = null
         )
 
-    private inline fun withButtonClick(crossinline block: suspend () -> Unit) {
-        viewModelScope.launch {
-            audioManager.playSoundEffect(AudioType.SoundEffect.ButtonClick)
-            hapticManager.playHaptic(HapticType.ButtonClick)
-            block()
-        }
-    }
+    // endregion
+
+    // region IGameViewModel delegation
 
     override fun startNewGame() {
-        Timber.tag(TAG).d("startNewGame()")
-        viewModelScope.launch {
-            gameManager.startGame()
-            analyticsManager.logEvent(AnalyticsEvent.GAME_STARTED)
-        }
+        resetGameSession()
+        dispatch(GameAction.StartGame)
     }
 
-    override fun startDailyChallenge() {
-        Timber.tag(TAG).d("startDailyChallenge()")
-        viewModelScope.launch {
-            gameManager.startDailyChallenge()
-            analyticsManager.logEvent(AnalyticsEvent.GAME_STARTED, mapOf("mode" to "daily"))
-        }
-    }
+    override fun submitAnswer(answer: String) = dispatch(GameAction.SubmitAnswer(answer))
 
-    override fun submitAnswer(answer: String) {
-        Timber.tag(TAG).d("submitAnswer: $answer")
-        viewModelScope.launch {
-            audioManager.playSoundEffect(AudioType.SoundEffect.AnswerSelected)
-            hapticManager.playHaptic(HapticType.AnswerSelected)
-            gameManager.submitAnswer(answer)
-            analyticsManager.logEvent(AnalyticsEvent.ANSWER_SUBMITTED)
-        }
-    }
-
-    fun useFiftyFifty() {
-        Timber.tag(TAG).d("useFiftyFifty()")
-        viewModelScope.launch {
-            audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
-            hapticManager.playHaptic(HapticType.LifelineUsed)
-            gameManager.useFiftyFifty()
-            analyticsManager.logEvent(
-                AnalyticsEvent.LIFELINE_USED,
-                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "fifty_fifty")
-            )
-        }
-    }
-
-    fun useAudiencePoll() {
-        Timber.tag(TAG).d("useAudiencePoll()")
-        viewModelScope.launch {
-            audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
-            hapticManager.playHaptic(HapticType.LifelineUsed)
-            gameManager.useAudiencePoll()
-            analyticsManager.logEvent(
-                AnalyticsEvent.LIFELINE_USED,
-                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "audience_poll")
-            )
-        }
-    }
-
-    fun useAIAssistant() {
-        Timber.tag(TAG).d("useAIAssistant()")
-        viewModelScope.launch {
-            audioManager.playSoundEffect(AudioType.SoundEffect.LifelineUsed)
-            hapticManager.playHaptic(HapticType.LifelineUsed)
-            gameManager.useAIAssistant()
-            analyticsManager.logEvent(
-                AnalyticsEvent.LIFELINE_USED,
-                mapOf(AnalyticsEvent.Param.LIFELINE_TYPE to "ai_assistant")
-            )
-        }
-    }
-
-    fun showConfirmWalkAway() = withButtonClick {
-        gameManager.showConfirmWalkAway()
-    }
-
-    fun showConfirmExitGame() = withButtonClick {
-        gameManager.showConfirmExitGame()
-    }
-
-    override fun toggleMoneyLadder(show: Boolean) = withButtonClick {
-        gameManager.toggleMoneyLadder(show)
-    }
+    override fun toggleMoneyLadder(show: Boolean) = dispatch(GameAction.ToggleMoneyLadder(show))
 
     override fun handleGameFeatureClick(type: GameFeatureButtonType) {
-        Timber.tag(TAG).d("handleGameFeatureClick: $type")
-        viewModelScope.launch {
-            when (type) {
-                GameFeatureButtonType.LIFELINE_FIFTY_FIFTY -> useFiftyFifty()
-                GameFeatureButtonType.LIFELINE_AUDIENCE_POLL -> useAudiencePoll()
-                GameFeatureButtonType.LIFELINE_AI_ASSISTANT -> useAIAssistant()
-                GameFeatureButtonType.WALK_AWAY -> showConfirmWalkAway()
-                GameFeatureButtonType.EXIT_GAME -> showConfirmExitGame()
-            }
-        }
+        Timber.tag(TAG).d("handleGameFeatureClick: %s", type)
+        FEATURE_BUTTON_ACTIONS[type]?.let { dispatch(it) }
     }
+
+    // endregion
+
+    // region GameDialogListener delegation
 
     override fun onDismissDialog() {
-        Timber.tag(TAG).d("onDismissDialog")
-        viewModelScope.launch {
-            gameManager.handleDismissDialog()
-        }
+        val currentOverlay = overlayQueueManager.currentOverlay.value
+        dispatch(GameAction.DismissOverlay(currentOverlay))
     }
 
-    override fun onConfirmWalkAway() {
-        Timber.tag(TAG).d("onConfirmWalkAway()")
-        viewModelScope.launch {
-            hapticManager.playHaptic(HapticType.WalkAwayConfirm)
-            gameManager.walkAway()
-        }
-    }
+    override fun onConfirmWalkAway() = dispatch(GameAction.ConfirmWalkAway)
 
-    override fun onBackToMenu() {
-        Timber.tag(TAG).d("onBackToMenu()")
-        viewModelScope.launch {
-            gameManager.recordGameEnded()
-            analyticsManager.logEvent(AnalyticsEvent.GAME_COMPLETED)
-            _gameEvents.emit(GameEvent.NavigateToMenu)
-        }
-    }
+    override fun onBackToMenu() = dispatch(GameAction.BackToMenu)
 
     override fun onPlayAgain() {
-        Timber.tag(TAG).d("onPlayAgain()")
-        viewModelScope.launch {
-            gameManager.recordGameEnded()
-            analyticsManager.logEvent(AnalyticsEvent.GAME_COMPLETED)
-            gameManager.startGame()
-        }
+        resetGameSession()
+        dispatch(GameAction.PlayAgain)
     }
 
-    override fun onWatchAd() {
-        Timber.tag(TAG).d("onWatchAd()")
-        viewModelScope.launch {
-            hapticManager.playHaptic(HapticType.WatchAdContinue)
-            gameManager.watchAdAndContinue()
-        }
+    private fun resetGameSession() {
+        feedbackController.resetTimerThresholds()
+        _timerData.update { TimerData.empty() }
     }
 
-    override fun onWatchAdTimeout() {
-        Timber.tag(TAG).d("onWatchAdTimeout()")
-        viewModelScope.launch {
-            gameManager.handleWatchAdTimeout()
-        }
-    }
+    override fun onShareResult(text: String) = dispatch(GameAction.ShareResult(text))
 
-    override fun onShareResult(text: String) {
-        Timber.tag(TAG).d("onShareResult()")
-        viewModelScope.launch {
-            _gameEvents.emit(GameEvent.ShareResult(text))
-        }
-    }
-
-    override fun onUpgradeClick() {
-        viewModelScope.launch {
-            _gameEvents.emit(GameEvent.NavigateToPaywall)
-        }
-    }
-
-    override fun setPracticeMode(enabled: Boolean) {
-        (gameManager as? com.creative.aiquiz.feature.game.domain.manage.GameManagerImpl)?.isPracticeMode = enabled
-        Timber.tag(TAG).d("setPracticeMode: $enabled")
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        gameManager.stopTimer()
-        Timber.tag(TAG).d("onCleared()")
-    }
+    // endregion
 }

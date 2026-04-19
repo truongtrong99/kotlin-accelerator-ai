@@ -2,10 +2,8 @@ package com.creative.aiquiz.domain.usecase.auth
 
 import com.creative.aiquiz.data.service.auth.AuthService
 import com.creative.aiquiz.data.service.auth.AuthState
-import com.creative.aiquiz.data.service.subscription.SubscriptionService
 import com.creative.aiquiz.core.usecase.UseCase
 import com.creative.aiquiz.data.service.sync.SyncManager
-import timber.log.Timber
 
 class SignInWithEmailUseCase(
     private val authService: AuthService,

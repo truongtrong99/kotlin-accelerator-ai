@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.creative.aiquiz.BuildConfig
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import timber.log.Timber
 import java.util.Calendar

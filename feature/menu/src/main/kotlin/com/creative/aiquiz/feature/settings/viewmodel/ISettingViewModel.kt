@@ -15,7 +15,6 @@ interface ISettingViewModel {
     fun showTimePicker(hour: Int, minute: Int)
     fun dismissTimePicker()
     fun onNotificationTimeSelected(hour: Int, minute: Int)
-    fun restorePurchases()
     fun saveSettings()
     fun onNotificationPermissionResult(granted: Boolean)
 }

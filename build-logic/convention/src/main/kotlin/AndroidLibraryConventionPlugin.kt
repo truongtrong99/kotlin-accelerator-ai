@@ -18,6 +18,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.library")
+            pluginManager.apply(DetektConventionPlugin::class.java)
 
             extensions.configure<LibraryExtension> {
                 compileSdk = 36

@@ -1,10 +1,10 @@
 # AI Quiz - Codebase Summary
 
-**Last Updated**: March 28, 2026 | **Status**: Screen Transitions + Game History + Category Picker + Vietnamese i18n + Accessibility, 12 modules, 298 source files
-**Metrics**: 12 Gradle modules | 298 source files + 48 test files | ~17.8K LOC source + ~13K LOC tests
-**Architecture**: Modular MVVM + Clean Architecture with dynamic feature loading | **Pattern**: Dual FSM (GamePhase + UIOverlay)
-**Stack**: Kotlin 2.3.0 | Compose BOM 2026.01.00 | Koin 4.1.1 | Supabase 3.3.0 | Firebase BOM 34.8.0 | WorkManager 2.11.0 | AGP 9.0.0 | Gradle 8.13.2
-**Status**: Fully modularized with DI composition, cross-module navigation, email/password auth, charging sync, qualified coroutine scopes, convention plugins for Gradle, JaCoCo, Compose
+**Last Updated**: April 19, 2026 | **Status**: DRE-KT Migration + Paywall Feature + 7 Side Effect Handlers + Detekt, 12 modules, ~300 source files
+**Metrics**: 12 Gradle modules | ~300 source files + 48 test files | ~18K LOC source + ~13K LOC tests
+**Architecture**: Modular MVVM + Clean Architecture with DRE-KT pure reducer pattern | **Pattern**: GameStateMachine (pure reducer) + 7 SideEffectHandlers + Dual FSM
+**Stack**: Kotlin 2.3.0 | Compose BOM 2025.12.01 | Koin 4.1.1 | Supabase 3.2.6 | Firebase BOM 34.8.0 | DRE-KT (dev.drekt) | WorkManager 2.11.0 | AGP 9.0.0 | Gradle 8.13.2 | Detekt
+**Status**: Fully modularized DRE-KT architecture, cross-module navigation, email auth, charging sync, 7 handlers, convention plugins, Detekt static analysis, paywall feature
 
 ---
 
@@ -29,14 +29,19 @@ app/ (Entry point, bootstraps all modules)
 
 ### 1.2 Build Logic Module (:build-logic - convention plugins, ~303 LOC)
 
-**Responsibility**: Gradle convention plugins for shared build configuration across modules
+**Responsibility**: Gradle convention plugins for shared build configuration, Detekt static analysis integration
 
-| Component | Purpose |
-|-----------|---------|
-| **AndroidApplicationConventionPlugin** | Shared Android app config (SDK versions, compileSdk, minSdk) |
-| **AndroidComposeConventionPlugin** | Compose compiler configuration (metrics, strong skipping) |
-| **JacocoConventionPlugin** | JaCoCo coverage setup with AGP 9/Gradle 9 compatibility |
-| **KotlinAndroidProjectExtension** | Shared Kotlin compiler configuration across all Android modules |
+| Component | Purpose | LOC |
+|-----------|---------|-----|
+| **AndroidApplicationConventionPlugin** | Shared Android app config (SDK versions, compileSdk, minSdk) | 30 |
+| **AndroidComposeConventionPlugin** | Compose compiler configuration (metrics, strong skipping) | 25 |
+| **AndroidLibraryConventionPlugin** | Library config + auto-applies Detekt | 20 |
+| **AndroidFeatureConventionPlugin** | Feature module config + auto-applies Detekt | 20 |
+| **DetektConventionPlugin** (NEW) | Detekt static analysis (warning-only, ignores compose & complexity rules) | 57 |
+| **JacocoConventionPlugin** | JaCoCo coverage setup with AGP 9/Gradle 9 compatibility | 40 |
+| **KotlinAndroidProjectExtension** | Shared Kotlin compiler configuration across all Android modules | 35 |
+
+**Detekt Config**: `config/detekt/detekt.yml` (118 lines) + Compose rules plugin (`io.nlopez.compose.rules`). Auto-applied to all library & feature modules, warning-only enforcement.
 
 **Files**: `src/main/kotlin/convention/` with plugin registrations in `build.gradle.kts`
 
@@ -112,22 +117,24 @@ app/ (Entry point, bootstraps all modules)
 | **Leaderboard** | 2 | QzdsSkeletonRow (shimmer row), LeaderBoardProfile (Crossfade skeleton-in-frame) |
 | **Other** | 24+ | Modal, overlay, dialog, utility components |
 
-### 1.8 Feature Modules (feature/game|menu|settings|leaderboard)
+### 1.8 Feature Modules (feature/game|menu|paywall)
 
 Each feature module follows a consistent pattern with autonomous DI & navigation:
 
 | Feature | Files | Key Responsibility |
 |---------|-------|-------------------|
-| **game** | ~72 | Game orchestration, FSM (GamePhase + UIOverlay), AI assistant dialog, 10+ dialogs, category display, tests |
-| **menu** | ~40 | Quiz selection, Google OAuth + email auth, navigation hub, GameHistoryDialog, CategoryPickerDialog, BizData pattern (MenuBizData → contentState + dialogState), daily streak display, **Settings subpackage** (preferences, permissions, audio/notification toggles, app version display) |
-| **leaderboard** | 5 | Rankings display, profile cards |
+| **game** | ~72 | Game FSM (GameStateMachine pure reducer + 7 handlers), GamePhase + GameUiOverlay, AI assistant dialog, 10+ dialogs, category display, tests |
+| **menu** | ~55 | Quiz selection, Google OAuth + email auth, navigation hub, GameHistoryDialog, CategoryPickerDialog, **Settings subpackage** (preferences, permissions, audio toggles), **Leaderboard subpackage** (rankings display, profile cards) |
+| **paywall** | 6 | Premium subscription UI, PaywallViewModel, PaywallScreen, DI setup (NEW) |
 
 **Feature Module Pattern**:
 - `FeatureModuleInitializer`: Provides Koin modules for feature dependencies
 - `FeatureNavigationProvider`: Registers feature routes into AppNavHost
 - `Route` composables: Create ViewModels via `koinViewModel<T>()` (never as parameter)
-- `ViewModel` classes: StateFlow-based state management
+- `ViewModel` classes: StateFlow-based state management (or DreStoreViewModel for game)
 - `Screen` composables: Pure UI rendering (no business logic)
+
+**Note**: Settings and Leaderboard are subpackages within menu module, not separate dynamic features.
 
 ### 1.9 App Module (:app - 17 files, 950 LOC)
 
@@ -268,15 +275,25 @@ if (!session.isInitialized()) return  // Check instead of null
 | app/AppNavHost.kt | Route registry, feature integration | 80 |
 | app/di/AppModule.kt | ViewModel factories | 25 |
 
-### 4.3 Feature Game
+### 4.3 Feature Game (DRE-KT Architecture)
 
 | File | Purpose | LOC |
 |------|---------|-----|
-| feature/game/screen/GameRoute.kt | Integration layer | 80 |
-| feature/game/screen/GameScreen.kt | UI rendering | 120 |
-| feature/game/screen/GameViewModel.kt | State management | 150 |
-| feature/game/domain/manage/GameManagerImpl.kt | FSM orchestrator | 560 |
-| feature/game/domain/game/AnswerProcessor.kt | Answer validation | 119 |
+| feature/game/viewmodel/GameViewModel.kt | DreStoreViewModel dispatcher | 257 |
+| feature/game/domain/manage/GameStateMachine.kt | Pure reducer (Reducer trait) | 544 |
+| feature/game/domain/manage/GameAsyncOpExecutor.kt | Async operations executor | 85 |
+| feature/game/domain/manage/handler/TimerSideEffectHandler.kt | Timer side effects | 30 |
+| feature/game/domain/manage/handler/FeedbackSideEffectHandler.kt | Audio/haptics | 33 |
+| feature/game/domain/manage/handler/AnalyticsSideEffectHandler.kt | Event tracking | 15 |
+| feature/game/domain/manage/handler/NavigationSideEffectHandler.kt | Navigation events | 19 |
+| feature/game/domain/manage/handler/OverlaySideEffectHandler.kt | Overlay queue management | 40 |
+| feature/game/domain/manage/handler/GameStatsSideEffectHandler.kt | Game stats tracking | 33 |
+| feature/game/domain/manage/GameState.kt | DreState data class | 40 |
+| feature/game/domain/manage/GameAction.kt | DreAction sealed interface | 60 |
+| feature/game/domain/manage/GameSideEffect.kt | DreEffect sealed interface | 55 |
+| feature/game/domain/manage/GameAsyncOp.kt | DreAsyncOp sealed interface | 20 |
+| feature/game/screen/GameScreenMapper.kt | Dialog mapping | 291 |
+| feature/game/domain/util/AnswerProcessor.kt | Answer validation | 119 |
 | feature/game/dialog/GameDialog.kt | Sealed dialog interface | 50 |
 
 ---
@@ -285,31 +302,39 @@ if (!session.isInitialized()) return  // Check instead of null
 
 | Test File | Focus | Test Count |
 |-----------|-------|-----------|
-| GameManagerImplTest | FSM, lifelines, state | 85+ |
-| GameViewModelTest | ViewModel lifecycle, timer | 35+ |
+| GameStateMachineTest | Pure reducer logic, state transitions | 48+ |
+| GameViewModelTest | Dispatcher, async operations | 35+ |
+| AnalyticsSideEffectHandlerTest | Event tracking | 12+ |
+| FeedbackSideEffectHandlerTest | Audio/haptics | 14+ |
+| NavigationSideEffectHandlerTest | Navigation events | 10+ |
+| TimerSideEffectHandlerTest | Timer management | 16+ |
 | MenuViewModelTest | UI state, navigation | 42+ |
 | SyncManagerImplTest | Data sync, conflicts | 38+ |
 | UserProfileManagerImplTest | Level calc, XP, ranks | 28+ |
-| **Total** | Comprehensive coverage | **644** |
+| **Total** | Comprehensive coverage | **710+** |
+
+**Note**: GameManagerImplTest (1842 lines), GamePhaseTransitionsTest (618 lines), OverlayControllerTest (505 lines) deleted after DRE-KT migration. Replaced with GameStateMachineTest + handler-specific tests.
 
 ---
 
-## 6. Metrics (Mar 4, 2026)
+## 6. Metrics (Apr 19, 2026)
 
 | Metric | Value |
 |--------|-------|
-| **Gradle Modules** | 12 (build-logic, app, core, data, domain, theme, ui-components, feature/*, secrets) |
-| **Kotlin Files** | 298 source + 48 test files |
-| **Total LOC** | ~17.8K source + ~13K test |
-| **Feature Modules** | 4 (game, menu, settings, leaderboard) |
-| **Qzds Components** | 55+ (includes 15+ email auth components, 2 new dialog components) |
+| **Gradle Modules** | 12 (build-logic, app, core, data, domain, theme, ui-components, feature/game, feature/menu, feature/paywall, secrets) |
+| **Kotlin Files** | ~300 source + 48 test files |
+| **Total LOC** | ~18K source + ~13K test |
+| **Feature Modules** | 3 (game, menu, paywall) |
+| **Side Effect Handlers** | 7 (Timer, Feedback, Analytics, Navigation, Overlay, GameStats, AsyncOpExecutor) |
+| **Qzds Components** | 55+ (includes 15+ email auth components) |
 | **Test Files** | 48 files (710+ test methods) |
 | **Audio Files** | 10 production files (1.8 MB) |
 | **Haptic Feedback** | 3 files (HapticManager + VibratorHapticManager + HapticType) |
 | **WorkManager Tasks** | 2 (DailyQuizWorker + ChargingSyncWorker) |
-| **Localization** | 6 modules with Vietnamese (values-vi/strings.xml in app, data, domain, feature/game, feature/menu, ui-components) |
-| **Accessibility** | 30+ contentDescription attributes on AsyncImage components |
+| **Localization** | 6 modules with Vietnamese (values-vi/strings.xml) |
+| **Accessibility** | 30+ contentDescription attributes |
 | **Compile Target** | Android 36, Min SDK 26, JVM 17 |
+| **Static Analysis** | Detekt (118-line config, warning-only, Compose rules plugin) |
 
 ---
 

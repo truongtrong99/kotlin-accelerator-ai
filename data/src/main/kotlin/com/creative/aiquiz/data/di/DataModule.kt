@@ -107,7 +107,7 @@ val dataModule = module {
     single<LocalDataManager> { LocalDataStoreManagerImpl(androidApplication(),get()) }
 
     single<GameHistoryRepository> { LocalGameHistoryRepository(androidApplication()) }
-    single<QuestionRepository> { MockQuestionRepository(get()) }
+    single<QuestionRepository> { MockQuestionRepository() }
     single<DailyChallengeRepository> { LocalDailyChallengeRepository(androidApplication(), get(), get()) }
     single<AchievementRepository> { LocalAchievementRepository(androidApplication()) }
     single<TextContentRepository> { LocalTextContentRepositoryImpl(get()) }

@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew test --tests "*.GameManagerImplTest"  # Run single test class
 ./gradlew :data:compileDebugKotlin   # Verify data module compiles (no google-services.json needed)
 ./gradlew clean assembleDebug        # Clean rebuild
+./gradlew detekt                     # Run static analysis (warning-only, never fails build)
 ```
 
 ## Coverage Commands
@@ -30,17 +31,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture Overview
 
-**Stack**: Kotlin 2.3.0, Compose BOM 2025.12.01, Koin 4.1.1, Supabase 3.2.6, Firebase BOM 34.8.0
-**Pattern**: Modular MVVM + Clean Architecture, 100% Compose UI
+**Stack**: Kotlin 2.3.0, Compose BOM 2025.12.01, Koin 4.1.1, Supabase 3.2.6, Firebase BOM 34.8.0, dre-kt (dev.drekt)
+**Pattern**: Modular MVVM + Clean Architecture + DRE-KT pure reducer, 100% Compose UI
 **SDK**: Min 26, Target/Compile 36, JVM 17
 
 ### Module Dependency Graph
 
 ```
 :app (entry point, WorkManager, navigation host)
-  ├── :feature:game      (dynamic) — FSM, lifelines, game dialogs
-  ├── :feature:menu      (dynamic) — auth flows, quiz selection, settings
-  ├── :feature:leaderboard (dynamic) — rankings
+  ├── :feature:game      (dynamic) — DRE-KT FSM, GameStateMachine + 7 handlers, lifelines, dialogs
+  ├── :feature:menu      (dynamic) — auth flows, quiz selection, settings + leaderboard subpackages
+  ├── :feature:paywall   (dynamic) — premium subscription UI (NEW)
   ├── :domain            — use cases, managers (game, user, auth)
   ├── :data              — repositories, Supabase/Firebase/DataStore services
   ├── :core              — QzDispatchers, UseCase bases, FeatureRegistry, ScopeQualifier
@@ -51,48 +52,62 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Feature modules are `com.android.dynamic-feature` plugins that depend on `:app`. Each implements `FeatureModuleInitializer` to register its Koin module and `FeatureNavigationProvider` to register routes. Discovery happens in `App.kt` via `FeatureRegistry`.
 
-### Dual FSM (Game State Machine)
+### DRE-KT State Management (Game Feature)
 
-Game state is split into two orthogonal sealed classes in `feature/game/`:
+GameViewModel extends `DreStoreViewModel<GameState, GameAction, GameSideEffect, GameAsyncOp>` (dre-kt library):
 
-- **`GamePhase`** (6 states): `NotStarted → Loaded → Playing → Answered(selectedAnswer, isCorrect, revealState) → GameOver(finalAmount) | Victory(totalAmount)`
-- **`UIOverlay`** (8 states): `None | MoneyLadder | ConfirmWalkAway | ConfirmExitGame | WatchAdPrompt | Explanation | AudiencePollResults | AIAssistantHint`
+- **`GameStateMachine`** (pure reducer): Implements `Reducer` trait, 19 action handlers, no I/O, deterministic, fully testable
+- **`GamePhase`** (5 states): `NotStarted → Playing → Answered(selectedAnswer, isCorrect, revealState) → GameOver(finalAmount) | Victory(totalAmount)` (Loaded removed)
+- **`GameUiOverlay`** (8 states): `None | MoneyLadder | ConfirmWalkAway | ConfirmExitGame | Explanation | AudiencePollResults | AIAssistantHint | GameEnded` (WatchAdPrompt removed)
+- **7 Side Effect Handlers**: TimerSideEffectHandler, FeedbackSideEffectHandler, AnalyticsSideEffectHandler, NavigationSideEffectHandler, OverlaySideEffectHandler, GameStatsSideEffectHandler, GameAsyncOpExecutor
+- **`ReduceResult<State, Effect, AsyncOp>`**: New type replacing old Pair<State, List<Effect>>
 
-`GameScreenMapper.kt` maps these to `GameDialog` sealed interface for rendering.
+`GameScreenMapper.kt` maps (GamePhase, GameUiOverlay) to `GameDialog` sealed interface for rendering.
 
 ### Critical Patterns
 
-1. **Route Pattern**: Route composable creates ViewModel inside via `koinViewModel()`, never as parameter. Route connects NavController → ViewModel → Screen.
+1. **DRE-KT Pure Reducer**: GameStateMachine (no I/O, no async) → ReduceResult → 7 handlers process effects in parallel. Reducer is deterministic, fully testable. GameViewModel thin dispatcher (257 LOC).
 
-2. **UseCase Pattern**: Two abstract bases in `:core`:
+2. **Async Operations**: GameAsyncOp sealed interface (LoadGame, ProcessAnswer, RequestLifelines) executed by GameAsyncOpExecutor, separate from side effect handlers.
+
+3. **Side Effect Handlers**: Each implements `SideEffectHandler<E>`, single concern, filters irrelevant effects. Example: TimerSideEffectHandler manages countdown, FeedbackSideEffectHandler plays audio/haptics.
+
+4. **Route Pattern**: Route composable creates ViewModel inside via `koinViewModel()`, never as parameter. Route connects NavController → ViewModel → Screen.
+
+5. **UseCase Pattern**: Two abstract bases in `:core`:
    - `UseCase<Input, Output>` — `suspend operator fun invoke(input): Output`
    - `FlowUseCase<Input, Output>` — `operator fun invoke(input): Flow<Output>`
    Use cases wrap single service calls. For `Result<T>` returns, use real UseCase instances backed by mocked services (see Testing section).
 
-3. **ScopeQualifier**: Koin qualifier enum distinguishing `SINGLETON` (app-wide, survives recreation) vs `FACTORY` (caller-owned) CoroutineScope injection.
+6. **ScopeQualifier**: Koin qualifier enum distinguishing `SINGLETON` (app-wide, survives recreation) vs `FACTORY` (caller-owned) CoroutineScope injection.
 
-4. **QzDispatchers**: Interface abstracting `io`/`main` dispatchers. Inject everywhere, never use `Dispatchers.IO` directly. Tests use `TestDispatchers(testScheduler)`.
+7. **QzDispatchers**: Interface abstracting `io`/`main` dispatchers. Inject everywhere, never use `Dispatchers.IO` directly. Tests use `TestDispatchers(testScheduler)`.
 
-5. **Non-nullable Session**: `CurrentGameSession.empty()` instead of nullable. Check `session.isInitialized()` before use.
+8. **Non-nullable Session**: `CurrentGameSession.empty()` instead of nullable. Check `session.isInitialized()` before use.
 
-6. **Two-Phase Game Init**: `loadNewGame()` (MenuViewModel) → navigate → `startGame()` (GameRoute LaunchedEffect). Timer starts on phase 2.
+9. **Two-Phase Game Init**: `loadNewGame()` (MenuViewModel) → navigate → `startGame()` (GameRoute LaunchedEffect). Timer starts on phase 2.
 
-7. **FeatureModuleInitializer**: Each dynamic feature module implements this interface to provide its Koin module. Registered via `FeatureRegistry` at app startup.
+10. **FeatureModuleInitializer**: Each dynamic feature module implements this interface to provide its Koin module. Registered via `FeatureRegistry` at app startup.
 
 ### Key Files
 
-| Purpose | Location |
-|---------|----------|
-| Game FSM orchestration | `feature/game/.../domain/manage/GameManagerImpl.kt` |
-| Game state types | `feature/game/.../domain/manage/GamePhase.kt`, `UIOverlay.kt` |
-| Dialog mapper | `feature/game/.../screen/GameScreenMapper.kt` |
-| Session model | `feature/game/.../domain/manage/CurrentGameSession.kt` |
-| Auth service interface | `data/.../service/auth/AuthService.kt` |
-| Auth error mapping | `domain/.../usecase/auth/AuthErrorMapper.kt` |
-| DI modules | `core/.../di/CoreModule.kt`, `data/.../di/DataModule.kt`, `domain/.../di/DomainModule.kt`, feature `*FeatureModule.kt` |
-| Feature discovery | `core/.../di/FeatureRegistry.kt`, `FeatureModuleInitializer.kt` |
-| Entry point | `app/.../LauncherActivity.kt` + `App.kt` |
-| Navigation | `app/.../navigation/AppNavHost.kt`, `NavRoutes.kt` |
+| Purpose | Location | LOC |
+|---------|----------|-----|
+| Pure reducer (DRE-KT) | `feature/game/.../domain/manage/GameStateMachine.kt` | 544 |
+| Game ViewModel | `feature/game/.../viewmodel/GameViewModel.kt` | 257 |
+| Async op executor | `feature/game/.../domain/manage/GameAsyncOpExecutor.kt` | 85 |
+| Side effect handlers (7) | `feature/game/.../domain/manage/handler/*.kt` | 30-40 each |
+| Game state types | `feature/game/.../domain/manage/GamePhase.kt`, `GameUiOverlay.kt`, `GameState.kt` | 5-40 each |
+| Game actions | `feature/game/.../domain/manage/GameAction.kt` | 60 |
+| Game effects | `feature/game/.../domain/manage/GameSideEffect.kt` | 55 |
+| Dialog mapper | `feature/game/.../screen/GameScreenMapper.kt` | 291 |
+| Session model | `feature/game/.../domain/manage/CurrentGameSession.kt` | 30 |
+| Auth service interface | `data/.../service/auth/AuthService.kt` | 15 |
+| Auth error mapping | `domain/.../usecase/auth/AuthErrorMapper.kt` | 40 |
+| DI modules | `core/.../di/CoreModule.kt`, `data/.../di/DataModule.kt`, `domain/.../di/DomainModule.kt`, feature `*FeatureModule.kt` | 20-60 each |
+| Feature discovery | `core/.../di/FeatureRegistry.kt`, `FeatureModuleInitializer.kt` | 50, 3 |
+| Entry point | `app/.../LauncherActivity.kt` + `App.kt` | 40, 30 |
+| Navigation | `app/.../navigation/AppNavHost.kt`, `NavRoutes.kt` | 80, 15 |
 
 ## Unit Testing
 

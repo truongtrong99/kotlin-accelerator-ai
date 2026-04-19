@@ -10,9 +10,9 @@ import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
 import com.creative.aiquiz.feature.settings.dialog.TimePickerDialogUiState
 import com.creative.aiquiz.feature.settings.screen.SettingItem
+import com.creative.aiquiz.feature.settings.SettingType
 import com.creative.aiquiz.feature.settings.viewmodel.SettingUiEvent
 import com.creative.aiquiz.feature.settings.viewmodel.SettingViewModel
-import com.creative.aiquiz.feature.settings.SettingType
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -71,14 +71,6 @@ class SettingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private val mockSubscriptionManager: com.creative.aiquiz.domain.manage.subscription.SubscriptionManager = mockk(relaxed = true) {
-        every { isPremium } returns kotlinx.coroutines.flow.MutableStateFlow(false)
-    }
-
-    private val mockPremiumGateConfig: com.creative.aiquiz.core.config.PremiumGateConfig = mockk {
-        every { isEnabled } returns true  // Default: gate enabled for legacy tests
-    }
-
     private fun createViewModel(): SettingViewModel {
         return SettingViewModel(
             audioManager = mockAudioManager,
@@ -86,9 +78,6 @@ class SettingViewModelTest {
             localDataManager = mockLocalDataManager,
             notificationScheduler = mockNotificationScheduler,
             notificationPermissionChecker = mockNotificationPermissionChecker,
-            subscriptionManager = mockSubscriptionManager,
-            restorePurchasesUseCase = mockk(relaxed = true),
-            premiumGateConfig = mockPremiumGateConfig,
             context = mockContext,
         )
     }
@@ -112,44 +101,6 @@ class SettingViewModelTest {
 
     // endregion
 
-    // region Premium Gate Tests
-
-    @Test
-    fun `subscription items hidden when premium gate disabled`() = runTest {
-        every { mockPremiumGateConfig.isEnabled } returns false
-        val viewModel = createViewModel()
-        viewModel.settingUiState.test {
-            awaitItem() // initial empty
-            val state = awaitItem()
-            val hasSubscriptionStatus = state.listSettingItems.any {
-                it is SettingItem.SettingItemActionUiState && it.settingType == SettingType.SUBSCRIPTION_STATUS
-            }
-            val hasRestore = state.listSettingItems.any {
-                it is SettingItem.SettingItemActionUiState && it.settingType == SettingType.RESTORE_PURCHASES
-            }
-            assertFalse(hasSubscriptionStatus)
-            assertFalse(hasRestore)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `subscription items visible when premium gate enabled`() = runTest {
-        every { mockPremiumGateConfig.isEnabled } returns true
-        val viewModel = createViewModel()
-        viewModel.settingUiState.test {
-            awaitItem() // initial empty
-            val state = awaitItem()
-            val hasSubscriptionStatus = state.listSettingItems.any {
-                it is SettingItem.SettingItemActionUiState && it.settingType == SettingType.SUBSCRIPTION_STATUS
-            }
-            assertTrue(hasSubscriptionStatus)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    // endregion
-
     // region settingUiState Tests
 
     @Test
@@ -158,7 +109,7 @@ class SettingViewModelTest {
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(6, state.listSettingItems.size) // 4 switches + 2 subscription actions
+            assertEquals(4, state.listSettingItems.size) // 4 switches
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -202,7 +153,7 @@ class SettingViewModelTest {
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(7, state.listSettingItems.size) // 4 switches + 1 time picker + 2 subscription actions
+            assertEquals(5, state.listSettingItems.size) // 4 switches + 1 time picker
             val timePickerItem = state.listSettingItems.filterIsInstance<SettingItem.SettingItemTimePickerUiState>()
             assertEquals(1, timePickerItem.size)
             cancelAndIgnoreRemainingEvents()
@@ -219,7 +170,7 @@ class SettingViewModelTest {
         viewModel.settingUiState.test {
             awaitItem() // initial empty
             val state = awaitItem()
-            assertEquals(6, state.listSettingItems.size) // 4 switches + 2 subscription actions (no time picker)
+            assertEquals(4, state.listSettingItems.size) // 4 switches (no time picker)
             val timePickerItems = state.listSettingItems.filterIsInstance<SettingItem.SettingItemTimePickerUiState>()
             assertTrue(timePickerItems.isEmpty())
             cancelAndIgnoreRemainingEvents()

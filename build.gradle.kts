@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.dynamic.feature) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 // JaCoCo aggregation for combined coverage report

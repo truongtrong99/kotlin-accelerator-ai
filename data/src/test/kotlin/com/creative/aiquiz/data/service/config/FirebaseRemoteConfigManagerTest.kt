@@ -24,6 +24,7 @@ class FirebaseRemoteConfigManagerTest {
     private val dispatchers = object : QzDispatchers {
         override val io: CoroutineDispatcher = testDispatcher
         override val main: CoroutineDispatcher = testDispatcher
+            override val mainImmediate: CoroutineDispatcher = testDispatcher
     }
     private val json = Json { ignoreUnknownKeys = true }
     private val testScope = CoroutineScope(SupervisorJob() + testDispatcher)

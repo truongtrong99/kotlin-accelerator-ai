@@ -34,11 +34,10 @@ fun GameRoute(
     modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit,
     onNavigateToPaywall: () -> Unit = {},
-    isPractice: Boolean = false,
-    isDailyChallenge: Boolean = false,
 ) {
     val gameViewModel: IGameViewModel = koinViewModel<GameViewModel>()
     val uiState by gameViewModel.gameScreenUiState.collectAsStateWithLifecycle()
+    val dialogState by gameViewModel.dialogState.collectAsStateWithLifecycle()
     val timerUiState by gameViewModel.timerUiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val hazeState = rememberHazeState()
@@ -58,12 +57,7 @@ fun GameRoute(
     }
 
     LaunchedEffect(Unit) {
-        gameViewModel.setPracticeMode(isPractice)
-        if (isDailyChallenge) {
-            gameViewModel.startDailyChallenge()
-        } else {
-            gameViewModel.startNewGame()
-        }
+        gameViewModel.startNewGame()
         gameViewModel.gameEvents.collect { event ->
             when (event) {
                 is GameEvent.ShowMessageDebug -> {
@@ -99,7 +93,7 @@ fun GameRoute(
         )
 
         GameDialogHost(
-            dialog = uiState.dialog,
+            dialog = dialogState,
             hazeState = hazeState,
             listener = gameViewModel
         )

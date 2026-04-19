@@ -3,7 +3,7 @@ package com.creative.aiquiz.feature.game.domain.manage
 import com.creative.aiquiz.data.repo.question.QuestionDifficulty
 import com.creative.aiquiz.data.repo.question.QuestionExplanation
 import com.creative.aiquiz.data.repo.question.QuizData
-import com.creative.aiquiz.feature.game.domain.util.GameConfig
+import com.creative.aiquiz.data.QuizGameConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,36 +17,12 @@ class AnswerProcessorTest {
 
     // region Setup
     private lateinit var sut: AnswerProcessor
-    private lateinit var mockConfig: GameConfig
     private lateinit var mockQuestion: QuizData
+    private val moneyLadder = QuizGameConfig.MONEY_LADDER
 
     @Before
     fun setup() {
-        // Create a test money ladder with 15 levels
-        val testMoneyLadder = listOf(
-            MoneyLadderLevel(1, 100L, false, QuestionDifficulty.EASY),
-            MoneyLadderLevel(2, 200L, false, QuestionDifficulty.EASY),
-            MoneyLadderLevel(3, 300L, false, QuestionDifficulty.EASY),
-            MoneyLadderLevel(4, 500L, false, QuestionDifficulty.EASY),
-            MoneyLadderLevel(5, 1000L, true, QuestionDifficulty.EASY), // Safe haven
-            MoneyLadderLevel(6, 2000L, false, QuestionDifficulty.MEDIUM),
-            MoneyLadderLevel(7, 4000L, false, QuestionDifficulty.MEDIUM),
-            MoneyLadderLevel(8, 8000L, false, QuestionDifficulty.MEDIUM),
-            MoneyLadderLevel(9, 16000L, false, QuestionDifficulty.MEDIUM),
-            MoneyLadderLevel(10, 32000L, true, QuestionDifficulty.MEDIUM), // Safe haven
-            MoneyLadderLevel(11, 64000L, false, QuestionDifficulty.HARD),
-            MoneyLadderLevel(12, 125000L, false, QuestionDifficulty.HARD),
-            MoneyLadderLevel(13, 250000L, false, QuestionDifficulty.HARD),
-            MoneyLadderLevel(14, 500000L, false, QuestionDifficulty.HARD),
-            MoneyLadderLevel(15, 1000000L, false, QuestionDifficulty.HARD)
-        )
-
-        mockConfig = GameConfig(
-            totalQuestions = 15,
-            moneyLadder = testMoneyLadder
-        )
-
-        sut = AnswerProcessor(mockConfig)
+        sut = AnswerProcessor()
 
         mockQuestion = QuizData(
             id = 1,
@@ -71,7 +47,7 @@ class AnswerProcessorTest {
     fun `processAnswer when correct answer on regular level then returns correct result with money earned`() {
         // Given
         val answer = "4"
-        val questionIndex = 0 // First level: 100L, not safe haven
+        val questionIndex = 0 // First level, not safe haven
         val currentGuaranteed = 0L
 
         // When
@@ -80,7 +56,7 @@ class AnswerProcessorTest {
         // Then
         assertTrue(result.isCorrect)
         assertFalse(result.isTimeout)
-        assertEquals(100L, result.newMoneyEarned)
+        assertEquals(moneyLadder[0].amount, result.newMoneyEarned)
         assertEquals(0L, result.newGuaranteedAmount) // Not safe haven, so stays 0
         assertFalse(result.isSafeHaven)
     }
@@ -89,17 +65,18 @@ class AnswerProcessorTest {
     fun `processAnswer when correct answer on safe haven level then updates guaranteed amount`() {
         // Given
         val answer = "4"
-        val questionIndex = 4 // Level 5: 1000L, IS safe haven
+        val safeHavenIndex = moneyLadder.indexOfFirst { it.isSafeHaven }
+        val safeHavenLevel = moneyLadder[safeHavenIndex]
         val currentGuaranteed = 0L
 
         // When
-        val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
+        val result = sut.processAnswer(answer, mockQuestion, safeHavenIndex, currentGuaranteed)
 
         // Then
         assertTrue(result.isCorrect)
         assertFalse(result.isTimeout)
-        assertEquals(1000L, result.newMoneyEarned)
-        assertEquals(1000L, result.newGuaranteedAmount) // Safe haven updates guaranteed
+        assertEquals(safeHavenLevel.amount, result.newMoneyEarned)
+        assertEquals(safeHavenLevel.amount, result.newGuaranteedAmount)
         assertTrue(result.isSafeHaven)
     }
 
@@ -107,17 +84,18 @@ class AnswerProcessorTest {
     fun `processAnswer when correct answer on second safe haven then updates guaranteed amount`() {
         // Given
         val answer = "4"
-        val questionIndex = 9 // Level 10: 32000L, IS safe haven
-        val currentGuaranteed = 1000L // Previous safe haven
+        val safeHavens = moneyLadder.withIndex().filter { it.value.isSafeHaven }
+        val secondSafeHaven = safeHavens[1]
+        val firstSafeHavenAmount = safeHavens[0].value.amount
 
         // When
-        val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
+        val result = sut.processAnswer(answer, mockQuestion, secondSafeHaven.index, firstSafeHavenAmount)
 
         // Then
         assertTrue(result.isCorrect)
         assertFalse(result.isTimeout)
-        assertEquals(32000L, result.newMoneyEarned)
-        assertEquals(32000L, result.newGuaranteedAmount) // New safe haven amount
+        assertEquals(secondSafeHaven.value.amount, result.newMoneyEarned)
+        assertEquals(secondSafeHaven.value.amount, result.newGuaranteedAmount)
         assertTrue(result.isSafeHaven)
     }
 
@@ -125,17 +103,18 @@ class AnswerProcessorTest {
     fun `processAnswer when correct answer between safe havens then keeps previous guaranteed`() {
         // Given
         val answer = "4"
-        val questionIndex = 6 // Level 7: 4000L, not safe haven
-        val currentGuaranteed = 1000L // From level 5 safe haven
+        val firstSafeHavenIndex = moneyLadder.indexOfFirst { it.isSafeHaven }
+        val betweenIndex = firstSafeHavenIndex + 1 // Level after first safe haven
+        val firstSafeHavenAmount = moneyLadder[firstSafeHavenIndex].amount
 
         // When
-        val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
+        val result = sut.processAnswer(answer, mockQuestion, betweenIndex, firstSafeHavenAmount)
 
         // Then
         assertTrue(result.isCorrect)
         assertFalse(result.isTimeout)
-        assertEquals(4000L, result.newMoneyEarned)
-        assertEquals(1000L, result.newGuaranteedAmount) // Stays at previous safe haven
+        assertEquals(moneyLadder[betweenIndex].amount, result.newMoneyEarned)
+        assertEquals(firstSafeHavenAmount, result.newGuaranteedAmount) // Stays at previous safe haven
         assertFalse(result.isSafeHaven)
     }
 
@@ -165,8 +144,9 @@ class AnswerProcessorTest {
     fun `processAnswer when wrong answer after safe haven then keeps guaranteed amount`() {
         // Given
         val answer = "3" // Wrong answer
-        val questionIndex = 6 // After safe haven
-        val currentGuaranteed = 1000L
+        val firstSafeHavenIndex = moneyLadder.indexOfFirst { it.isSafeHaven }
+        val questionIndex = firstSafeHavenIndex + 1
+        val currentGuaranteed = moneyLadder[firstSafeHavenIndex].amount
 
         // When
         val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
@@ -175,7 +155,7 @@ class AnswerProcessorTest {
         assertFalse(result.isCorrect)
         assertFalse(result.isTimeout)
         assertEquals(0L, result.newMoneyEarned)
-        assertEquals(1000L, result.newGuaranteedAmount) // Keeps guaranteed
+        assertEquals(currentGuaranteed, result.newGuaranteedAmount) // Keeps guaranteed
         assertFalse(result.isSafeHaven)
     }
 
@@ -205,8 +185,9 @@ class AnswerProcessorTest {
     fun `processAnswer when timeout with guaranteed amount then keeps guaranteed`() {
         // Given
         val answer = AnswerProcessor.TIMEOUT_ANSWER
-        val questionIndex = 6
-        val currentGuaranteed = 1000L
+        val firstSafeHavenIndex = moneyLadder.indexOfFirst { it.isSafeHaven }
+        val questionIndex = firstSafeHavenIndex + 1
+        val currentGuaranteed = moneyLadder[firstSafeHavenIndex].amount
 
         // When
         val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
@@ -215,7 +196,7 @@ class AnswerProcessorTest {
         assertFalse(result.isCorrect)
         assertTrue(result.isTimeout)
         assertEquals(0L, result.newMoneyEarned)
-        assertEquals(1000L, result.newGuaranteedAmount)
+        assertEquals(currentGuaranteed, result.newGuaranteedAmount)
         assertFalse(result.isSafeHaven)
     }
 
@@ -228,7 +209,7 @@ class AnswerProcessorTest {
         // Given
         val answer = "4" // Correct answer
         val questionIndex = 99 // Invalid index
-        val currentGuaranteed = 1000L
+        val currentGuaranteed = moneyLadder.first { it.isSafeHaven }.amount
 
         // When
         val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
@@ -237,7 +218,7 @@ class AnswerProcessorTest {
         assertFalse(result.isCorrect) // Returns incorrect despite correct answer
         assertFalse(result.isTimeout)
         assertEquals(0L, result.newMoneyEarned)
-        assertEquals(1000L, result.newGuaranteedAmount) // Keeps current guaranteed
+        assertEquals(currentGuaranteed, result.newGuaranteedAmount) // Keeps current guaranteed
         assertFalse(result.isSafeHaven)
     }
 
@@ -263,18 +244,25 @@ class AnswerProcessorTest {
     fun `processAnswer when last question correct then returns max amount`() {
         // Given
         val answer = "4"
-        val questionIndex = 14 // Last question: 1000000L
-        val currentGuaranteed = 32000L
+        val lastIndex = moneyLadder.lastIndex
+        val lastLevel = moneyLadder[lastIndex]
+        val secondSafeHavenAmount = moneyLadder.filter { it.isSafeHaven }[1].amount
 
         // When
-        val result = sut.processAnswer(answer, mockQuestion, questionIndex, currentGuaranteed)
+        val result = sut.processAnswer(answer, mockQuestion, lastIndex, secondSafeHavenAmount)
 
         // Then
         assertTrue(result.isCorrect)
         assertFalse(result.isTimeout)
-        assertEquals(1000000L, result.newMoneyEarned)
-        assertEquals(32000L, result.newGuaranteedAmount) // Last level not safe haven
-        assertFalse(result.isSafeHaven)
+        assertEquals(lastLevel.amount, result.newMoneyEarned)
+        // Last level is safe haven in DEFAULT_LADDER, so guaranteed updates
+        if (lastLevel.isSafeHaven) {
+            assertEquals(lastLevel.amount, result.newGuaranteedAmount)
+            assertTrue(result.isSafeHaven)
+        } else {
+            assertEquals(secondSafeHavenAmount, result.newGuaranteedAmount)
+            assertFalse(result.isSafeHaven)
+        }
     }
 
     @Test
@@ -379,67 +367,5 @@ class AnswerProcessorTest {
     }
 
     // endregion
-
-    // region canWatchAdToContinue Tests
-
-    @Test
-    fun `canWatchAdToContinue when count greater than zero then returns true`() {
-        // Given
-        val watchAdCount = 1
-
-        // When
-        val result = sut.canWatchAdToContinue(watchAdCount)
-
-        // Then
-        assertTrue(result)
-    }
-
-    @Test
-    fun `canWatchAdToContinue when count is multiple then returns true`() {
-        // Given
-        val watchAdCount = 3
-
-        // When
-        val result = sut.canWatchAdToContinue(watchAdCount)
-
-        // Then
-        assertTrue(result)
-    }
-
-    @Test
-    fun `canWatchAdToContinue when count is zero then returns false`() {
-        // Given
-        val watchAdCount = 0
-
-        // When
-        val result = sut.canWatchAdToContinue(watchAdCount)
-
-        // Then
-        assertFalse(result)
-    }
-
-    @Test
-    fun `canWatchAdToContinue when count is negative then returns false`() {
-        // Given
-        val watchAdCount = -1
-
-        // When
-        val result = sut.canWatchAdToContinue(watchAdCount)
-
-        // Then
-        assertFalse(result)
-    }
-
-    @Test
-    fun `canWatchAdToContinue when count is large number then returns true`() {
-        // Given
-        val watchAdCount = 999
-
-        // When
-        val result = sut.canWatchAdToContinue(watchAdCount)
-
-        // Then
-        assertTrue(result)
-    }
 
 }

@@ -44,7 +44,6 @@ internal fun SettingsCard(
     uiState: SettingScreenUiState,
     onSettingToggle: (SettingItem.SettingItemSwitchUiState) -> Unit = {},
     onTimePickerClick: (SettingItem.SettingItemTimePickerUiState) -> Unit = {},
-    onActionClick: (SettingItem.SettingItemActionUiState) -> Unit = {},
     onSaveSettings: () -> Unit = {}
 ) {
     Box(Modifier.padding(QzdsPrimitiveSpacing.Sm)) {
@@ -166,14 +165,6 @@ internal fun SettingsCard(
                                 }
                             }
 
-                            is SettingItem.SettingItemActionUiState -> {
-                                SettingItemAction(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = QzdsPrimitiveSpacing.Xs),
-                                    item
-                                ) { onActionClick(item) }
-                            }
                         }
                     }
 

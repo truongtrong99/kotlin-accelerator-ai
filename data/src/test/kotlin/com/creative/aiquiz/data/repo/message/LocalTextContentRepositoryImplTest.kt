@@ -1,7 +1,6 @@
 package com.creative.aiquiz.data.repo.message
 
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
-import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +26,7 @@ class LocalTextContentRepositoryImplTest {
         mockDispatchers = object : QzDispatchers {
             override val io: CoroutineDispatcher = testDispatcher
             override val main: CoroutineDispatcher = testDispatcher
+            override val mainImmediate: CoroutineDispatcher = testDispatcher
         }
 
         sut = LocalTextContentRepositoryImpl(mockDispatchers)

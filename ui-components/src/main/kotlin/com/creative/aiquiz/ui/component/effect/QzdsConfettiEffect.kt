@@ -19,34 +19,6 @@ import com.creative.aiquiz.theme.QzdsPrimitiveMotion
 import kotlinx.coroutines.isActive
 import kotlin.random.Random
 
-@Immutable
-data class QzdsConfettiConfig(
-    val particleCount: Int = 50,
-    val colors: List<Color> = listOf(
-        QzdsPrimitiveColors.Red400,     // Pink/Red confetti
-        QzdsPrimitiveColors.Blue300,    // Blue confetti
-        QzdsPrimitiveColors.Green,      // Green confetti
-        QzdsPrimitiveColors.Orange,     // Orange confetti
-        QzdsPrimitiveColors.Purple400,  // Purple confetti
-        QzdsPrimitiveColors.Yellow300,  // Yellow confetti
-    ),
-    val durationMs: Int = QzdsPrimitiveMotion.VERY_SLOW,
-)
-
-private class Particle(
-    var x: Float,
-    var y: Float,
-    val velocityX: Float,
-    val velocityY: Float,
-    val color: Color,
-    var rotation: Float,
-    val rotationSpeed: Float,
-    val size: Float,
-    var alive: Boolean = true,
-)
-
-private fun randomFloat(min: Float, max: Float) = Random.nextFloat() * (max - min) + min
-
 @Composable
 fun QzdsConfettiOverlay(
     trigger: Int,
@@ -119,3 +91,31 @@ fun QzdsConfettiOverlay(
         }
     }
 }
+
+@Immutable
+data class QzdsConfettiConfig(
+    val particleCount: Int = 50,
+    val colors: List<Color> = listOf(
+        QzdsPrimitiveColors.Red400,     // Pink/Red confetti
+        QzdsPrimitiveColors.Blue300,    // Blue confetti
+        QzdsPrimitiveColors.Green,      // Green confetti
+        QzdsPrimitiveColors.Orange,     // Orange confetti
+        QzdsPrimitiveColors.Purple400,  // Purple confetti
+        QzdsPrimitiveColors.Yellow300,  // Yellow confetti
+    ),
+    val durationMs: Int = QzdsPrimitiveMotion.VERY_SLOW,
+)
+
+private class Particle(
+    var x: Float,
+    var y: Float,
+    val velocityX: Float,
+    val velocityY: Float,
+    val color: Color,
+    var rotation: Float,
+    val rotationSpeed: Float,
+    val size: Float,
+    var alive: Boolean = true,
+)
+
+private fun randomFloat(min: Float, max: Float) = Random.nextFloat() * (max - min) + min
