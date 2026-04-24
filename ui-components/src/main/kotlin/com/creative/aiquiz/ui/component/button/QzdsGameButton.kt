@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -67,8 +65,8 @@ fun QzdsGameButton(
 ) {
     var rippleTrigger by remember { mutableIntStateOf(0) }
 
-    Box(
-        modifier
+    Row(
+        modifier = modifier
             .dropShadow(
                 shape = QzdsPrimitiveShape.Full,
                 shadow = Shadow(
@@ -101,11 +99,9 @@ fun QzdsGameButton(
                 rippleTrigger++
                 onClick()
             }
-    ) {
-        Box(
-            Modifier.fillMaxWidth().wrapContentHeight()
-                .background(
-                    brush = object : ShaderBrush() {
+            .background(
+                brush = remember {
+                    object : ShaderBrush() {
                         override fun createShader(size: Size): Shader {
                             val biggerDimension = maxOf(size.height, size.width)
                             return RadialGradientShader(
@@ -115,41 +111,37 @@ fun QzdsGameButton(
                                 colorStops = listOf(0f, 0.95f)
                             )
                         }
-                    },
-                )
-        ) {
-            Row(
-                modifier = Modifier.align(Alignment.Center).fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                if (uiState.text.isNotEmpty()) {
-                    Text(uiState.text, style = QzdsTheme.typography.subtitle2.copy(
-                        shadow = if (uiState.textGlow) {
-                            androidx.compose.ui.graphics.Shadow(
-                                blurRadius = 8F, color = QzdsPrimitiveColors.White
-                            )
-                        } else null
-                    ), color = QzdsPrimitiveColors.White)
-                }
-                val iconModifier = if (uiState.animateIcon) {
-                    val infiniteTransition = rememberInfiniteTransition(label = "iconSpin")
-                    val rotation by infiniteTransition.animateFloat(
-                        initialValue = 0f,
-                        targetValue = 360f,
-                        animationSpec = infiniteRepeatable(tween(8000, easing = LinearEasing)),
-                        label = "iconRotation",
+                    }
+                },
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        if (uiState.text.isNotEmpty()) {
+            Text(uiState.text, style = QzdsTheme.typography.subtitle2.copy(
+                shadow = if (uiState.textGlow) {
+                    androidx.compose.ui.graphics.Shadow(
+                        blurRadius = 8F, color = QzdsPrimitiveColors.White
                     )
-                    Modifier.size(QzdsPrimitiveIconSize.Md).graphicsLayer { rotationZ = rotation }
-                } else {
-                    Modifier.size(QzdsPrimitiveIconSize.Md)
-                }
-                if (uiState.iconUrl?.isNotEmpty() == true) {
-                    AsyncImage(uiState.iconUrl, null, iconModifier)
-                } else if (uiState.iconRes != null) {
-                    AsyncImage(uiState.iconRes, null, iconModifier)
-                }
-            }
+                } else null
+            ), color = QzdsPrimitiveColors.White)
+        }
+        val iconModifier = if (uiState.animateIcon) {
+            val infiniteTransition = rememberInfiniteTransition(label = "iconSpin")
+            val rotation by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(tween(8000, easing = LinearEasing)),
+                label = "iconRotation",
+            )
+            Modifier.size(QzdsPrimitiveIconSize.Md).graphicsLayer { rotationZ = rotation }
+        } else {
+            Modifier.size(QzdsPrimitiveIconSize.Md)
+        }
+        if (uiState.iconUrl?.isNotEmpty() == true) {
+            AsyncImage(uiState.iconUrl, null, iconModifier)
+        } else if (uiState.iconRes != null) {
+            AsyncImage(uiState.iconRes, null, iconModifier)
         }
     }
 }

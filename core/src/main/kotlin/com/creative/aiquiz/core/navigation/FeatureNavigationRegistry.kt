@@ -22,6 +22,7 @@ interface FeatureNavigationProvider {
 
 object FeatureNavigationRegistry {
 
+    // R8: When adding entries, also add -keep rules in app/proguard-rules.pro
     private val KNOWN_NAVIGATION_PROVIDERS = listOf(
         "com.creative.aiquiz.feature.game.navigation.GameNavigationProvider",
         "com.creative.aiquiz.feature.menu.navigation.MenuNavigationProvider",

@@ -13,23 +13,20 @@ Check if Figma MCP is available by looking for tools matching `mcp__figma__*` pa
 
 ## Setup (If Not Configured)
 
-User needs to add Figma MCP to project `.mcp.json`:
-
+### Option A: Figma Official MCP (Recommended — Remote Server)
 ```json
 {
   "mcpServers": {
     "figma": {
-      "command": "npx",
-      "args": ["-y", "@anthropic-ai/figma-mcp-server"],
-      "env": {
-        "FIGMA_ACCESS_TOKEN": "<personal-access-token>"
-      }
+      "type": "url",
+      "url": "https://mcp.figma.com/mcp"
     }
   }
 }
 ```
+Handles auth via OAuth2 — browser prompt on first use.
 
-Or the Cursor/Framelink Figma MCP variant:
+### Option B: Framelink Community MCP (Local)
 ```json
 {
   "mcpServers": {
@@ -40,8 +37,25 @@ Or the Cursor/Framelink Figma MCP variant:
   }
 }
 ```
-
 Personal access token: Figma → Settings → Personal access tokens → Generate.
+
+## Available Tools (Official Figma MCP)
+
+| Tool | Purpose |
+|------|---------|
+| `get_design_context` | Extract design info (colors, typography, layout) for code generation |
+| `get_variable_defs` | Retrieve design tokens: colors, typography, spacing variables |
+| `get_metadata` | Layer tree with IDs, names, positions, sizes (XML format) |
+| `get_screenshot` | Capture visual snapshot of a selection or frame |
+| `search_design_system` | Search connected design libraries for components & tokens |
+| `get_code_connect_map` | Map Figma nodes to code components |
+| `get_code_connect_suggestions` | Auto-detect component-to-code relationships |
+| `create_design_system_rules` | Generate rule files for design system context |
+
+Remote-only tools (require `mcp.figma.com`):
+- `generate_figma_design` — Convert web pages to Figma designs
+- `use_figma` — General-purpose create/edit Figma objects
+- `create_new_file` — Create blank Design or FigJam file
 
 ## Live Mode Workflow
 
@@ -52,22 +66,17 @@ Ask user for Figma file URL. Extract file key from URL:
 
 ### Step 2: Fetch Design Data
 
-Use available Figma MCP tools to:
-1. **Get file styles** — colors, text styles, effects
-2. **Get local variables** — design tokens if using Figma Variables
-3. **Get component details** — for component-level tokens
-
-Common MCP tool patterns:
-- `mcp__figma__get_file` — full file data
-- `mcp__figma__get_file_styles` — published styles
-- `mcp__figma__get_local_variables` — Figma Variables (tokens)
-- `mcp__figma__get_file_components` — component list
+Use Figma MCP tools to extract token data:
+1. **`get_variable_defs`** — design tokens (colors, spacing, typography) if using Figma Variables
+2. **`get_design_context`** — layout info, component structure, styles
+3. **`get_metadata`** — layer tree for frame structure and screen discovery
+4. **`get_screenshot`** — visual reference for analysis
 
 ### Step 3: Map to Token Architecture
 
 | Figma Concept | Token Layer | Kotlin Pattern |
 |--------------|-------------|----------------|
-| Color variables/styles | Primitive | `object {Prefix}PrimitiveColors` |
+| Color variables | Primitive | `object {Prefix}PrimitiveColors` |
 | Spacing variables | Primitive | `object {Prefix}PrimitiveSpacing` |
 | Border radius variables | Primitive | `object {Prefix}PrimitiveShape` |
 | Color aliases (semantic names) | Semantic | `data class {Prefix}ColorTokens` |
@@ -76,7 +85,7 @@ Common MCP tool patterns:
 
 ### Step 4: Generate Kotlin Files
 
-Build a config JSON from mapped data:
+Build config JSON from mapped data:
 ```json
 {
   "prefix": "Qzds",
@@ -84,7 +93,6 @@ Build a config JSON from mapped data:
   "tokens": [...]
 }
 ```
-
 Feed to: `scripts/generate-kotlin-tokens.py --config <json> --output ./generated/`
 
 ## Figma Variable Mapping
@@ -115,7 +123,7 @@ Figma mode "Dark": semantic/background = {primitives.gray.900}
 
 If no MCP, user exports via:
 1. **Tokens Studio plugin**: Export → JSON (W3C DTCG format)
-2. **Figma Variables**: Dev mode → Copy variables as JSON
+2. **Figma Dev Mode**: Copy variables as JSON
 3. **Manual**: Copy hex values from Figma inspect panel
 
 Then use:
@@ -125,3 +133,12 @@ python3 scripts/parse-figma-tokens.py --input exported.json \
 ```
 
 See `references/input-sources.md` for format details.
+
+## Screen Discovery via Figma
+
+To list screens for selection (Mode 9):
+1. `get_metadata(fileKey)` → parse top-level frames
+2. Each top-level frame = one screen candidate
+3. Pass to `references/screen-selection-workflow.md` for user selection
+4. For advanced layout translation: load `references/figma-advanced-layout-mapping.md`
+5. For icon/image handling: load `references/asset-icon-pipeline.md`

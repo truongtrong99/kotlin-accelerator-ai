@@ -1,22 +1,22 @@
 # Celebration Recipes
 
-All specs from `com.creative.aiquiz.ui.component.effect.motion.QzdsMotionPresets`.
-Use Phase 1 Qzds effects directly — do not re-implement their logic.
+`{MP}` = detected MotionPresets, `{PM}` = detected PrimitiveMotion, `{P}` = component prefix, `{p}` = lowercase prefix.
+Use existing effects directly — do not re-implement their logic.
 
 ---
 
 ## 1. Confetti Burst
 **Use when:** game victory, correct final answer, achievement unlocked.
-Uses `QzdsConfettiOverlay` from Phase 1.
+Check if project has a ConfettiOverlay composable.
 
 ```kotlin
 Box(modifier = Modifier.fillMaxSize()) {
     GameContent()
-    QzdsConfettiOverlay(
-        trigger = victoryTrigger,     // increment to fire
-        config = QzdsConfettiConfig(
+    {P}ConfettiOverlay(
+        trigger = victoryTrigger,
+        config = {P}ConfettiConfig(
             particleCount = 80,
-            durationMs = QzdsPrimitiveMotion.VerySlow,  // 1200ms
+            durationMs = {PM}.VERY_SLOW,
         ),
     )
 }
@@ -34,7 +34,7 @@ LaunchedEffect(isVictory) {
     if (isVictory) {
         scale.animateTo(
             targetValue = 1f,
-            animationSpec = QzdsMotionPresets.VictoryBounce,
+            animationSpec = {MP}.VictoryBounce,
         )
     }
 }
@@ -52,21 +52,21 @@ VictoryPanel(
 
 ## 3. Scale Pop + Haptic
 **Use when:** correct answer tap, lifeline activated, bonus points earned.
-Combines `Animatable` scale with `rememberQzdsHaptics()` from Phase 1.
+Check if project has a haptics controller composable.
 
 ```kotlin
-val haptics = rememberQzdsHaptics()
+val haptics = rememberHaptics()  // detect actual function name from codebase
 val scale = remember { Animatable(1f) }
 
 LaunchedEffect(isCorrect) {
     if (isCorrect) {
         haptics.success()
-        scale.animateTo(1.25f, animationSpec = QzdsMotionPresets.Snappy)
-        scale.animateTo(1f, animationSpec = QzdsMotionPresets.Gentle)
+        scale.animateTo(1.25f, animationSpec = {MP}.Snappy)
+        scale.animateTo(1f, animationSpec = {MP}.Gentle)
     }
 }
 
-AnswerButton(
+Button(
     modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 )
 ```
@@ -74,8 +74,8 @@ AnswerButton(
 ---
 
 ## 4. Glitch Celebration (cyberpunk variant)
-**Use when:** unexpected win, high-tension correct answer, dramatic reveal moment.
-Uses `QzdsGlitchEffect` from Phase 1.
+**Use when:** unexpected win, high-tension moment, dramatic reveal.
+Check if project has a GlitchEffect modifier.
 
 ```kotlin
 var glitchTrigger by remember { mutableIntStateOf(0) }
@@ -86,12 +86,11 @@ LaunchedEffect(isVictory) {
 
 Text(
     text = "CORRECT!",
-    style = QzdsTheme.typography.displayLarge,
-    modifier = Modifier.qzdsGlitchEffect(
+    modifier = Modifier.{p}GlitchEffect(
         trigger = glitchTrigger,
-        config = QzdsGlitchConfig(
+        config = {P}GlitchConfig(
             slices = 25,
-            durationMillis = QzdsPrimitiveMotion.Slow,  // 500ms
+            durationMillis = {PM}.SLOW,
         ),
     ),
 )
@@ -110,9 +109,9 @@ var confettiTrigger by remember { mutableIntStateOf(0) }
 LaunchedEffect(isVictory) {
     if (isVictory) {
         showBanner = true
-        delay(QzdsPrimitiveMotion.Medium.toLong())  // 200ms
+        delay({PM}.MEDIUM.toLong())
         showScore = true
-        delay(QzdsPrimitiveMotion.Long.toLong())    // 300ms
+        delay({PM}.LONG.toLong())
         confettiTrigger++
     }
 }

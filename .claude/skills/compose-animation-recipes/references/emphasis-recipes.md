@@ -1,21 +1,20 @@
 # Emphasis Recipes
 
-All specs from `com.creative.aiquiz.ui.component.effect.motion.QzdsMotionPresets`.
-Use Phase 1 Qzds effects directly — do not re-implement their logic.
+`{MP}` = detected MotionPresets, `{P}` = component prefix, `{p}` = lowercase prefix.
+Use existing effects directly — do not re-implement their logic.
 
 ---
 
 ## 1. Shake for Errors
 **Use when:** wrong answer selected, form validation fails, invalid input.
-Uses `QzdsShakeEffect` from Phase 1.
 
 ```kotlin
 var shakeTrigger by remember { mutableIntStateOf(0) }
 
-AnswerButton(
-    modifier = Modifier.qzdsShake(
+Button(
+    modifier = Modifier.{p}Shake(
         trigger = shakeTrigger,
-        config = QzdsShakeConfig(intensity = 8.dp),  // default spec = WrongAnswerShake
+        config = {P}ShakeConfig(intensity = 8.dp),
     ),
     onClick = {
         if (isWrong) shakeTrigger++
@@ -26,14 +25,13 @@ AnswerButton(
 ---
 
 ## 2. Pulse for Attention
-**Use when:** active lifeline needs highlighting, timer is low, call-to-action needs emphasis.
-Uses `QzdsPulseEffect` from Phase 1.
+**Use when:** element needs highlighting, timer is low, call-to-action needs emphasis.
 
 ```kotlin
-LifelineButton(
-    modifier = Modifier.qzdsPulse(
-        enabled = isTimerLow,   // stops automatically when false
-        config = QzdsPulseConfig(
+ActionButton(
+    modifier = Modifier.{p}Pulse(
+        enabled = isTimerLow,
+        config = {P}PulseConfig(
             scaleRange = 0.06f,
             alphaRange = 0.25f,
         ),
@@ -45,15 +43,14 @@ LifelineButton(
 
 ## 3. Spotlight Highlight
 **Use when:** tutorial step focuses on a UI element, hint system draws eye to an option.
-Uses `QzdsSpotlightEffect` from Phase 1.
 
 ```kotlin
 Box(
     modifier = Modifier
         .fillMaxSize()
-        .qzdsSpotlight(
+        .{p}Spotlight(
             radius = 80.dp,
-            enabled = isTutorialActive,  // false = full dim overlay
+            enabled = isTutorialActive,
         )
 ) {
     ScreenContent()
@@ -64,7 +61,6 @@ Box(
 
 ## 4. Shimmer for Loading
 **Use when:** content is loading, skeleton placeholder, async data pending.
-Uses `QzdsShimmerEffect` from Phase 1.
 
 ```kotlin
 Box(
@@ -72,8 +68,7 @@ Box(
         .fillMaxWidth()
         .height(56.dp)
         .clip(RoundedCornerShape(12.dp))
-        .background(QzdsTheme.colorScheme.surfaceVariant)
-        .qzdsShimmer(enabled = isLoading)
+        .{p}Shimmer(enabled = isLoading)
 )
 ```
 
@@ -84,8 +79,8 @@ Box(
 
 ```kotlin
 val flashColor by animateColorAsState(
-    targetValue = if (isCorrect) QzdsTheme.colorScheme.correct else Color.Transparent,
-    animationSpec = QzdsMotionPresets.Smooth,
+    targetValue = if (isCorrect) successColor else Color.Transparent,
+    animationSpec = {MP}.Smooth,
     label = "feedbackFlash",
 )
 
@@ -107,8 +102,8 @@ val scale = remember { Animatable(1f) }
 
 LaunchedEffect(popTrigger) {
     if (popTrigger > 0) {
-        scale.animateTo(1.2f, animationSpec = QzdsMotionPresets.Snappy)
-        scale.animateTo(1f, animationSpec = QzdsMotionPresets.Gentle)
+        scale.animateTo(1.2f, animationSpec = {MP}.Snappy)
+        scale.animateTo(1f, animationSpec = {MP}.Gentle)
     }
 }
 

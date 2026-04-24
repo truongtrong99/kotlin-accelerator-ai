@@ -76,77 +76,53 @@ fun NotificationTimePickerDialog(
         Box(
             Modifier
                 .fillMaxSize()
-                .hazeEffect(hazeState, style = defaultHazeStyle),
+                .hazeEffect(hazeState, style = defaultHazeStyle)
+                .wrapContentHeight()
+                .padding(QzdsPrimitiveSpacing.Md)
+                .background(brush = outerGradientBrush, shape = QzdsPrimitiveShape.Lg)
+                .border(QzdsPrimitiveSpacing.Xxxs, brush = outerBorderBrush, QzdsPrimitiveShape.Lg)
+                .padding(QzdsPrimitiveSpacing.Md)
+                .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+                .border(QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.2F), QzdsPrimitiveShape.Lg),
             contentAlignment = Alignment.Center
         ) {
-            Box(
+            TimePickerHeader(Modifier.align(Alignment.TopCenter))
+
+            Column(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .padding(QzdsPrimitiveSpacing.Md)
+                    .padding(top = QzdsPrimitiveSpacing.Xxl)
+                    .padding(top = QzdsPrimitiveSpacing.Md)
+                    .padding(horizontal = QzdsPrimitiveSpacing.Md)
+                    .padding(bottom = QzdsPrimitiveSpacing.Sm),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
+                TimePickerWheels(
+                    currentHour = currentHour,
+                    currentMinute = currentMinute,
+                    onHourChanged = onHourChanged,
+                    onMinuteChanged = onMinuteChanged
+                )
+
+                Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
+
+                QzdsGameButton(
                     Modifier
                         .fillMaxWidth()
-                        .wrapContentHeight()
-                        .background(brush = outerGradientBrush, shape = QzdsPrimitiveShape.Lg)
-                        .border(QzdsPrimitiveSpacing.Xxxs, brush = outerBorderBrush, QzdsPrimitiveShape.Lg)
-                        .padding(QzdsPrimitiveSpacing.Md)
+                        .height(QzdsPrimitiveIconSize.Xxl),
+                    QzdsGameButtonUiState(text = stringResource(R.string.confirm), color = QzdsTheme.colors.primary, textGlow = true)
                 ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .background(
-                                color = QzdsPrimitiveColors.White,
-                                shape = QzdsPrimitiveShape.Lg
-                            )
-                            .border(
-                                QzdsPrimitiveSpacing.Xxxs,
-                                QzdsPrimitiveColors.White.copy(alpha = 0.2F),
-                                QzdsPrimitiveShape.Lg
-                            )
-                    ) {
-                        TimePickerHeader(Modifier.align(Alignment.TopCenter))
-
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .wrapContentHeight()
-                                .padding(top = QzdsPrimitiveSpacing.Xxl)
-                                .padding(top = QzdsPrimitiveSpacing.Md)
-                                .padding(horizontal = QzdsPrimitiveSpacing.Md)
-                                .padding(bottom = QzdsPrimitiveSpacing.Sm),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            TimePickerWheels(
-                                currentHour = currentHour,
-                                currentMinute = currentMinute,
-                                onHourChanged = onHourChanged,
-                                onMinuteChanged = onMinuteChanged
-                            )
-
-                            Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
-
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(text = stringResource(R.string.confirm), color = QzdsTheme.colors.primary, textGlow = true)
-                            ) {
-                                onConfirm(selectedHour, selectedMinute)
-                            }
-                            Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
-                            QzdsGameButton(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(QzdsPrimitiveIconSize.Xxl),
-                                QzdsGameButtonUiState(text = stringResource(R.string.cancel), color = QzdsPrimitiveColors.Red500)
-                            ) {
-                                onDismiss()
-                            }
-                        }
-                    }
+                    onConfirm(selectedHour, selectedMinute)
+                }
+                Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
+                QzdsGameButton(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(QzdsPrimitiveIconSize.Xxl),
+                    QzdsGameButtonUiState(text = stringResource(R.string.cancel), color = QzdsPrimitiveColors.Red500)
+                ) {
+                    onDismiss()
                 }
             }
         }

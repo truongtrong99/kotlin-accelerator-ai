@@ -50,10 +50,7 @@ android {
     }
 
     buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
+        // R8 consumer rules provided via consumer-rules.pro (wired by convention plugin)
     }
 }
 

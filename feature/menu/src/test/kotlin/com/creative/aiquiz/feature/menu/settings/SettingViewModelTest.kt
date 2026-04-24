@@ -73,6 +73,7 @@ class SettingViewModelTest {
 
     private fun createViewModel(): SettingViewModel {
         return SettingViewModel(
+            reducer = com.creative.aiquiz.feature.settings.viewmodel.SettingReducer(),
             audioManager = mockAudioManager,
             hapticManager = mockHapticManager,
             localDataManager = mockLocalDataManager,
@@ -238,6 +239,8 @@ class SettingViewModelTest {
         every { mockLocalDataManager.userSetting } returns flowOf(defaultSetting)
 
         val viewModel = createViewModel()
+        advanceUntilIdle() // let init process SettingsDataChanged (sets hasNotificationPermission)
+
         val notifItem = SettingItem.SettingItemSwitchUiState(
             iconRes = 0, text = "Notifications", isEnabled = false, settingType = SettingType.NOTIFICATIONS
         )
@@ -302,13 +305,18 @@ class SettingViewModelTest {
     }
 
     @Test
-    fun `showTimePicker updates state to visible with given time`() {
+    fun `showTimePicker updates state to visible with given time`() = runTest {
         val viewModel = createViewModel()
-        viewModel.showTimePicker(14, 30)
-        val state = viewModel.timePickerDialogState.value
-        assertTrue(state.visible)
-        assertEquals(14, state.hour)
-        assertEquals(30, state.minute)
+        viewModel.timePickerDialogState.test {
+            awaitItem() // initial (not visible)
+            viewModel.showTimePicker(14, 30)
+            advanceUntilIdle()
+            val state = awaitItem()
+            assertTrue(state.visible)
+            assertEquals(14, state.hour)
+            assertEquals(30, state.minute)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
@@ -385,14 +393,11 @@ class SettingViewModelTest {
     // region saveSettings Tests
 
     @Test
-    fun `saveSettings emits snackbar and NavigateBack events`() = runTest {
+    fun `saveSettings emits NavigateBack event`() = runTest {
         val viewModel = createViewModel()
         viewModel.uiEvents.test {
             viewModel.saveSettings()
             advanceUntilIdle()
-            val snackBar = awaitItem()
-            assertTrue(snackBar is SettingUiEvent.ShowSnackBar)
-            assertEquals("Test String", (snackBar as SettingUiEvent.ShowSnackBar).message)
             assertEquals(SettingUiEvent.NavigateBack, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -415,16 +420,10 @@ class SettingViewModelTest {
     }
 
     @Test
-    fun `onNotificationPermissionResult denied then persists false and emits snackbar`() = runTest {
+    fun `onNotificationPermissionResult denied then persists false`() = runTest {
         val viewModel = createViewModel()
-        viewModel.uiEvents.test {
-            viewModel.onNotificationPermissionResult(granted = false)
-            advanceUntilIdle()
-            val event = awaitItem()
-            assertTrue(event is SettingUiEvent.ShowSnackBar)
-            assertEquals("Test String", (event as SettingUiEvent.ShowSnackBar).message)
-            cancelAndIgnoreRemainingEvents()
-        }
+        viewModel.onNotificationPermissionResult(granted = false)
+        advanceUntilIdle()
         coVerify { mockLocalDataManager.saveUserSetting(match { !it.notificationEnabled }) }
     }
 

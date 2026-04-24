@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -76,59 +75,62 @@ internal fun LeaderboardPopupContent(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier.fillMaxSize().clickable(onClick = onDismiss)) {
-        AnimatedContent(
-            targetState = uiState,
-            modifier = Modifier.align(Alignment.Center).fillMaxSize().safeContentPadding().padding(vertical = QzdsTheme.spacing.touchTargetMin).clickable { },
-            transitionSpec = {
-                fadeIn(tween(QzdsPrimitiveMotion.LONG)) togetherWith fadeOut(tween(QzdsPrimitiveMotion.LONG))
-            },
-            contentKey = { it::class },
-            label = "leaderboard_popup_state"
-        ) { state ->
-            when (state) {
-                is LeaderboardUiState.Empty -> {
-                    LeaderBoardFrame(Modifier.fillMaxSize()) {
-                        Text(
-                            text = stringResource(R.string.leaderboard_empty),
-                            modifier = Modifier.align(Alignment.Center),
-                            style = QzdsTheme.typography.subtitle1,
-                            color = QzdsPrimitiveColors.White
-                        )
-                    }
+    AnimatedContent(
+        targetState = uiState,
+        modifier = modifier
+            .fillMaxSize()
+            .clickable(onClick = onDismiss)
+            .safeContentPadding()
+            .padding(vertical = QzdsTheme.spacing.touchTargetMin)
+            .clickable { },
+        transitionSpec = {
+            fadeIn(tween(QzdsPrimitiveMotion.LONG)) togetherWith fadeOut(tween(QzdsPrimitiveMotion.LONG))
+        },
+        contentKey = { it::class },
+        label = "leaderboard_popup_state"
+    ) { state ->
+        when (state) {
+            is LeaderboardUiState.Empty -> {
+                LeaderBoardFrame(Modifier.fillMaxSize()) {
+                    Text(
+                        text = stringResource(R.string.leaderboard_empty),
+                        modifier = Modifier.align(Alignment.Center),
+                        style = QzdsTheme.typography.subtitle1,
+                        color = QzdsPrimitiveColors.White
+                    )
                 }
+            }
 
-                is LeaderboardUiState.Error -> {
-                    LeaderBoardFrame(Modifier.fillMaxSize()) {
-                        Column(
-                            modifier = Modifier.align(Alignment.Center),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
-                        ) {
-                            Text(
-                                text = state.message,
-                                style = QzdsTheme.typography.subtitle1,
-                                color = QzdsPrimitiveColors.White,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Lg)
+            is LeaderboardUiState.Error -> {
+                LeaderBoardFrame(Modifier.fillMaxSize()) {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
+                    ) {
+                        Text(
+                            text = state.message,
+                            style = QzdsTheme.typography.subtitle1,
+                            color = QzdsPrimitiveColors.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Lg)
+                        )
+                        Button(
+                            onClick = onRetry,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = QzdsPrimitiveColors.White.copy(alpha = 0.15f),
+                                contentColor = QzdsPrimitiveColors.White
                             )
-                            Button(
-                                onClick = onRetry,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = QzdsPrimitiveColors.White.copy(alpha = 0.15f),
-                                    contentColor = QzdsPrimitiveColors.White
-                                )
-                            ) {
-                                Text(stringResource(R.string.retry))
-                            }
+                        ) {
+                            Text(stringResource(R.string.retry))
                         }
                     }
                 }
+            }
 
-                is LeaderboardUiState.Success -> {
-                    PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
-                        LeaderBoardList(Modifier.fillMaxSize(), state.leaderboard)
-                    }
+            is LeaderboardUiState.Success -> {
+                PullToRefreshBox(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+                    LeaderBoardList(Modifier.fillMaxSize(), state.leaderboard)
                 }
             }
         }

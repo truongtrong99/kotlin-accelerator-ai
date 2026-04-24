@@ -2,205 +2,213 @@ package com.creative.aiquiz.feature.settings.viewmodel
 
 import android.annotation.SuppressLint
 import android.content.Context
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.creative.aiquiz.core.R
 import com.creative.aiquiz.data.local.LocalDataManager
 import com.creative.aiquiz.data.repo.audio.AudioManager
 import com.creative.aiquiz.data.repo.haptic.HapticManager
 import com.creative.aiquiz.domain.notification.NotificationPermissionChecker
 import com.creative.aiquiz.domain.notification.NotificationScheduler
-import com.creative.aiquiz.core.R
 import com.creative.aiquiz.feature.settings.SettingType
 import com.creative.aiquiz.feature.settings.dialog.TimePickerDialogUiState
 import com.creative.aiquiz.feature.settings.screen.SettingItem
 import com.creative.aiquiz.feature.settings.screen.SettingScreenUiState
+import dev.drekt.android.DreStoreViewModel
+import dev.drekt.core.SideEffectHandler
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @SuppressLint("StaticFieldLeak")
 class SettingViewModel(
+    reducer: SettingReducer,
     private val audioManager: AudioManager,
     private val hapticManager: HapticManager,
     private val localDataManager: LocalDataManager,
     private val notificationScheduler: NotificationScheduler,
     private val notificationPermissionChecker: NotificationPermissionChecker,
-    private val context: Context
-) : ViewModel(), ISettingViewModel {
+    private val context: Context,
+) : DreStoreViewModel<SettingState, SettingAction, SettingEffect, SettingAsyncOp>(
+    reducer = reducer,
+), ISettingViewModel {
 
-    // ============================================================
-    // State Flows
-    // ============================================================
+    // region ViewModel-owned state (not part of DRE state)
 
-    override val settingUiState: StateFlow<SettingScreenUiState> = localDataManager.userSetting
-        .map { setting ->
-        val notificationsEnabled = setting.notificationEnabled && notificationPermissionChecker.hasPermission()
-        buildList {
+    private val _uiEvents = MutableSharedFlow<SettingUiEvent>()
+    override val uiEvents: SharedFlow<SettingUiEvent> = _uiEvents.asSharedFlow()
+
+    // endregion
+
+    // region DreStoreViewModel overrides
+
+    override val initialState: SettingState = SettingState()
+
+    override val sideEffectHandlers: List<SideEffectHandler<SettingEffect>> = listOf(
+        SettingUiEffectHandler(_uiEvents),
+    )
+
+    // endregion
+
+    // region External flow observation
+
+    init {
+        viewModelScope.launch {
+            localDataManager.userSetting.collect { setting ->
+                dispatch(
+                    SettingAction.SettingsDataChanged(
+                        soundEnabled = setting.soundEnabled,
+                        musicEnabled = setting.musicEnabled,
+                        hapticEnabled = setting.hapticEnabled,
+                        notificationEnabled = setting.notificationEnabled,
+                        hasNotificationPermission = notificationPermissionChecker.hasPermission(),
+                        notificationHour = setting.notificationHour,
+                        notificationMinute = setting.notificationMinute,
+                    )
+                )
+            }
+        }
+        loadAppVersion()
+    }
+
+    private fun loadAppVersion() {
+        val version = try {
+            context.packageManager.getPackageInfo(context.packageName, 0)?.versionName ?: "1.0"
+        } catch (_: Exception) {
+            "1.0"
+        }
+        dispatch(SettingAction.AppVersionLoaded(version))
+    }
+
+    // endregion
+
+    // region Derived UI states
+
+    override val settingUiState: StateFlow<SettingScreenUiState> = state.map { s ->
+        val items = buildList {
             add(
                 SettingItem.SettingItemSwitchUiState(
-                    R.drawable.ic_speaker,
-                    context.getString(R.string.sound), setting.soundEnabled, SettingType.SOUND
+                    R.drawable.ic_speaker, context.getString(R.string.sound),
+                    s.soundEnabled, SettingType.SOUND
                 )
             )
             add(
                 SettingItem.SettingItemSwitchUiState(
-                    R.drawable.ic_music,
-                    context.getString(R.string.music), setting.musicEnabled, SettingType.MUSIC
+                    R.drawable.ic_music, context.getString(R.string.music),
+                    s.musicEnabled, SettingType.MUSIC
                 )
             )
             add(
                 SettingItem.SettingItemSwitchUiState(
-                    R.drawable.ic_vibration,
-                    context.getString(R.string.haptic), setting.hapticEnabled, SettingType.HAPTIC
+                    R.drawable.ic_vibration, context.getString(R.string.haptic),
+                    s.hapticEnabled, SettingType.HAPTIC
                 )
             )
             add(
                 SettingItem.SettingItemSwitchUiState(
                     R.drawable.ic_bell_notification, context.getString(R.string.notifications),
-                    notificationsEnabled,
-                    SettingType.NOTIFICATIONS
+                    s.effectiveNotificationEnabled, SettingType.NOTIFICATIONS
                 )
             )
-            if (notificationsEnabled) {
+            if (s.effectiveNotificationEnabled) {
                 add(
                     SettingItem.SettingItemTimePickerUiState(
                         R.drawable.ic_filter, context.getString(R.string.notification_time),
-                        setting.notificationHour, setting.notificationMinute,
-                        SettingType.NOTIFICATIONS
+                        s.notificationHour, s.notificationMinute, SettingType.NOTIFICATIONS
                     )
                 )
             }
         }
-    }.map { items ->
-        val packageInfo = try {
-            context.packageManager.getPackageInfo(context.packageName, 0)
-        } catch (_: Exception) {
-            null
-        }
-        val versionName = packageInfo?.versionName ?: "1.0"
         SettingScreenUiState(
             listSettingItems = items.toImmutableList(),
-            appVersion = versionName
+            appVersion = s.appVersion,
         )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
+    }.distinctUntilChanged().stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000),
         SettingScreenUiState(listSettingItems = persistentListOf())
     )
 
-    private val _uiEvents = MutableSharedFlow<SettingUiEvent>()
-    override val uiEvents: SharedFlow<SettingUiEvent> = _uiEvents.asSharedFlow()
+    override val timePickerDialogState: StateFlow<TimePickerDialogUiState> = state.map { s ->
+        TimePickerDialogUiState(visible = s.timePickerVisible, hour = s.timePickerHour, minute = s.timePickerMinute)
+    }.distinctUntilChanged().stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000),
+        TimePickerDialogUiState()
+    )
 
-    private val _timePickerDialogState = MutableStateFlow(TimePickerDialogUiState())
-    override val timePickerDialogState: StateFlow<TimePickerDialogUiState> = _timePickerDialogState.asStateFlow()
+    // endregion
 
-    // ============================================================
-    // Actions
-    // ============================================================
+    // region Async operations
+
+    override suspend fun executeAsyncOp(op: SettingAsyncOp, stateSnapshot: SettingState) {
+        Timber.d("executeAsyncOp: %s", op::class.simpleName)
+        when (op) {
+            is SettingAsyncOp.PersistSoundSetting -> audioManager.setSoundEnabled(op.enabled)
+            is SettingAsyncOp.PersistMusicSetting -> audioManager.setMusicEnabled(op.enabled)
+            is SettingAsyncOp.PersistHapticSetting -> hapticManager.setHapticEnabled(op.enabled)
+            is SettingAsyncOp.PersistNotificationSetting -> persistNotification(op.enabled)
+            is SettingAsyncOp.ScheduleNotification -> {
+                notificationScheduler.scheduleDaily(op.hour, op.minute)
+                persistNotification(true)
+                Timber.d("Notification scheduled at %02d:%02d", op.hour, op.minute)
+            }
+            is SettingAsyncOp.CancelNotification -> {
+                notificationScheduler.cancel()
+                persistNotification(false)
+            }
+            is SettingAsyncOp.PersistNotificationTime -> {
+                val current = localDataManager.userSetting.first()
+                localDataManager.saveUserSetting(
+                    current.copy(notificationHour = op.hour, notificationMinute = op.minute)
+                )
+                if (current.notificationEnabled && notificationPermissionChecker.hasPermission()) {
+                    notificationScheduler.scheduleDaily(op.hour, op.minute)
+                }
+                Timber.d("Notification time updated to %02d:%02d", op.hour, op.minute)
+            }
+        }
+    }
+
+    private suspend fun persistNotification(enabled: Boolean) {
+        val current = localDataManager.userSetting.first()
+        localDataManager.saveUserSetting(current.copy(notificationEnabled = enabled))
+    }
+
+    // endregion
+
+    // region Public dispatch methods
 
     override fun toggleSetting(item: SettingItem.SettingItemSwitchUiState) {
-        viewModelScope.launch {
-            val newValue = !item.isEnabled
-            updateSettingItem(item.settingType, newValue)
-        }
+        dispatch(SettingAction.ToggleSetting(item.settingType, item.isEnabled))
     }
 
     override fun showTimePicker(hour: Int, minute: Int) {
-        _timePickerDialogState.update { TimePickerDialogUiState(visible = true, hour = hour, minute = minute) }
+        dispatch(SettingAction.ShowTimePicker(hour, minute))
     }
 
     override fun dismissTimePicker() {
-        _timePickerDialogState.update { it.copy(visible = false) }
+        dispatch(SettingAction.DismissTimePicker)
     }
 
     override fun onNotificationTimeSelected(hour: Int, minute: Int) {
-        dismissTimePicker()
-        viewModelScope.launch {
-            val current = localDataManager.userSetting.first()
-            localDataManager.saveUserSetting(
-                current.copy(notificationHour = hour, notificationMinute = minute)
-            )
-            if (current.notificationEnabled && notificationPermissionChecker.hasPermission()) {
-                notificationScheduler.scheduleDaily(hour, minute)
-            }
-            Timber.d("Notification time updated to %02d:%02d", hour, minute)
-        }
-    }
-
-    private suspend fun updateSettingItem(type: SettingType, isEnabled: Boolean) {
-        when (type) {
-            SettingType.SOUND -> audioManager.setSoundEnabled(isEnabled)
-            SettingType.MUSIC -> audioManager.setMusicEnabled(isEnabled)
-            SettingType.HAPTIC -> hapticManager.setHapticEnabled(isEnabled)
-            SettingType.NOTIFICATIONS -> {
-                if (isEnabled) {
-                    // Check permission before enabling notifications
-                    if (notificationPermissionChecker.hasPermission()) {
-                        val current = localDataManager.userSetting.first()
-                        notificationScheduler.scheduleDaily(current.notificationHour, current.notificationMinute)
-                        persistNotificationSetting(true)
-                        Timber.d("Notification scheduled - permission already granted")
-                    } else {
-                        viewModelScope.launch {
-                            _uiEvents.emit(SettingUiEvent.RequestNotificationPermission)
-                        }
-                        return
-                    }
-                } else {
-                    notificationScheduler.cancel()
-                    persistNotificationSetting(false)
-                }
-            }
-        }
-    }
-
-    private fun persistNotificationSetting(enabled: Boolean) {
-        viewModelScope.launch {
-            val current = localDataManager.userSetting.first()
-            localDataManager.saveUserSetting(current.copy(notificationEnabled = enabled))
-        }
+        dispatch(SettingAction.NotificationTimeSelected(hour, minute))
     }
 
     override fun saveSettings() {
-        viewModelScope.launch {
-            _uiEvents.emit(SettingUiEvent.ShowSnackBar(context.getString(R.string.settings_saved)))
-            _uiEvents.emit(SettingUiEvent.NavigateBack)
-        }
+        dispatch(SettingAction.SaveSettings)
     }
 
     override fun onNotificationPermissionResult(granted: Boolean) {
-        if (granted) {
-            viewModelScope.launch {
-                val current = localDataManager.userSetting.first()
-                notificationScheduler.scheduleDaily(current.notificationHour, current.notificationMinute)
-            }
-            persistNotificationSetting(true)
-            Timber.d("Notification permission granted - scheduled daily notification")
-        } else {
-
-            persistNotificationSetting(false)
-            viewModelScope.launch {
-                _uiEvents.emit(SettingUiEvent.ShowSnackBar(context.getString(R.string.notification_permission_required)))
-            }
-            Timber.d("Notification permission denied")
-        }
+        dispatch(SettingAction.NotificationPermissionResult(granted))
     }
-}
 
-sealed class SettingUiEvent {
-    data object NavigateBack : SettingUiEvent()
-    data object RequestNotificationPermission : SettingUiEvent()
-    data class ShowSnackBar(val message: String) : SettingUiEvent()
+    // endregion
 }

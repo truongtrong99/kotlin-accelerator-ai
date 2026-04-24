@@ -66,8 +66,8 @@ MANDATORY when tokens originate from a visual source. Recreate the actual screen
 
 ### From Stitch
 
-1. **Fetch screen code**: `mcp__stitch__fetch_screen_code(screenId)`
-2. **Fetch screen image**: `mcp__stitch__fetch_screen_image(screenId)` for visual reference
+1. **Fetch screen code**: `mcp__stitch__get_screen_code(screenId)`
+2. **Fetch screen image**: `mcp__stitch__get_screen_image(screenId)` for visual reference
 3. **Translate HTML/CSS → Compose**:
 
    | HTML/CSS | Compose |

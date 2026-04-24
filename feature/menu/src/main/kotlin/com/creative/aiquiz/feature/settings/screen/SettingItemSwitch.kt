@@ -3,7 +3,6 @@ package com.creative.aiquiz.feature.settings.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,23 +65,19 @@ fun SettingItemSwitch(
             label = "gradientEnd"
         )
 
-        Box(
-            Modifier
+        AsyncImage(
+            model = uiState.iconRes,
+            contentDescription = uiState.text,
+            modifier = Modifier
                 .size(QzdsPrimitiveIconSize.Xl)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(gradientStart, gradientEnd)
                     )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            AsyncImage(
-                model = uiState.iconRes,
-                contentDescription = uiState.text,
-                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
-            )
-        }
+                )
+                .padding((QzdsPrimitiveIconSize.Xl - QzdsPrimitiveIconSize.SmPlus) / 2)
+        )
 
         Text(
             uiState.text,

@@ -368,7 +368,27 @@ if (!session.isInitialized()) return  // Check instead of null
 - **Display**: Category shown on game screen during gameplay
 - **Integration**: Category influences question set and difficulty distribution
 
-## 9. Known Limitations
+## 9. Build Optimization (R8/ProGuard - Apr 22, 2026)
+
+### R8 Code & Resource Shrinking
+
+**Configuration**:
+- Release builds enable `isMinifyEnabled = true` + `isShrinkResources = true`
+- ProGuard rules files: app/, core/, data/, domain/, secrets/
+
+**Size Impact**:
+- Debug APK: 33 MB
+- Release APK (with R8): 7.2 MB (78% reduction)
+
+**Critical Rules**:
+- Feature module discovery classes (FeatureModuleInitializer, NavigationProvider) kept via reflection
+- Kotlin serialization serializers kept ($$serializer classes)
+- Third-party library compatibility (Ktor, Supabase, Koin, DRE-KT)
+- NDK/JNI secret bridge classes preserved for runtime loading
+
+---
+
+## 10. Known Limitations
 
 - Mock Vietnamese questions (needs real data from Supabase)
 - Feature modules not yet fully dynamic (always compiled in)

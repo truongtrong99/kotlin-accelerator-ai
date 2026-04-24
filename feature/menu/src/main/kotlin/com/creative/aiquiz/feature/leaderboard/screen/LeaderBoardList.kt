@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,13 +41,12 @@ fun LeaderBoardFrame(
         modifier, verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier
+        Text(
+            stringResource(R.string.leaderboard).uppercase(),
+            modifier = Modifier
                 .fillMaxWidth()
                 .height(55.dp)
-                .clip(
-                    QzdsPrimitiveShape.Lg
-                )
+                .clip(QzdsPrimitiveShape.Lg)
                 .background(color = QzdsPrimitiveColors.Yellow500)
                 .innerShadow(
                     shape = QzdsPrimitiveShape.Lg,
@@ -56,18 +56,14 @@ fun LeaderBoardFrame(
                         color = QzdsPrimitiveColors.Yellow50.copy(alpha = 0.88F),
                     )
                 )
-        ) {
-            Text(
-                stringResource(R.string.leaderboard).uppercase(),
-                modifier = Modifier.align(Alignment.Center),
-                style = QzdsTheme.typography.h5.copy(
-                    shadow = androidx.compose.ui.graphics.Shadow(
-                        blurRadius = 12F, color = QzdsPrimitiveColors.Yellow50
-                    )
-                ),
-                color = QzdsPrimitiveColors.White,
-            )
-        }
+                .wrapContentSize(Alignment.Center),
+            style = QzdsTheme.typography.h5.copy(
+                shadow = androidx.compose.ui.graphics.Shadow(
+                    blurRadius = 12F, color = QzdsPrimitiveColors.Yellow50
+                )
+            ),
+            color = QzdsPrimitiveColors.White,
+        )
         Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
         Box(
             Modifier

@@ -51,109 +51,100 @@ fun QzdsDialogCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier.padding(QzdsPrimitiveSpacing.Sm)) {
-        // Outer purple gradient container
-        Box(
+    Box(
+        modifier
+            .padding(QzdsPrimitiveSpacing.Sm)
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)
+                ),
+                shape = QzdsPrimitiveShape.Lg
+            )
+            .border(
+                QzdsPrimitiveSpacing.Xxxs,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        QzdsPrimitiveColors.White.copy(alpha = 0.3f),
+                        QzdsPrimitiveColors.White.copy(alpha = 0.1f)
+                    )
+                ),
+                QzdsPrimitiveShape.Lg
+            )
+            .padding(QzdsPrimitiveSpacing.Md)
+            .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
+            .border(
+                QzdsPrimitiveSpacing.Xxxs,
+                QzdsPrimitiveColors.White.copy(alpha = 0.2f),
+                QzdsPrimitiveShape.Lg
+            )
+    ) {
+        // Colored header strip with title and icon
+        Row(
+            Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(QzdsPrimitiveSpacing.Xxl)
+                .background(headerColor, shape = QzdsTheme.bottomSheet.containerShape)
+                .innerShadow(
+                    shape = QzdsTheme.bottomSheet.containerShape,
+                    shadow = Shadow(
+                        radius = QzdsPrimitiveSpacing.Sm2,
+                        color = QzdsPrimitiveColors.White.copy(alpha = 0.64f)
+                    )
+                )
+                .background(
+                    brush = remember(headerGlowColor) {
+                        object : ShaderBrush() {
+                            override fun createShader(size: Size): Shader {
+                                val biggerDimension = maxOf(size.height, size.width)
+                                return RadialGradientShader(
+                                    colors = listOf(
+                                        headerGlowColor.copy(alpha = 0.42f),
+                                        QzdsPrimitiveColors.Transparent
+                                    ),
+                                    center = size.center,
+                                    radius = biggerDimension / 2.5f,
+                                    colorStops = listOf(0f, 0.95f)
+                                )
+                            }
+                        }
+                    }
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                headerTitle.uppercase(),
+                color = QzdsPrimitiveColors.White,
+                style = QzdsTheme.typography.subtitle2.copy(
+                    shadow = androidx.compose.ui.graphics.Shadow(
+                        color = QzdsPrimitiveColors.White,
+                        blurRadius = 4f
+                    )
+                )
+            )
+            Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
+            Icon(
+                painter = painterResource(id = headerIconRes),
+                contentDescription = headerTitle,
+                tint = QzdsPrimitiveColors.White,
+                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
+            )
+        }
+
+        // Content area below header
+        Column(
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(QzdsPrimitiveColors.Purple600, QzdsPrimitiveColors.Purple50)
-                    ),
-                    shape = QzdsPrimitiveShape.Lg
-                )
-                .border(
-                    QzdsPrimitiveSpacing.Xxxs,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            QzdsPrimitiveColors.White.copy(alpha = 0.3f),
-                            QzdsPrimitiveColors.White.copy(alpha = 0.1f)
-                        )
-                    ),
-                    QzdsPrimitiveShape.Lg
-                )
-                .padding(QzdsPrimitiveSpacing.Md)
-        ) {
-            // Inner white content container
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .background(color = QzdsPrimitiveColors.White, shape = QzdsPrimitiveShape.Lg)
-                    .border(
-                        QzdsPrimitiveSpacing.Xxxs,
-                        QzdsPrimitiveColors.White.copy(alpha = 0.2f),
-                        QzdsPrimitiveShape.Lg
-                    )
-            ) {
-                // Colored header strip with title and icon
-                Row(
-                    Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .height(QzdsPrimitiveSpacing.Xxl)
-                        .background(headerColor, shape = QzdsTheme.bottomSheet.containerShape)
-                        .innerShadow(
-                            shape = QzdsTheme.bottomSheet.containerShape,
-                            shadow = Shadow(
-                                radius = QzdsPrimitiveSpacing.Sm2,
-                                color = QzdsPrimitiveColors.White.copy(alpha = 0.64f)
-                            )
-                        )
-                        .background(
-                            brush = remember(headerGlowColor) {
-                                object : ShaderBrush() {
-                                    override fun createShader(size: Size): Shader {
-                                        val biggerDimension = maxOf(size.height, size.width)
-                                        return RadialGradientShader(
-                                            colors = listOf(
-                                                headerGlowColor.copy(alpha = 0.42f),
-                                                QzdsPrimitiveColors.Transparent
-                                            ),
-                                            center = size.center,
-                                            radius = biggerDimension / 2.5f,
-                                            colorStops = listOf(0f, 0.95f)
-                                        )
-                                    }
-                                }
-                            }
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        headerTitle.uppercase(),
-                        color = QzdsPrimitiveColors.White,
-                        style = QzdsTheme.typography.subtitle2.copy(
-                            shadow = androidx.compose.ui.graphics.Shadow(
-                                color = QzdsPrimitiveColors.White,
-                                blurRadius = 4f
-                            )
-                        )
-                    )
-                    Spacer(Modifier.size(QzdsPrimitiveSpacing.Xs))
-                    Icon(
-                        painter = painterResource(id = headerIconRes),
-                        contentDescription = headerTitle,
-                        tint = QzdsPrimitiveColors.White,
-                        modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
-                    )
-                }
-
-                // Content area below header
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(top = QzdsPrimitiveSpacing.Xxl)
-                        .padding(top = QzdsPrimitiveSpacing.Md)
-                        .padding(horizontal = QzdsPrimitiveSpacing.Md)
-                        .padding(bottom = QzdsPrimitiveSpacing.Md),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    content = content
-                )
-            }
-        }
+                .padding(top = QzdsPrimitiveSpacing.Xxl)
+                .padding(top = QzdsPrimitiveSpacing.Md)
+                .padding(horizontal = QzdsPrimitiveSpacing.Md)
+                .padding(bottom = QzdsPrimitiveSpacing.Md),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content
+        )
     }
 }

@@ -15,6 +15,7 @@ Generate Kotlin Compose design tokens from creative inputs, visual references, o
 - "Extract design DNA from Stitch" → Stitch mode
 - "Create a design token system" → Discovery mode
 - "Generate primitive/semantic/component tokens" → Generate mode
+- "Build these 5 screens from my Figma file" → Implement Screens mode
 - "Audit hardcoded values in Compose code" → Validate mode
 
 ## Execution Mode: Auto-Invoke
@@ -62,93 +63,24 @@ Inline: `--layer primitive --type color --name Brand --values "Red500=#E53E3E"`
 `scripts/audit-compose-tokens.py --dir <theme-dir>`
 If hardcoded values found → chain to **Post-Generation** below.
 
-## Post-Generation Phase 1: Create Token-Backed Components (MANDATORY)
+### Mode 9: Implement Screens (Figma/Stitch → Full Compose Screens)
+Primary flow for building screens from design tools. Load `references/screen-selection-workflow.md`.
+1. Connect source (Figma URL or Stitch project ID)
+2. List all screens → present numbered list → user picks (all, range, or specific)
+3. Extract tokens from selected screens' design context
+4. Generate tokens → create components → build each selected screen
+5. Track build status per screen → run Post-Generation pipeline
 
-After generating token files, MUST create composable components consuming those tokens. Load `references/component-implementation-requirements.md` for full specs.
+## Post-Generation Pipeline (MANDATORY)
 
-**P0 components (always created):**
-- `{Prefix}Surface` — token-backed Surface wrapper
-- `{Prefix}Background` — fullscreen background with token color
-- `{Prefix}Text` — Text with token typography + color defaults
-- `{Prefix}Label` — small text variant for labels/captions
+After token generation, run 4-phase pipeline. Load `references/post-generation-pipeline.md` for full details.
 
-**P1 components (created when matching component tokens exist):**
-- `{Prefix}FilledButton`, `{Prefix}OutlinedButton`, `{Prefix}TextButton`
-- `{Prefix}Card`, `{Prefix}OutlinedCard`
-- `{Prefix}TextField`
-- `{Prefix}Dialog`
+1. **Create Components** — P0 always (Surface, Background, Text, Label); P1/P2 if matching tokens exist
+2. **Recreate Source Screens** — When source is screenshot/Figma/Stitch, rebuild actual screens as Compose
+3. **Token Showcase** — Gallery screen displaying all components + color/typography/spacing samples
+4. **Delegate to @compose-developer** — Agent implements all generated specs
 
-**P2 components (comprehensive scope only):**
-- `{Prefix}BottomSheet`, `{Prefix}Snackbar`, `{Prefix}TopBar`
-- `{Prefix}Badge`, `{Prefix}Chip`, `{Prefix}Divider`, `{Prefix}SkeletonRow`
-
-**Rules:**
-- Every component reads tokens via `{Prefix}Theme.*` — zero hardcoded values
-- Every component file includes at least one `@Preview`
-- Components go in UI module, NOT theme module
-
-## Post-Generation Phase 2: Recreate Source Screens (MANDATORY when source exists)
-
-When tokens originate from a visual source (screenshot/PNG, Figma frame, or Stitch screen), MUST recreate the **actual screen(s)** from that source as production-ready Compose code. Load `references/source-screen-recreation.md` for full protocol.
-
-**This is NOT the showcase — this is rebuilding the real UI the user provided.**
-
-| Source | What to Recreate |
-|--------|-----------------|
-| **Screenshot/PNG** | Analyze layout, hierarchy, components visible in image → build matching Compose screen using generated tokens |
-| **Figma** | Fetch frames/pages via MCP → recreate each frame as a Compose screen using tokens |
-| **Stitch** | Fetch screen code/image via MCP → translate HTML/CSS layout to Compose using tokens |
-| **Creative/Direct** | Skip — no source screen to recreate |
-
-**Recreation rules:**
-- Each recreated screen is a standalone `@Composable` (no ViewModel — pure UI)
-- Use ONLY token-backed components from Phase 1 + `{Prefix}Theme.*` accessors
-- Match source layout: column/row arrangement, spacing, component hierarchy
-- Include `@Preview` with light + dark theme variants
-- Place in `{ui-module}/src/main/kotlin/.../component/showcase/` alongside showcase
-
-**Multi-screen sources:** Figma files and Stitch projects often contain multiple screens. Recreate each as a separate file: `{Prefix}{ScreenName}Recreation.kt`
-
-## Post-Generation Phase 3: Token Showcase Screen (MANDATORY)
-
-After creating components (and optionally recreated screens), MUST generate a showcase screen. Load `references/token-showcase-screen.md` for full template.
-
-The showcase screen displays ALL created components for visual preview:
-- Color palette swatches (all semantic colors)
-- Typography scale (representative styles)
-- Spacing & shape samples
-- All component variants (enabled + disabled states)
-- Light/dark theme `@Preview` functions
-
-## Post-Generation Phase 4: Delegate to @compose-developer
-
-**After token files + components + recreated screens + showcase are defined, invoke `compose-developer` agent to implement.**
-
-Spawn via `Agent` tool with `subagent_type: "compose-developer"`:
-```
-prompt: "Implement token-backed components, recreate source screens, and build showcase.
-  Token files: {list .kt paths}
-  Token classes: {Prefix}PrimitiveColors, {Prefix}ColorTokens, etc.
-  Components to create: {list from Phase 1}
-  Screens to recreate: {list screen names + descriptions from Phase 2}
-  Source type: {screenshot|figma|stitch|creative|direct}
-  Source reference: {file path, Figma URL, or Stitch screenId}
-  Showcase screen: {Prefix}TokenShowcaseScreen
-  Task: {see scenarios below}
-  Work context: {project_root} | Module: {target_module}"
-```
-
-**Delegation scenarios:**
-- **Screenshot → tokens** → "Recreate screenshot UI as Compose screen, create P0+P1 components, build showcase"
-- **Figma → tokens** → "Recreate Figma frames as Compose screens, create components, build showcase"
-- **Stitch → tokens** → "Recreate Stitch screens as Compose, create components, build showcase"
-- **New token system** → "Create all P0+P1 components, showcase screen, update ThemeProvider"
-- **Component tokens** → "Create/update `{Component}` using `{ComponentTokens}`, add to showcase"
-- **Audit found hardcoded** → "Replace hardcoded values in `{file_list}` with design tokens"
-
-The agent will: discover conventions → scout → implement components → recreate source screens → build showcase → compile-check → validate.
-
-**Skip delegation when:** user says "just generate tokens" / "tokens only", or audit `--fix-suggestions` only.
+Skip delegation when: user says "just generate tokens" / "tokens only", or audit `--fix-suggestions` only.
 
 ## Token Architecture
 
@@ -163,7 +95,7 @@ The agent will: discover conventions → scout → implement components → recr
 
 ## Resources
 
-**References**: discovery-workflow, mood-to-tokens, screenshot-analysis-workflow, figma-mcp-integration, stitch-mcp-integration, input-sources, code-templates, token-architecture-compose, primitive-*, semantic-*, domain-extension-tokens, composition-local-provider, motion-tokens, opacity-border-tokens, naming-conventions, component-implementation-requirements, source-screen-recreation, token-showcase-screen
+**References**: discovery-workflow, mood-to-tokens, screenshot-analysis-workflow, figma-mcp-integration, stitch-mcp-integration, input-sources, code-templates, token-architecture-compose, primitive-*, semantic-*, domain-extension-tokens, composition-local-provider, motion-tokens, opacity-border-tokens, naming-conventions, component-implementation-requirements, source-screen-recreation, token-showcase-screen, post-generation-pipeline, screen-selection-workflow, figma-advanced-layout-mapping, stitch-advanced-css-mapping, asset-icon-pipeline
 **Component specs**: snackbar, dialog, bottom-sheet, bottom-nav, button, card, text-field, top-bar, badge-chip, divider, skeleton
 **Templates**: PrimitiveColors, SemanticColors, PrimitiveSpacing, PrimitiveShape, ThemeProvider
 **Scripts**: detect-project-config, validate-hardcoded-values, parse-figma-tokens, extract-colors-from-image, generate-kotlin-tokens, audit-compose-tokens, mood-palette-generator

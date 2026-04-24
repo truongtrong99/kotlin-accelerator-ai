@@ -8,10 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -69,25 +67,22 @@ fun SettingsPopup(
             viewModel.showTimePicker(item.hour, item.minute)
         }
     }
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(horizontal = QzdsPrimitiveSpacing.Md)
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { /* consume clicks on card */ }
-        ) {
-            SettingsCard(
-                uiState = uiState,
-                onSettingToggle = viewModel::toggleSetting,
-                onTimePickerClick = onTimePickerClick,
-                onSaveSettings = viewModel::saveSettings
-            )
-        }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = QzdsPrimitiveSpacing.Md)
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ) { /* consume clicks on card */ },
+        contentAlignment = Alignment.Center
+    ) {
+        SettingsCard(
+            uiState = uiState,
+            onSettingToggle = viewModel::toggleSetting,
+            onTimePickerClick = onTimePickerClick,
+            onSaveSettings = viewModel::saveSettings
+        )
 
         SnackbarHost(
             hostState = snackbarHostState,

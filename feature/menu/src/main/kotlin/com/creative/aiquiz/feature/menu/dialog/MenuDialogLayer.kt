@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.creative.aiquiz.feature.leaderboard.screen.LeaderboardPopup
-import com.creative.aiquiz.feature.menu.achievement.AchievementPopup
-import com.creative.aiquiz.feature.menu.achievement.DailyChallengePopup
-import com.creative.aiquiz.feature.menu.achievement.GameHistoryDialog
-import com.creative.aiquiz.feature.menu.screen.CategoryPickerDialog
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
 import com.creative.aiquiz.feature.menu.screen.MenuDialogTransitions
 import com.creative.aiquiz.feature.menu.viewmodel.IMenuViewModel
@@ -58,28 +54,6 @@ internal fun MenuDialogLayer(
                 }
             }
 
-            is MenuDialogState.CategoryPicker -> {
-                DialogHazeBox(hazeState, onBackdropClick = { viewModel.dismissCurrentDialog() }) {
-                    CategoryPickerDialog(
-                        categories = state.categories,
-                        hazeState = hazeState,
-                        onCategorySelected = { category -> viewModel.startGameWithCategory(category) },
-                        onPracticeSelected = { category -> viewModel.startPracticeWithCategory(category) },
-                        onDismiss = { viewModel.dismissCurrentDialog() }
-                    )
-                }
-            }
-
-            is MenuDialogState.GameHistory -> {
-                DialogHazeBox(hazeState, onBackdropClick = { viewModel.dismissCurrentDialog() }) {
-                    GameHistoryDialog(
-                        entries = state.entries,
-                        hazeState = hazeState,
-                        onDismiss = { viewModel.dismissCurrentDialog() }
-                    )
-                }
-            }
-
             is MenuDialogState.Settings -> {
                 DialogHazeBox(hazeState, onBackdropClick = viewModel::dismissCurrentDialog) {
                     SettingsPopup(
@@ -97,26 +71,6 @@ internal fun MenuDialogLayer(
                 }
             }
 
-            is MenuDialogState.DailyChallenge -> {
-                DialogHazeBox(hazeState, onBackdropClick = { viewModel.dismissCurrentDialog() }) {
-                    DailyChallengePopup(
-                        state = state,
-                        hazeState = hazeState,
-                        onPlay = { },
-                        onDismiss = { viewModel.dismissCurrentDialog() },
-                    )
-                }
-            }
-
-            is MenuDialogState.Achievements -> {
-                DialogHazeBox(hazeState, onBackdropClick = { viewModel.dismissCurrentDialog() }) {
-                    AchievementPopup(
-                        badges = state.badges,
-                        hazeState = hazeState,
-                        onDismiss = { viewModel.dismissCurrentDialog() },
-                    )
-                }
-            }
         }
     }
 }

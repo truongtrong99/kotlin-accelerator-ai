@@ -1,20 +1,19 @@
 # Navigation Pattern
 
-Extracted from `feature/game/src/main/kotlin/.../navigation/GameNavigation.kt`,
-`core/src/main/kotlin/.../navigation/Routes.kt`,
-and `core/src/main/kotlin/.../navigation/FeatureNavigationRegistry.kt`.
+Extracted from `feature/paywall/.../navigation/PaywallNavigation.kt`,
+`core/.../navigation/Routes.kt`, and `core/.../navigation/FeatureNavigationRegistry.kt`.
 
 ## Rules
 
 - Route data objects live in `:core` (`Routes.kt`) — `@Serializable data object {Feature}RouteData`
-- Navigation provider lives in the feature module — `class {Feature}NavigationProvider : FeatureNavigationProvider`
-- Provider wires the route type to the Route composable via `composable<{Feature}RouteData> { }`
-- `FeatureNavigationCallbacks` supplies typed navigation actions — use `callbacks::navigateBack` etc.
-- After creating the provider, register its FQCN in `FeatureNavigationRegistry.KNOWN_NAVIGATION_PROVIDERS`
+- Navigation provider lives in feature module — `{Feature}NavigationProvider : FeatureNavigationProvider`
+- Use `composable<>` for full-screen routes, `dialog<>` for modal/overlay routes
+- `FeatureNavigationCallbacks` supplies typed navigation actions
+- After creating provider, register FQCN in `FeatureNavigationRegistry.KNOWN_NAVIGATION_PROVIDERS`
 
 ## Step 1 — Add Route Data to Core Routes.kt
 
-File: `core/src/main/kotlin/com/creative/aiquiz/core/navigation/Routes.kt`
+File: `core/.../navigation/Routes.kt`
 
 ```kotlin
 package com.creative.aiquiz.core.navigation
@@ -24,16 +23,15 @@ import kotlinx.serialization.Serializable
 // Existing routes (do not remove):
 @Serializable data object MenuRouteData
 @Serializable data object GameRouteData
-@Serializable data object LeaderboardRouteData
-@Serializable data object SettingsRouteData
+@Serializable data object PaywallRouteData
 
-// ADD your new route:
+// ADD:
 @Serializable data object {Feature}RouteData
 ```
 
-## Step 2 — Navigation Provider in Feature Module
+## Step 2 — Navigation Provider (composable variant)
 
-File: `feature/{feature}/src/main/kotlin/com/creative/aiquiz/feature/{feature}/navigation/{Feature}Navigation.kt`
+File: `feature/{feature}/.../navigation/{Feature}Navigation.kt`
 
 ```kotlin
 package com.creative.aiquiz.feature.{feature}.navigation
@@ -42,10 +40,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.creative.aiquiz.core.navigation.FeatureNavigationCallbacks
-import com.creative.aiquiz.core.navigation.FeatureNavigationProvider
-import com.creative.aiquiz.core.navigation.FeatureNavigationRegistrar
-import com.creative.aiquiz.core.navigation.{Feature}RouteData
+import com.creative.aiquiz.core.navigation.*
 import com.creative.aiquiz.feature.{feature}.screen.{Feature}Route
 
 class {Feature}NavigationProvider : FeatureNavigationProvider {
@@ -63,32 +58,57 @@ class {Feature}NavigationProvider : FeatureNavigationProvider {
 }
 ```
 
+## Step 2b — Navigation Provider (dialog variant)
+
+Use for modal/overlay screens (e.g., paywall, confirmation):
+
+```kotlin
+import androidx.navigation.compose.dialog
+import androidx.compose.ui.window.DialogProperties
+
+class {Feature}NavigationProvider : FeatureNavigationProvider {
+    override val featureNavigationRegistrar: FeatureNavigationRegistrar =
+        object : FeatureNavigationRegistrar {
+            override fun NavGraphBuilder.registerComposable(callbacks: FeatureNavigationCallbacks) {
+                dialog<{Feature}RouteData>(
+                    dialogProperties = DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        decorFitsSystemWindows = false
+                    )
+                ) {
+                    {Feature}Route(
+                        onNavigateBack = callbacks::navigateBack,
+                        modifier = Modifier.fillMaxWidth().wrapContentHeight()
+                    )
+                }
+            }
+        }
+}
+```
+
 ## Step 3 — Register in FeatureNavigationRegistry
 
-File: `core/src/main/kotlin/com/creative/aiquiz/core/navigation/FeatureNavigationRegistry.kt`
+File: `core/.../navigation/FeatureNavigationRegistry.kt`
 
 ```kotlin
 private val KNOWN_NAVIGATION_PROVIDERS = listOf(
     "com.creative.aiquiz.feature.game.navigation.GameNavigationProvider",
-    // ... existing entries ...
-    "com.creative.aiquiz.feature.{feature}.navigation.{Feature}NavigationProvider",  // ADD THIS
+    "com.creative.aiquiz.feature.menu.navigation.MenuNavigationProvider",
+    "com.creative.aiquiz.feature.paywall.navigation.PaywallNavigationProvider",
+    "com.creative.aiquiz.feature.{feature}.navigation.{Feature}NavigationProvider",  // ADD
 )
 ```
 
 ## Available Navigation Callbacks
 
-`FeatureNavigationCallbacks` provides these typed actions (no string routes):
+`FeatureNavigationCallbacks` provides:
 
 ```kotlin
 callbacks.navigateToMenu()
-callbacks.navigateToGame()
-callbacks.navigateToLeaderboard()
-callbacks.navigateToSettings()
+callbacks.navigateToGame(category: String? = null, isPractice: Boolean = false)
+callbacks.navigateToDailyGame()
+callbacks.navigateToPaywall()
 callbacks.navigateBack()
 ```
 
-Pass as method references to Route composable:
-```kotlin
-onNavigateBack = callbacks::navigateBack
-onNavigateToMenu = callbacks::navigateToMenu
-```
+Pass as method references: `onNavigateBack = callbacks::navigateBack`

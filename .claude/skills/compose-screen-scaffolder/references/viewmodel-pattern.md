@@ -1,21 +1,20 @@
 # ViewModel Pattern
 
-Extracted from `feature/game/src/main/kotlin/.../viewmodel/GameViewModel.kt` and `GameScreenUiState.kt`.
+Extracted from `feature/paywall/.../viewmodel/PaywallViewModel.kt` and `PaywallUiState.kt`.
 
 ## Rules
 
 - Extend `ViewModel()` directly — no base class
 - `uiState` exposed as `StateFlow` via `.stateIn(viewModelScope, WhileSubscribed(5_000), initial)`
-- One-shot events via `MutableSharedFlow` → exposed as `SharedFlow` via `.asSharedFlow()`
-- Inject `QzDispatchers` for any IO; never use `Dispatchers.IO` directly
-- `_uiState` private mutable; `uiState` public read-only
-- Use `viewModelScope.launch { }` for async work — scope cancels on ViewModel clear
-- Use `ScopeQualifier.FACTORY` when injecting a coroutine scope (not ViewModel scope)
+- One-shot events via `MutableSharedFlow` → `.asSharedFlow()`
+- Inject `QzDispatchers` for IO; never use `Dispatchers.IO` directly
+- Use `viewModelScope.launch { }` for async work
+- For complex state derived from multiple flows, use `combine` + `stateIn`
 
-## UiState
+## UiState (in `viewmodel/` package)
 
 ```kotlin
-package com.creative.aiquiz.feature.{feature}.screen
+package com.creative.aiquiz.feature.{feature}.viewmodel
 
 import androidx.compose.runtime.Immutable
 
@@ -24,26 +23,21 @@ data class {Feature}UiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     // feature-specific fields...
-) {
-    companion object {
-        val initial = {Feature}UiState()
-    }
-}
+)
 ```
 
-## Event
+Note: default constructor serves as initial state — no `companion object` needed.
+
+## Nav Event
 
 ```kotlin
-package com.creative.aiquiz.feature.{feature}.viewmodel
-
-sealed class {Feature}Event {
-    data class ShowSnackbar(val message: String) : {Feature}Event()
-    data object NavigateBack : {Feature}Event()
-    // add feature-specific one-shot events
+sealed interface {Feature}NavEvent {
+    data object NavigateBack : {Feature}NavEvent
+    // add feature-specific navigation events
 }
 ```
 
-## ViewModel
+## ViewModel — Simple (MutableStateFlow)
 
 ```kotlin
 package com.creative.aiquiz.feature.{feature}.viewmodel
@@ -51,43 +45,26 @@ package com.creative.aiquiz.feature.{feature}.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.aiquiz.core.dispatchers.QzDispatchers
-import com.creative.aiquiz.feature.{feature}.screen.{Feature}UiState
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class {Feature}ViewModel(
     private val dispatchers: QzDispatchers,
-    // inject service/repository dependencies here
+    // inject use cases/services
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow({Feature}UiState.initial)
+    private val _uiState = MutableStateFlow({Feature}UiState())
     val uiState: StateFlow<{Feature}UiState> = _uiState
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = {Feature}UiState.initial
-        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), {Feature}UiState())
 
-    private val _events = MutableSharedFlow<{Feature}Event>()
-    val events: SharedFlow<{Feature}Event> = _events.asSharedFlow()
-
-    fun onScreenLaunched() {
-        // Called from Route's LaunchedEffect(Unit) — trigger initial data load
-        loadData()
-    }
+    private val _navEvent = MutableSharedFlow<{Feature}NavEvent>()
+    val navEvent: SharedFlow<{Feature}NavEvent> = _navEvent.asSharedFlow()
 
     fun onPrimaryAction() {
         viewModelScope.launch {
-            // business logic
             _uiState.update { it.copy(isLoading = true) }
-            // ...
+            // business logic...
             _uiState.update { it.copy(isLoading = false) }
         }
     }
@@ -102,27 +79,40 @@ class {Feature}ViewModel(
 }
 ```
 
-## StateFlow from upstream Flow
+## ViewModel — Combined (multiple upstream flows)
 
-When deriving state from a repository/manager flow, use `map + stateIn` (as in GameViewModel):
+When deriving from repository/manager flows, use `combine` + private `LocalState`:
 
 ```kotlin
-val uiState: StateFlow<{Feature}UiState> = someRepository.dataFlow
-    .map { data -> data.to{Feature}UiState() }
-    .stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = {Feature}UiState.initial
+class {Feature}ViewModel(
+    private val someManager: SomeManager,
+) : ViewModel() {
+
+    private val _localState = MutableStateFlow(LocalState())
+
+    val uiState: StateFlow<{Feature}UiState> = combine(
+        someManager.dataFlow,
+        _localState
+    ) { data, local ->
+        {Feature}UiState(
+            isLoading = data == null,
+            errorMessage = local.errorMessage,
+            // map fields...
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), {Feature}UiState())
+
+    private data class LocalState(
+        val errorMessage: String? = null,
     )
+}
 ```
 
 ## MockK + Result Pitfall (Testing)
 
 Do NOT mock `UseCase<Input, Result<T>>` — MockK breaks with `Result` inline class.
-Instantiate the real UseCase with a mocked service interface instead:
+Instantiate real UseCase with mocked service:
 
 ```kotlin
 private val mockService: SomeService = mockk()
 private val realUseCase = SomeUseCase(mockService)
-// coEvery { mockService.method(any()) } returns Result.success(data)
 ```

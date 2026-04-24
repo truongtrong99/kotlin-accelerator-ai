@@ -163,6 +163,29 @@ python3 scripts/encode-secrets.py
 ./gradlew clean installDebug
 ```
 
+### Install Claude Code Skills (Optional)
+
+AI-powered development tools (unit test generation, code review, Compose scaffolding, etc.) can be installed into **any Android/Kotlin project** with a single command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dan-tech-academy/kotlin-accelerator-ai/master/install-skills.sh | bash
+```
+
+This fetches skills & agents from the repo and installs them into your current project's `.claude/` directory. Options:
+
+```bash
+# Preview what will be installed (no changes)
+curl -fsSL ... | bash -s -- --dry-run
+
+# Skip confirmation prompt
+curl -fsSL ... | bash -s -- -y
+
+# Fetch from a specific branch
+curl -fsSL ... | bash -s -- --branch feature/new-skills
+```
+
+> **What gets installed:** 12 skills (android-dfm, kotlin-unit-test, strict-kotlin-reviewer, compose-screen-scaffolder, etc.) and 10 agents (compose-developer, gradle-doctor, android-debugger, etc.). Restart Claude Code after install to pick them up.
+
 ### Build Commands
 
 ```bash

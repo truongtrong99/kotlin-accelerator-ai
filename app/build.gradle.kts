@@ -66,7 +66,8 @@ android {
                 "\"$revenuecatApiKey\"")
             buildConfigField("boolean", "PREMIUM_GATE_ENABLED", "$premiumGateEnabled")
             buildConfigField("boolean", "DAILY_CHALLENGE_ENABLED", "$dailyChallengeEnabled")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (System.getenv("KEYSTORE_PASSWORD") != null) {
                 signingConfigs.getByName("release")

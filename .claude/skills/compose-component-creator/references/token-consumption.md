@@ -1,7 +1,16 @@
 # Token Consumption Patterns
 
-How to access design tokens inside `ui-components` composables.
-All token objects live in `:theme` module (`com.creative.aiquiz.theme`).
+How to access design tokens inside composable components.
+
+## Token Discovery (Step 2 prerequisite)
+
+Before using tokens, scan the theme module to discover actual token object names:
+```
+Grep: "^object {P}Primitive" in **/theme/**/*.kt   → finds primitive token objects
+Grep: "^object {P}Theme" in **/theme/**/*.kt        → finds theme accessor
+Grep: "val {p}.*: .*Tokens" in **/theme/**/*.kt      → finds semantic token accessors
+```
+Where `{P}` is the prefix detected in Step 2. Store discovered names for use below.
 
 ---
 
@@ -9,8 +18,8 @@ All token objects live in `:theme` module (`com.creative.aiquiz.theme`).
 
 | Layer | Access Pattern | When to Use |
 |-------|---------------|-------------|
-| **Primitive** | `QzdsPrimitiveColors.Blue500` (static object) | Direct, brand-specific values; gradients; exact palette references |
-| **Semantic** | `QzdsTheme.colors.primary` (`@Composable` getter) | Theme-switchable values (light/dark); surface/background/outline |
+| **Primitive** | `{P}PrimitiveColors.Blue500` (static object) | Direct, brand-specific values; gradients; exact palette references |
+| **Semantic** | `{P}Theme.colors.primary` (`@Composable` getter) | Theme-switchable values (light/dark); surface/background/outline |
 
 Both layers are used in production code — choose based on whether the value needs to react to dark/light theme switching.
 
@@ -18,150 +27,139 @@ Both layers are used in production code — choose based on whether the value ne
 
 ## Color Tokens
 
-### Primitive Colors — `QzdsPrimitiveColors`
+### Primitive Colors — `{P}PrimitiveColors`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsPrimitiveColors
-
 // Usage (no @Composable needed — static object)
-color = QzdsPrimitiveColors.White
-color = QzdsPrimitiveColors.Black600
-color = QzdsPrimitiveColors.Purple600
-color = QzdsPrimitiveColors.Blue500
-color = QzdsPrimitiveColors.Mint500
-color = QzdsPrimitiveColors.Yellow500
-color = QzdsPrimitiveColors.Green500
-color = QzdsPrimitiveColors.Red500
-color = QzdsPrimitiveColors.Transparent
+color = {P}PrimitiveColors.White
+color = {P}PrimitiveColors.Black600
+color = {P}PrimitiveColors.Purple600
 
 // Alpha variants
-color = QzdsPrimitiveColors.White.copy(alpha = 0.3f)
-color = QzdsPrimitiveColors.Black.copy(alpha = 0.5f)
+color = {P}PrimitiveColors.White.copy(alpha = 0.3f)
 
 // Gradients
-Brush.verticalGradient(listOf(QzdsPrimitiveColors.Blue900, QzdsPrimitiveColors.Purple900))
-Brush.linearGradient(listOf(QzdsPrimitiveColors.White.copy(0.6f), QzdsPrimitiveColors.White.copy(0.1f)))
-Brush.horizontalGradient(listOf(QzdsPrimitiveColors.Blue500, QzdsPrimitiveColors.Mint500))
+Brush.verticalGradient(listOf({P}PrimitiveColors.Blue900, {P}PrimitiveColors.Purple900))
 ```
 
-### Semantic Colors — `QzdsTheme.colors`
+### Semantic Colors — `{P}Theme.colors`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsTheme
-
 // Usage (inside @Composable only)
-color = QzdsTheme.colors.primary          // Purple500 dark / Purple600 light
-color = QzdsTheme.colors.onPrimary        // White
-color = QzdsTheme.colors.secondary        // Blue500 dark / Blue600 light
-color = QzdsTheme.colors.tertiary         // Mint500 dark / Mint700 light
-color = QzdsTheme.colors.success          // Green500 / Green600
-color = QzdsTheme.colors.error            // Red500 / Red600
-color = QzdsTheme.colors.warning          // Yellow500 / Yellow600
-color = QzdsTheme.colors.background       // Black / Grey50
-color = QzdsTheme.colors.surface          // Black900 / White
-color = QzdsTheme.colors.onSurface        // White / Grey900
-color = QzdsTheme.colors.surfaceVariant   // Black800 / Grey100
-color = QzdsTheme.colors.outline          // Grey600 / Grey500
-color = QzdsTheme.colors.disabled         // Grey800 / Grey200
-color = QzdsTheme.colors.onDisabled       // Grey600 / Grey500
+color = {P}Theme.colors.primary
+color = {P}Theme.colors.onPrimary
+color = {P}Theme.colors.secondary
+color = {P}Theme.colors.background
+color = {P}Theme.colors.surface
+color = {P}Theme.colors.onSurface
+color = {P}Theme.colors.error
+// Discover full list: Grep "val .*: Color" in {P}ColorTokens.kt
 ```
 
-### Game Colors — `QzdsTheme.gameColors`
+### Domain-Specific Colors — `{P}Theme.gameColors` (if exists)
 ```kotlin
-// Use only for game-specific semantic meaning (correct/incorrect/milestone)
-color = QzdsTheme.gameColors.correctAnswer
-color = QzdsTheme.gameColors.wrongAnswer
-color = QzdsTheme.gameColors.milestone
+// Discover: Grep "val .*Colors" in {P}Theme accessor object
+color = {P}Theme.gameColors.correctAnswer
 ```
 
 ---
 
 ## Spacing Tokens
 
-### Primitive Spacing — `QzdsPrimitiveSpacing` (preferred in components)
+### Primitive Spacing — `{P}PrimitiveSpacing`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
-
-QzdsPrimitiveSpacing.Xxxs  // 1.dp  — border width
-QzdsPrimitiveSpacing.Xxs   // 2.dp  — tight border
-QzdsPrimitiveSpacing.Xs    // 4.dp  — inline gap, badge padding
-QzdsPrimitiveSpacing.Sm    // 10.dp — component padding (project convention: NOT 8.dp)
-QzdsPrimitiveSpacing.Md    // 16.dp — standard padding, screen margin
-QzdsPrimitiveSpacing.Lg    // 24.dp — section padding
-QzdsPrimitiveSpacing.Xl    // 32.dp — large gap
-QzdsPrimitiveSpacing.Xxl   // 40.dp — header height, tall rows
-QzdsPrimitiveSpacing.Xxxl  // 48.dp — MINIMUM touch target
-QzdsPrimitiveSpacing.Huge  // 64.dp
-QzdsPrimitiveSpacing.Giant // 80.dp
+{P}PrimitiveSpacing.Xxxs      // 1.dp  — border width
+{P}PrimitiveSpacing.Xxs       // 2.dp  — tight border
+{P}PrimitiveSpacing.Xs        // 4.dp  — inline gap, badge padding
+{P}PrimitiveSpacing.Xs2       // 6.dp  — small-medium gap
+{P}PrimitiveSpacing.Sm2       // 8.dp  — tight padding
+{P}PrimitiveSpacing.Sm        // 10.dp — component padding
+{P}PrimitiveSpacing.Md2       // 12.dp — medium-small padding
+{P}PrimitiveSpacing.Md        // 16.dp — standard padding, screen margin
+{P}PrimitiveSpacing.Lg        // 24.dp — section padding
+{P}PrimitiveSpacing.Xl        // 32.dp — large gap
+{P}PrimitiveSpacing.Xxl       // 40.dp — header height, tall rows
+{P}PrimitiveSpacing.Xxxl      // 48.dp — MINIMUM touch target
+{P}PrimitiveSpacing.Huge      // 64.dp
+{P}PrimitiveSpacing.HugePlus  // 72.dp
+{P}PrimitiveSpacing.Giant     // 80.dp
+{P}PrimitiveSpacing.Enormous  // 100.dp
+{P}PrimitiveSpacing.Massive   // 120.dp
+{P}PrimitiveSpacing.MassivePlus // 140.dp
+// Discover full list: read {P}PrimitiveSpacing.kt
 ```
 
-### Semantic Spacing — `QzdsTheme.spacing`
+### Semantic Spacing — `{P}Theme.spacing`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsTheme
-
-QzdsTheme.spacing.componentPadding  // = Sm (10.dp)
-QzdsTheme.spacing.componentGap      // = Xs (4.dp)
-QzdsTheme.spacing.sectionPadding    // = Md (16.dp)
-QzdsTheme.spacing.sectionGap        // = Sm (10.dp)
-QzdsTheme.spacing.screenPadding     // = Md (16.dp)
-QzdsTheme.spacing.inlineGap         // = Xs (4.dp)
-QzdsTheme.spacing.stackGap          // = Sm (10.dp)
-QzdsTheme.spacing.touchTargetMin    // = Xxxl (48.dp) — enforce on all interactive elements
+{P}Theme.spacing.componentPadding
+{P}Theme.spacing.componentGap
+{P}Theme.spacing.sectionPadding
+{P}Theme.spacing.screenPadding
+{P}Theme.spacing.touchTargetMin    // enforce on all interactive elements
+// Discover full list: read {P}SpacingTokens.kt
 ```
 
 ---
 
-## Typography Tokens — `QzdsTheme.typography`
+## Typography Tokens — `{P}Theme.typography`
 
 ```kotlin
-import com.creative.aiquiz.theme.QzdsTheme
-
-style = QzdsTheme.typography.h1          // 48sp Bold
-style = QzdsTheme.typography.h2          // 40sp Bold
-style = QzdsTheme.typography.h3          // 32sp Bold
-style = QzdsTheme.typography.h4          // 28sp SemiBold
-style = QzdsTheme.typography.h5          // 24sp SemiBold
-style = QzdsTheme.typography.subtitle1   // 18sp Bold  — primary labels
-style = QzdsTheme.typography.subtitle2   // 16sp Bold  — secondary labels
-style = QzdsTheme.typography.body1       // 16sp Normal
-style = QzdsTheme.typography.body1Bold   // 16sp SemiBold
-style = QzdsTheme.typography.body2       // 14sp Normal
-style = QzdsTheme.typography.body2Bold   // 14sp SemiBold
-style = QzdsTheme.typography.caption1    // 12sp Medium
-style = QzdsTheme.typography.label       // 12sp SemiBold
-style = QzdsTheme.typography.buttonLarge // 16sp SemiBold
-style = QzdsTheme.typography.buttonMedium // 14sp SemiBold
+style = {P}Theme.typography.h1
+style = {P}Theme.typography.subtitle1
+style = {P}Theme.typography.body1
+style = {P}Theme.typography.caption1
+style = {P}Theme.typography.buttonLarge
+// Discover full list: read {P}TypographyTokens.kt
 ```
 
 ---
 
 ## Motion Tokens
 
-### Primitive Motion — `QzdsPrimitiveMotion` (use in effect configs)
+### Primitive Motion — `{P}PrimitiveMotion`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsPrimitiveMotion
+{P}PrimitiveMotion.SHORT      // 100ms
+{P}PrimitiveMotion.MEDIUM     // 200ms
+{P}PrimitiveMotion.LONG       // 300ms
+{P}PrimitiveMotion.EMPHASIS   // 400ms
+{P}PrimitiveMotion.SLOW       // 500ms
+{P}PrimitiveMotion.VERY_SLOW  // 1200ms
 
-QzdsPrimitiveMotion.Short     // 100ms
-QzdsPrimitiveMotion.Medium    // 200ms
-QzdsPrimitiveMotion.Long      // 300ms
-QzdsPrimitiveMotion.Emphasis  // 400ms
-QzdsPrimitiveMotion.Slow      // 500ms
-
-QzdsPrimitiveMotion.EaseStandard   // FastOutSlowIn
-QzdsPrimitiveMotion.EaseDecelerate // LinearOutSlowIn
-QzdsPrimitiveMotion.EaseAccelerate // FastOutLinearIn
-QzdsPrimitiveMotion.EaseLinear     // LinearEasing
+{P}PrimitiveMotion.EaseStandard   // LinearEasing
+{P}PrimitiveMotion.EaseDecelerate // LinearOutSlowIn
+{P}PrimitiveMotion.EaseAccelerate // FastOutLinearIn
 ```
 
-### Semantic Motion — `QzdsTheme.motion` (use in composable body)
+### Semantic Motion — `{P}Theme.motion`
 ```kotlin
-import com.creative.aiquiz.theme.QzdsTheme
+{P}Theme.motion.durationShort
+{P}Theme.motion.durationMedium
+{P}Theme.motion.easeStandard
+// Discover full list: read {P}MotionTokens.kt
+```
 
-QzdsTheme.motion.durationShort    // 100
-QzdsTheme.motion.durationMedium   // 200
-QzdsTheme.motion.durationLong     // 300
-QzdsTheme.motion.durationEmphasis // 400
-QzdsTheme.motion.easeStandard
-QzdsTheme.motion.easeDecelerate
-QzdsTheme.motion.easeAccelerate
+### Semantic Opacity — `{P}Theme.opacity`
+```kotlin
+{P}Theme.opacity.disabled
+{P}Theme.opacity.scrim
+{P}Theme.opacity.hover
+{P}Theme.opacity.pressed
+```
+
+### Semantic Border — `{P}Theme.border`
+```kotlin
+{P}Theme.border.none
+{P}Theme.border.hairline
+{P}Theme.border.thin
+{P}Theme.border.medium
+{P}Theme.border.thick
+```
+
+### Semantic Elevation — `{P}Theme.elevation`
+```kotlin
+{P}Theme.elevation.none
+{P}Theme.elevation.low
+{P}Theme.elevation.medium
+{P}Theme.elevation.high
+{P}Theme.elevation.highest
 ```
 
 ---
@@ -169,33 +167,48 @@ QzdsTheme.motion.easeAccelerate
 ## Shape + Icon Size Tokens
 
 ```kotlin
-import com.creative.aiquiz.theme.QzdsPrimitiveShape
-import com.creative.aiquiz.theme.QzdsPrimitiveIconSize
-
 // Shapes
-QzdsPrimitiveShape.Full  // RoundedCornerShape(50%) — pills, circles
-QzdsPrimitiveShape.Xl    // large rounded rect
-QzdsPrimitiveShape.Lg    // standard card corner
-QzdsPrimitiveShape.Md    // medium corner
-QzdsPrimitiveShape.Sm    // small corner
+{P}PrimitiveShape.Full  // RoundedCornerShape(50%) — pills, circles
+{P}PrimitiveShape.Xl    // large rounded rect
+{P}PrimitiveShape.Lg    // standard card corner
+{P}PrimitiveShape.Md    // medium corner
+{P}PrimitiveShape.Sm    // small corner
 
 // Icon sizes
-QzdsPrimitiveIconSize.Sm      // small icon
-QzdsPrimitiveIconSize.SmPlus  // medium-small
-QzdsPrimitiveIconSize.Md      // standard icon inside button
-QzdsPrimitiveIconSize.Lg      // large icon
-QzdsPrimitiveIconSize.Xl      // action button size
-QzdsPrimitiveIconSize.Xxl     // button height
+{P}PrimitiveIconSize.Sm
+{P}PrimitiveIconSize.Md      // standard icon inside button
+{P}PrimitiveIconSize.Lg
+{P}PrimitiveIconSize.Xl      // action button size
+{P}PrimitiveIconSize.Xxl     // button height
+```
+
+---
+
+## Component-Level Tokens — `{P}Theme.*`
+
+Use for component-specific styling. Discover available component tokens:
+```
+Grep: "val .*: .*Tokens" in {P}Theme accessor object
+```
+
+Common component tokens (if project defines them):
+```kotlin
+{P}Theme.dialog.*        // containerShape, headerShape, containerColor, contentPadding
+{P}Theme.card.*          // containerShape, containerColor, borderWidth, borderColor
+{P}Theme.bottomSheet.*   // containerShape, containerColor, contentPadding
+{P}Theme.snackbar.*
+{P}Theme.tooltip.*       // containerShape, containerColor, contentColor
+{P}Theme.iconSize.*
 ```
 
 ---
 
 ## Absolute Rules
 
-- **Never** hardcode `Color(0xFF...)` — use `QzdsPrimitiveColors.*` or `QzdsTheme.colors.*`
-- **Never** hardcode `.dp` literals — use `QzdsPrimitiveSpacing.*` or `QzdsTheme.spacing.*`
-- **Never** hardcode duration `Int` in animations — use `QzdsPrimitiveMotion.*` or `QzdsTheme.motion.*`
-- **Never** hardcode `TextStyle(fontSize = X.sp)` — use `QzdsTheme.typography.*`
+- **Never** hardcode `Color(0xFF...)` — use `{P}PrimitiveColors.*` or `{P}Theme.colors.*`
+- **Never** hardcode `.dp` literals — use `{P}PrimitiveSpacing.*` or `{P}Theme.spacing.*`
+- **Never** hardcode duration `Int` in animations — use `{P}PrimitiveMotion.*` or `{P}Theme.motion.*`
+- **Never** hardcode `TextStyle(fontSize = X.sp)` — use `{P}Theme.typography.*`
 - Collection parameters: use `ImmutableList<T>` not `List<T>` for Compose stability
   ```kotlin
   import kotlinx.collections.immutable.ImmutableList

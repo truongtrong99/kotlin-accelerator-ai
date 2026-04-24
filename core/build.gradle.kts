@@ -11,10 +11,6 @@ android {
         debug {
             enableUnitTestCoverage = true
         }
-        release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
     }
 }
 
@@ -30,6 +26,9 @@ dependencies {
 
     // Splash screen (theme XML uses splashscreen attrs)
     implementation(libs.androidx.splashscreen)
+
+    // DRE pattern (api so feature modules can extend DreStoreViewModel)
+    api("io.github.dantech0xff:dre-android:0.1.3")
 
     // Logging
     implementation(libs.timber)

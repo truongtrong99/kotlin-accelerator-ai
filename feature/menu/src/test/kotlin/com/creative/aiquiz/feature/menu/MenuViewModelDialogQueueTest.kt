@@ -13,6 +13,7 @@ import com.creative.aiquiz.domain.usecase.auth.SignUpWithEmailUseCase
 import com.creative.aiquiz.domain.usecase.auth.UpdatePasswordUseCase
 import com.creative.aiquiz.domain.usecase.auth.VerifyRecoveryOtpUseCase
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
+import com.creative.aiquiz.feature.menu.viewmodel.MenuReducer
 import com.creative.aiquiz.feature.menu.viewmodel.MenuViewModel
 import io.mockk.coEvery
 import io.mockk.every
@@ -63,6 +64,7 @@ class MenuViewModelDialogQueueTest {
 
     private fun createViewModel(): MenuViewModel {
         return MenuViewModel(
+            reducer = MenuReducer(),
             signInWithGoogleUseCase = mockk(relaxed = true),
             signInWithEmailUseCase = SignInWithEmailUseCase(mockAuthService, mockk(relaxed = true)),
             signUpWithEmailUseCase = SignUpWithEmailUseCase(mockAuthService),

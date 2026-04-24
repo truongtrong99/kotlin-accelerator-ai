@@ -1,110 +1,100 @@
-# Effect Catalog — Phase 1 Qzds Effects
+# Effect Catalog
 
-All effects live in `com.creative.aiquiz.ui.component.effect`.
-All motion specs in `com.creative.aiquiz.ui.component.effect.motion.QzdsMotionPresets`.
+Discover existing effects before writing custom animation code.
+
+## Discovery
+
+```
+Glob: **/effect/*.kt                     → effect files
+Glob: **/effect/motion/*.kt              → motion preset files
+Grep: "fun Modifier\." in **/effect/*.kt → modifier extensions
+Grep: "^fun {P}" in **/effect/*.kt       → composable effects
+```
 
 ## Quick Reference Table
 
-| Effect | File | API | Config class | Use when |
-|--------|------|-----|-------------|---------|
-| Shake | `QzdsShakeEffect.kt` | `Modifier.qzdsShake(trigger, config)` | `QzdsShakeConfig` | Wrong answer, validation error |
-| Pulse | `QzdsPulseEffect.kt` | `Modifier.qzdsPulse(enabled, config)` | `QzdsPulseConfig` | Draw attention, active lifeline, timer warning |
-| Shimmer | `QzdsShimmerEffect.kt` | `Modifier.qzdsShimmer(enabled)` | — (no config) | Loading skeleton, pending state |
-| Spotlight | `QzdsSpotlightEffect.kt` | `Modifier.qzdsSpotlight(radius, enabled)` | — (params only) | Highlight active element, tutorial focus |
-| Confetti | `QzdsConfettiEffect.kt` | `QzdsConfettiOverlay(trigger, modifier, config)` | `QzdsConfettiConfig` | Victory, correct answer celebration |
-| Text Reveal | `QzdsRevealEffect.kt` | `QzdsTextReveal(text, trigger, style, delayPerChar)` | — (params only) | Question text animation, AI hint reveal |
-| Haptics | `QzdsHaptics.kt` | `rememberQzdsHaptics()` → controller | `QzdsHapticsController` | Tactile feedback on any interaction |
-| Glitch | `QzdsGlitchEffect.kt` | `Modifier.qzdsGlitchEffect(trigger, config)` | `QzdsGlitchConfig` | Cyberpunk/tech vibe, wrong answer variant |
+Scan effect files and populate this table at runtime. Common patterns:
+
+| Effect | API Pattern | Config class | Use when |
+|--------|------------|-------------|---------|
+| Shake | `Modifier.{p}Shake(trigger, config)` | `{P}ShakeConfig` | Wrong answer, validation error |
+| Pulse | `Modifier.{p}Pulse(enabled, config)` | `{P}PulseConfig` | Draw attention, timer warning |
+| Shimmer | `Modifier.{p}Shimmer(enabled)` | — | Loading skeleton, pending state |
+| Spotlight | `Modifier.{p}Spotlight(radius, enabled)` | — | Highlight element, tutorial focus |
+| Confetti | `{P}ConfettiOverlay(trigger, modifier, config)` | `{P}ConfettiConfig` | Victory, celebration |
+| Text Reveal | `{P}TextReveal(text, trigger, style, delayPerChar)` | — | Question text animation |
+| Glitch | `Modifier.{p}GlitchEffect(trigger, config)` | `{P}GlitchConfig` | Cyberpunk vibe, error variant |
 
 ---
 
-## Detailed Signatures
+## Signature Patterns
 
-### QzdsShakeEffect
+### Shake Effect
 ```kotlin
-// Modifier extension — trigger increments on each shake
-Modifier.qzdsShake(
+Modifier.{p}Shake(
     trigger: Int,                          // increment to re-trigger
-    config: QzdsShakeConfig = QzdsShakeConfig(
+    config: {P}ShakeConfig = {P}ShakeConfig(
         intensity: Dp = 8.dp,
-        spec: AnimationSpec<Float> = QzdsMotionPresets.WrongAnswerShake,
+        spec: AnimationSpec<Float> = {MP}.WrongAnswerShake,
     )
 )
 ```
 
-### QzdsPulseEffect
+### Pulse Effect
 ```kotlin
-// Modifier extension — loops while enabled = true
-Modifier.qzdsPulse(
+Modifier.{p}Pulse(
     enabled: Boolean,
-    config: QzdsPulseConfig = QzdsPulseConfig(
-        scaleRange: Float = 0.05f,   // max scale delta from 1f
-        alphaRange: Float = 0.3f,    // max alpha reduction from 1f
+    config: {P}PulseConfig = {P}PulseConfig(
+        scaleRange: Float = 0.05f,
+        alphaRange: Float = 0.3f,
     )
 )
 ```
 
-### QzdsShimmerEffect
+### Shimmer Effect
 ```kotlin
-// Modifier extension — no config, loops while enabled = true
-Modifier.qzdsShimmer(enabled: Boolean)
+Modifier.{p}Shimmer(enabled: Boolean)
 ```
 
-### QzdsSpotlightEffect
+### Spotlight Effect
 ```kotlin
-// Modifier extension — animates radius 0.dp → radius when enabled
-Modifier.qzdsSpotlight(
-    radius: Dp,           // spotlight circle radius
-    enabled: Boolean,     // false = full dim overlay
+Modifier.{p}Spotlight(
+    radius: Dp,
+    enabled: Boolean,
 )
 ```
 
-### QzdsConfettiEffect
+### Confetti Effect
 ```kotlin
-// Composable overlay — place in Box over content
-QzdsConfettiOverlay(
-    trigger: Int,                              // increment to re-trigger
-    modifier: Modifier = Modifier,
-    config: QzdsConfettiConfig = QzdsConfettiConfig(
-        particleCount: Int = 50,
-        colors: List<Color> = listOf(...),     // 6 default colors
-        durationMs: Int = QzdsPrimitiveMotion.VerySlow,  // 1200ms
-    )
-)
-```
-
-### QzdsRevealEffect
-```kotlin
-// Composable — animates character-by-character text reveal
-QzdsTextReveal(
-    text: String,
-    trigger: Int,                   // increment to re-trigger
-    style: TextStyle,
-    delayPerChar: Int = 30,         // ms per character
-)
-```
-
-### QzdsHaptics
-```kotlin
-// Obtain controller in composable scope
-val haptics = rememberQzdsHaptics()
-// Then call imperatively:
-haptics.success()  // HapticFeedbackType.Confirm
-haptics.error()    // HapticFeedbackType.Reject
-haptics.tick()     // HapticFeedbackType.TextHandleMove
-```
-
-### QzdsGlitchEffect
-```kotlin
-// Modifier extension — trigger increments to re-trigger
-Modifier.qzdsGlitchEffect(
+{P}ConfettiOverlay(
     trigger: Int,
-    config: QzdsGlitchConfig = QzdsGlitchConfig(
+    modifier: Modifier = Modifier,
+    config: {P}ConfettiConfig = {P}ConfettiConfig(
+        particleCount: Int = 50,
+        durationMs: Int = {PM}.VERY_SLOW,
+    )
+)
+```
+
+### Text Reveal
+```kotlin
+{P}TextReveal(
+    text: String,
+    trigger: Int,
+    style: TextStyle,
+    delayPerChar: Int = 30,
+)
+```
+
+### Glitch Effect
+```kotlin
+Modifier.{p}GlitchEffect(
+    trigger: Int,
+    config: {P}GlitchConfig = {P}GlitchConfig(
         slices: Int = 20,
         durationMillis: Int = 500,
-        glitchColors: List<Color> = listOf(Cyan, Magenta, Yellow, ...),
-        maxTranslation: Float = 20f,
-        maxScale: Float = 0.3f,
     )
 )
 ```
+
+**Note:** Actual function names, config classes, and defaults vary by project. Always read the actual `.kt` files to confirm signatures.

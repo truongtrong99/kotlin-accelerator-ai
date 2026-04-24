@@ -65,6 +65,7 @@ class LeaderboardViewModelTest {
 
     private fun createViewModel(): LeaderboardViewModel {
         return LeaderboardViewModel(
+            reducer = com.creative.aiquiz.feature.leaderboard.viewmodel.LeaderboardReducer(),
             leaderboardRepository = mockLeaderboardRepository,
             authService = mockAuthService
         )

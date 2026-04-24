@@ -1027,6 +1027,41 @@ Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
 
 ---
 
+## 16. R8/ProGuard Rules Maintenance
+
+### 16.1 When to Add ProGuard Rules
+
+Add `-keep` rules when adding:
+- **New dynamic feature modules** — Must preserve feature initializers and navigation providers
+- **New reflection-based initialization** — Ktor clients, Koin modules, DI factories
+- **New serializable models** — kotlinx.serialization classes need `$$serializer` preservation
+
+### 16.2 ProGuard Rule Locations
+
+| Scenario | File | Pattern |
+|----------|------|---------|
+| Feature module discovery | `app/proguard-rules.pro` | `-keep class com.creative.aiquiz.feature.{name}.di.*Initializer { *; }` |
+| Feature navigation | `app/proguard-rules.pro` | `-keep class com.creative.aiquiz.feature.{name}.navigation.*Provider { *; }` |
+| Core abstractions | `core/proguard-rules.pro` | Core interfaces (FeatureModuleInitializer, UseCase, etc.) |
+| New data models | `data/proguard-rules.pro` | Add to project `@Serializable` filter if using new packages |
+| Domain services | `domain/proguard-rules.pro` | Services/managers called via reflection |
+
+### 16.3 Testing Release Builds
+
+Before submitting code with new dynamic features:
+
+```bash
+# Build release APK (applies R8 shrinking)
+./gradlew assembleRelease
+
+# Check for NoClassDefFoundError at runtime by deploying release build
+./gradlew installRelease
+```
+
+If app crashes with NoClassDefFoundError on feature load, add preservation rule to `app/proguard-rules.pro`.
+
+---
+
 ## 17. Code Review Checklist
 
 Before PR submission verify:

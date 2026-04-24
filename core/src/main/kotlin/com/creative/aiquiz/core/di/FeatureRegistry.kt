@@ -5,6 +5,7 @@ import timber.log.Timber
 
 object FeatureRegistry {
 
+    // R8: When adding entries, also add -keep rules in app/proguard-rules.pro
     private val KNOWN_FEATURE_INITIALIZERS = listOf(
         "com.creative.aiquiz.feature.game.di.GameFeatureInitializer",
         "com.creative.aiquiz.feature.menu.di.MenuFeatureInitializer",

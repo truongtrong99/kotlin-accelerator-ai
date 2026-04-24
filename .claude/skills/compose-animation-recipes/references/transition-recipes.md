@@ -1,7 +1,6 @@
 # Transition Recipes
 
-All specs from `com.creative.aiquiz.ui.component.effect.motion.QzdsMotionPresets`.
-All durations from `com.creative.aiquiz.theme.QzdsPrimitiveMotion`.
+`{MP}` = detected MotionPresets, `{PM}` = detected PrimitiveMotion.
 
 ---
 
@@ -12,8 +11,8 @@ All durations from `com.creative.aiquiz.theme.QzdsPrimitiveMotion`.
 AnimatedContent(
     targetState = uiState,
     transitionSpec = {
-        fadeIn(animationSpec = QzdsMotionPresets.Smooth)
-            .togetherWith(fadeOut(animationSpec = QzdsMotionPresets.Quick))
+        fadeIn(animationSpec = {MP}.Smooth)
+            .togetherWith(fadeOut(animationSpec = {MP}.Quick))
     },
     label = "stateCrossFade",
 ) { state ->
@@ -27,26 +26,26 @@ AnimatedContent(
 ---
 
 ## 2. Slide Left / Right (page turn)
-**Use when:** quiz question advances forward/backward, tab content switches.
+**Use when:** content advances forward/backward, tab content switches.
 
 ```kotlin
 AnimatedContent(
-    targetState = questionIndex,
+    targetState = pageIndex,
     transitionSpec = {
         val toRight = targetState > initialState
         (slideInHorizontally(
-            animationSpec = QzdsMotionPresets.Gentle,
+            animationSpec = {MP}.Gentle,
             initialOffsetX = { if (toRight) it else -it },
-        ) + fadeIn(QzdsMotionPresets.Smooth))
+        ) + fadeIn({MP}.Smooth))
             .togetherWith(
                 slideOutHorizontally(
-                    animationSpec = QzdsMotionPresets.Quick,
+                    animationSpec = {MP}.Quick,
                     targetOffsetX = { if (toRight) -it else it },
-                ) + fadeOut(QzdsMotionPresets.Quick)
+                ) + fadeOut({MP}.Quick)
             )
     },
-    label = "questionSlide",
-) { index -> QuestionView(index) }
+    label = "pageSlide",
+) { index -> PageView(index) }
 ```
 
 ---
@@ -58,8 +57,8 @@ AnimatedContent(
 AnimatedContent(
     targetState = isExpanded,
     transitionSpec = {
-        (fadeIn(QzdsMotionPresets.Smooth) + expandVertically(animationSpec = QzdsMotionPresets.Gentle))
-            .togetherWith(fadeOut(QzdsMotionPresets.Quick) + shrinkVertically(QzdsMotionPresets.Quick))
+        (fadeIn({MP}.Smooth) + expandVertically(animationSpec = {MP}.Gentle))
+            .togetherWith(fadeOut({MP}.Quick) + shrinkVertically({MP}.Quick))
             .using(SizeTransform(clip = false))
     },
     label = "expandCollapse",
@@ -77,11 +76,11 @@ AnimatedContent(
 AnimatedContent(
     targetState = dialogStep,
     transitionSpec = {
-        (scaleIn(initialScale = 0.92f, animationSpec = QzdsMotionPresets.Gentle) +
-         fadeIn(QzdsMotionPresets.Smooth))
+        (scaleIn(initialScale = 0.92f, animationSpec = {MP}.Gentle) +
+         fadeIn({MP}.Smooth))
             .togetherWith(
-                scaleOut(targetScale = 0.92f, animationSpec = QzdsMotionPresets.Quick) +
-                fadeOut(QzdsMotionPresets.Quick)
+                scaleOut(targetScale = 0.92f, animationSpec = {MP}.Quick) +
+                fadeOut({MP}.Quick)
             )
     },
     label = "dialogStepTransition",
@@ -95,7 +94,6 @@ AnimatedContent(
 Requires `ExperimentalSharedTransitionApi` (Compose 1.7+).
 
 ```kotlin
-// In the source composable:
 SharedTransitionLayout {
     AnimatedContent(targetState = showDetail) { isDetail ->
         if (!isDetail) {
@@ -104,7 +102,7 @@ SharedTransitionLayout {
                     state = rememberSharedContentState(key = "hero-image"),
                     animatedVisibilityScope = this@AnimatedContent,
                     boundsTransform = { _, _ ->
-                        spring(animationSpec = QzdsMotionPresets.Gentle)
+                        spring(animationSpec = {MP}.Gentle)
                     },
                 )
             )
@@ -129,17 +127,17 @@ SharedTransitionLayout {
 val transition = updateTransition(targetState = isSelected, label = "selectionTransition")
 
 val scale by transition.animateFloat(
-    transitionSpec = { QzdsMotionPresets.Snappy },
+    transitionSpec = { {MP}.Snappy },
     label = "scale",
 ) { selected -> if (selected) 1.05f else 1f }
 
 val elevation by transition.animateDp(
-    transitionSpec = { QzdsMotionPresets.Smooth },
+    transitionSpec = { {MP}.Smooth },
     label = "elevation",
 ) { selected -> if (selected) 8.dp else 2.dp }
 
 val borderColor by transition.animateColor(
-    transitionSpec = { QzdsMotionPresets.Smooth },
+    transitionSpec = { {MP}.Smooth },
     label = "borderColor",
-) { selected -> if (selected) QzdsTheme.colorScheme.primary else Color.Transparent }
+) { selected -> if (selected) primaryColor else Color.Transparent }
 ```

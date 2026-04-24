@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,23 +49,19 @@ fun SettingItemTimePicker(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
     ) {
-        Box(
-            Modifier
+        AsyncImage(
+            model = uiState.iconRes,
+            contentDescription = uiState.text,
+            modifier = Modifier
                 .size(QzdsPrimitiveIconSize.Xl)
                 .clip(CircleShape)
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(QzdsPrimitiveColors.Purple500, QzdsPrimitiveColors.Purple600)
                     )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            AsyncImage(
-                model = uiState.iconRes,
-                contentDescription = uiState.text,
-                modifier = Modifier.size(QzdsPrimitiveIconSize.SmPlus)
-            )
-        }
+                )
+                .padding((QzdsPrimitiveIconSize.Xl - QzdsPrimitiveIconSize.SmPlus) / 2)
+        )
 
         Text(
             uiState.text,
@@ -75,21 +70,17 @@ fun SettingItemTimePicker(
             color = QzdsPrimitiveColors.Black600
         )
 
-        Box(
-            Modifier
+        Text(
+            uiState.formattedTime,
+            modifier = Modifier
                 .background(
                     color = QzdsPrimitiveColors.Yellow500,
                     shape = QzdsPrimitiveShape.Md
                 )
                 .padding(horizontal = QzdsPrimitiveSpacing.Sm, vertical = QzdsPrimitiveSpacing.Xs),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                uiState.formattedTime,
-                style = QzdsTheme.typography.subtitle2,
-                color = QzdsPrimitiveColors.White
-            )
-        }
+            style = QzdsTheme.typography.subtitle2,
+            color = QzdsPrimitiveColors.White
+        )
     }
 }
 

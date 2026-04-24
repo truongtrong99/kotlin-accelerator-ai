@@ -17,6 +17,7 @@ import com.creative.aiquiz.domain.usecase.auth.SignUpWithEmailUseCase
 import com.creative.aiquiz.domain.usecase.auth.UpdatePasswordUseCase
 import com.creative.aiquiz.domain.usecase.auth.VerifyRecoveryOtpUseCase
 import com.creative.aiquiz.feature.menu.screen.MenuDialogState
+import com.creative.aiquiz.feature.menu.viewmodel.MenuReducer
 import com.creative.aiquiz.feature.menu.viewmodel.MenuUiEvent
 import com.creative.aiquiz.feature.menu.viewmodel.MenuViewModel
 import io.mockk.coEvery
@@ -102,6 +103,7 @@ class MenuViewModelTest {
 
     private fun createViewModel(): MenuViewModel {
         return MenuViewModel(
+            reducer = MenuReducer(),
             signInWithGoogleUseCase = mockSignInUseCase,
             signInWithEmailUseCase = realSignInWithEmailUseCase,
             signUpWithEmailUseCase = realSignUpWithEmailUseCase,
@@ -169,9 +171,6 @@ class MenuViewModelTest {
 
         viewModel.menuUiEvents.test {
             viewModel.startNewGame()
-            advanceUntilIdle()
-
-            viewModel.startGameWithCategory(null)
             advanceUntilIdle()
 
             val event = awaitItem()

@@ -20,7 +20,6 @@ import com.creative.aiquiz.theme.QzdsPrimitiveSpacing
 import com.creative.aiquiz.ui.component.menu.MenuTopCompose
 import com.creative.aiquiz.ui.component.menu.MenuUserPanel
 import com.creative.aiquiz.ui.launcher.UniversalBackground
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -79,30 +78,26 @@ private fun MenuScreenContentLoadingPreview() {
     )
 }
 
-private val NoOpJob = Job().apply { complete() }
-
 private class PreviewMenuViewModel : IMenuViewModel {
     override val contentState = MutableStateFlow(MenuContentUiState.empty.copy(isLoading = false))
     override val dialogState = MutableStateFlow<MenuDialogState>(MenuDialogState.None)
     override val menuUiEvents = MutableSharedFlow<MenuUiEvent>()
-    override fun startNewGame() = NoOpJob
-    override fun navigateToSettings() = NoOpJob
-    override fun navigateToLeaderboard() = NoOpJob
-    override fun signOut() = NoOpJob
-    override fun signIn(context: android.content.Context) = NoOpJob
+    override fun startNewGame() {}
+    override fun navigateToSettings() {}
+    override fun navigateToLeaderboard() {}
+    override fun signOut() {}
+    override fun signIn(context: android.content.Context) {}
     override fun showAuthDialog() {}
     override fun showSignOutConfirmDialog() {}
     override fun showEmailAuthDialog() {}
-    override fun signInWithEmail(email: String, password: String) = NoOpJob
-    override fun signUpWithEmail(email: String, password: String, confirmPassword: String) = NoOpJob
-    override fun resetPassword(email: String) = NoOpJob
-    override fun verifyRecoveryOtp(email: String, token: String) = NoOpJob
-    override fun resetPasswordAfterOtp(email: String, newPassword: String, confirmPassword: String) = NoOpJob
+    override fun signInWithEmail(email: String, password: String) {}
+    override fun signUpWithEmail(email: String, password: String, confirmPassword: String) {}
+    override fun resetPassword(email: String) {}
+    override fun verifyRecoveryOtp(email: String, token: String) {}
+    override fun resetPasswordAfterOtp(email: String, newPassword: String, confirmPassword: String) {}
     override fun changeEmailAuthMode(mode: com.creative.aiquiz.ui.component.auth.EmailAuthMode) {}
     override fun showUpdatePasswordDialog() {}
-    override fun updatePassword(newPassword: String, confirmPassword: String) = NoOpJob
+    override fun updatePassword(newPassword: String, confirmPassword: String) {}
     override fun dismissCurrentDialog() {}
     override fun onAuthAction() {}
-    override fun startGameWithCategory(category: String?) {}
-    override fun startPracticeWithCategory(category: String?) {}
 }

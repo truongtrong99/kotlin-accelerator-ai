@@ -1,7 +1,6 @@
 # Entrance Recipes
 
-All specs from `com.creative.aiquiz.ui.component.effect.motion.QzdsMotionPresets`.
-All durations from `com.creative.aiquiz.theme.QzdsPrimitiveMotion`.
+`{MP}` = detected MotionPresets, `{PM}` = detected PrimitiveMotion, `{P}` = component prefix.
 
 ---
 
@@ -11,14 +10,14 @@ All durations from `com.creative.aiquiz.theme.QzdsPrimitiveMotion`.
 ```kotlin
 AnimatedVisibility(
     visible = isVisible,
-    enter = fadeIn(animationSpec = QzdsMotionPresets.Smooth) +
+    enter = fadeIn(animationSpec = {MP}.Smooth) +
             slideInVertically(
-                animationSpec = QzdsMotionPresets.Gentle,
+                animationSpec = {MP}.Gentle,
                 initialOffsetY = { it / 4 },
             ),
-    exit = fadeOut(animationSpec = QzdsMotionPresets.Quick) +
+    exit = fadeOut(animationSpec = {MP}.Quick) +
            slideOutVertically(
-               animationSpec = QzdsMotionPresets.Quick,
+               animationSpec = {MP}.Quick,
                targetOffsetY = { it / 4 },
            ),
 ) { content() }
@@ -34,19 +33,19 @@ AnimatedVisibility(
     visible = isVisible,
     enter = scaleIn(
         initialScale = 0.85f,
-        animationSpec = QzdsMotionPresets.Bouncy,
-    ) + fadeIn(animationSpec = QzdsMotionPresets.Smooth),
+        animationSpec = {MP}.Bouncy,
+    ) + fadeIn(animationSpec = {MP}.Smooth),
     exit = scaleOut(
         targetScale = 0.85f,
-        animationSpec = QzdsMotionPresets.Quick,
-    ) + fadeOut(animationSpec = QzdsMotionPresets.Quick),
+        animationSpec = {MP}.Quick,
+    ) + fadeOut(animationSpec = {MP}.Quick),
 ) { content() }
 ```
 
 ---
 
 ## 3. Staggered List Entrance
-**Use when:** answer options load sequentially, leaderboard rows appear one-by-one.
+**Use when:** list items load sequentially, rows appear one-by-one.
 
 ```kotlin
 items.forEachIndexed { index, item ->
@@ -57,9 +56,9 @@ items.forEachIndexed { index, item ->
     }
     AnimatedVisibility(
         visible = visible.value,
-        enter = fadeIn(animationSpec = QzdsMotionPresets.Smooth) +
+        enter = fadeIn(animationSpec = {MP}.Smooth) +
                 slideInHorizontally(
-                    animationSpec = QzdsMotionPresets.Gentle,
+                    animationSpec = {MP}.Gentle,
                     initialOffsetX = { -it / 3 },
                 ),
     ) { ItemComposable(item) }
@@ -69,34 +68,34 @@ items.forEachIndexed { index, item ->
 ---
 
 ## 4. Text Reveal (character-by-character)
-**Use when:** question text appears, AI hint is revealed, result message animates in.
-Uses `QzdsTextReveal` from Phase 1 — do not re-implement.
+**Use when:** text appears progressively, hint is revealed.
+Check if project has a TextReveal effect — use it directly, don't re-implement.
 
 ```kotlin
-// trigger = 0 → hidden, trigger > 0 → reveal
-QzdsTextReveal(
+// If project has {P}TextReveal:
+{P}TextReveal(
     text = questionText,
-    trigger = revealTrigger,        // increment to replay
-    style = QzdsTheme.typography.bodyLarge,
-    delayPerChar = 30,              // ms per character (default)
+    trigger = revealTrigger,
+    style = {P}Theme.typography.body1,
+    delayPerChar = 30,
 )
 ```
 
 ---
 
 ## 5. Slide In from Edge (page-level)
-**Use when:** screen enters from the right during navigation, panel slides in from bottom.
+**Use when:** screen enters from right during navigation, panel slides in from bottom.
 
 ```kotlin
 AnimatedVisibility(
     visible = isVisible,
     enter = slideInHorizontally(
-        animationSpec = QzdsMotionPresets.Gentle,
+        animationSpec = {MP}.Gentle,
         initialOffsetX = { it },    // from right; use { -it } for left
-    ) + fadeIn(animationSpec = QzdsMotionPresets.Smooth),
+    ) + fadeIn(animationSpec = {MP}.Smooth),
     exit = slideOutHorizontally(
-        animationSpec = QzdsMotionPresets.Quick,
+        animationSpec = {MP}.Quick,
         targetOffsetX = { -it / 2 },
-    ) + fadeOut(animationSpec = QzdsMotionPresets.Quick),
+    ) + fadeOut(animationSpec = {MP}.Quick),
 ) { content() }
 ```

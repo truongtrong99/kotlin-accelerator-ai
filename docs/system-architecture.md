@@ -896,6 +896,40 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 
 ---
 
+## 10. Build Configuration & Optimization
+
+### 10.1 R8 Code Shrinking (Release Builds - Apr 22, 2026)
+
+**Enablement** (app/build.gradle.kts):
+- `isMinifyEnabled = true` — Code shrinking via R8
+- `isShrinkResources = true` — Unused resource shrinking
+- ProGuard rules: `app/proguard-rules.pro` + consumer rules in library modules
+
+**ProGuard Rules Files**:
+| Module | Purpose |
+|--------|---------|
+| `app/proguard-rules.pro` | Main app rules (Kotlin serialization, Ktor, Supabase, Koin, DRE-KT, feature discovery) |
+| `app/consumer-rules.pro` | Exposed to dependent modules (feature modules need to keep their discovery classes) |
+| `core/proguard-rules.pro` | Core abstractions (FeatureModuleInitializer, Routes, UseCase bases) |
+| `data/proguard-rules.pro` | Data layer (repositories, models, Supabase client) |
+| `domain/proguard-rules.pro` | Domain logic (managers, services, use cases) |
+| `secrets/proguard-rules.pro` | NDK secret management (NativeSecretBridge, JNI methods) |
+
+**Key Rules**:
+- **Feature Discovery**: `-keep class com.creative.aiquiz.feature.*.di.*Initializer { *; }` (Class.forName reflection in FeatureRegistry)
+- **Navigation Providers**: `-keep class com.creative.aiquiz.feature.*.navigation.*Provider { *; }` (Route discovery via reflection)
+- **Serialization**: Keep all `$$serializer` classes and `Companion` objects (kotlinx.serialization)
+- **Ktor/Supabase**: Keep all classes (no DCE due to reflection-based initialization)
+- **Koin**: Keep all classes (DI via reflection)
+
+**Size Reduction**:
+- Debug APK: 33 MB
+- Release APK: 7.2 MB (78% reduction)
+
+**Testing**: Always test release builds before publishing. Use `./gradlew assembleRelease` to verify R8 rules don't strip required classes.
+
+---
+
 ## 11. Recent Changes (Mar-Apr 2026 - Pure Reducer + Event Bus + Email Auth)
 
 ### Apr 2026: GameViewModel Redesign (Pure Reducer + Event Bus Pattern)
