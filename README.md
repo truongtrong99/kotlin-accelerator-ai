@@ -6,10 +6,6 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 ![Platform](https://img.shields.io/badge/platform-Android-blue)
 ![Language](https://img.shields.io/badge/language-Kotlin%202.3.0-purple)
 
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=dan-tech-academy/kotlin-accelerator-ai&type=Date)](https://star-history.com/#dan-tech-academy/kotlin-accelerator-ai&Date)
-
 ---
 
 ## What You'll Learn
