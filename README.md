@@ -119,11 +119,18 @@ python3 scripts/encode-secrets.py   # Encode secrets for NDK layer
 
 ### Install Claude Code Skills (Optional)
 
+Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dan-tech-academy/kotlin-accelerator-ai/master/install-skills.sh | bash
+gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
+  -H "Accept: application/vnd.github.raw" | bash
 ```
 
-Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation.
+Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
+
+> **Prerequisites:**
+> - `gh auth login` — authenticate GitHub CLI once
+> - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
 
 ---
 

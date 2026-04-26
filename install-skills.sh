@@ -3,17 +3,24 @@
 # Install Claude Code skills & agents from kotlin-accelerator-ai repo.
 # Run from ANY project directory — fetches .claude/skills/ and .claude/agents/
 # from GitHub and installs them into your current project.
+# Repo is PRIVATE — requires GitHub auth (gh CLI or GITHUB_TOKEN).
 # =============================================================================
 #
-# Quick install (run from your project root):
-#   curl -fsSL https://raw.githubusercontent.com/dan-tech-academy/kotlin-accelerator-ai/master/install-skills.sh | bash
+# Quick install via gh CLI (run from your project root):
+#   gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
+#     -H "Accept: application/vnd.github.raw" | bash
 #
-# Or download and run:
-#   curl -fsSLO https://raw.githubusercontent.com/dan-tech-academy/kotlin-accelerator-ai/master/install-skills.sh
-#   bash install-skills.sh
+# Or with GITHUB_TOKEN env var (CI / automation):
+#   curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+#     -H "Accept: application/vnd.github.raw" \
+#     https://api.github.com/repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh | bash
+#
+# Or clone and run locally:
+#   gh repo clone dan-tech-academy/kotlin-accelerator-ai && \
+#     bash kotlin-accelerator-ai/install-skills.sh
 #
 # Options:
-#   -y, --yes       Skip confirmation
+#   -y, --yes       Skip confirmation (auto-applied when piped)
 #   --dry-run       Show what would be installed without installing
 #   --branch NAME   Fetch from a specific branch (default: master)
 #   --help          Show this help
@@ -36,27 +43,67 @@ while [[ "$#" -gt 0 ]]; do
     shift
 done
 
+# Auto-skip confirm when stdin is not a TTY (piped install: gh api ... | bash)
+if [[ ! -t 0 ]]; then
+    SKIP_CONFIRM=true
+fi
+
 # Colors
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; RED='\033[0;31m'
 BOLD='\033[1m'; NC='\033[0m'
 
 PROJECT_ROOT="$(pwd)"
 TARGET_DIR="$PROJECT_ROOT/.claude"
-ARCHIVE_URL="https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz"
 TMP_DIR=$(mktemp -d)
 
 cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT
 
+# Detect available GitHub auth method.
+# Priority: gh CLI (uses OS keychain) > GITHUB_TOKEN env var.
+detect_auth_method() {
+    if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+        echo "gh"
+    elif [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        echo "token"
+    else
+        echo "none"
+    fi
+}
+
+# Stream private-repo tarball to tar via authenticated transport.
+fetch_tarball() {
+    local method=$1
+    case "$method" in
+        gh)
+            gh api "repos/$REPO/tarball/$BRANCH" | tar -xz -C "$TMP_DIR"
+            ;;
+        token)
+            curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+                -L "https://api.github.com/repos/$REPO/tarball/$BRANCH" \
+                | tar -xz -C "$TMP_DIR"
+            ;;
+    esac
+}
+
 echo -e "\n${BLUE}${BOLD}=== Claude Code Skills Installer ===${NC}\n"
 echo -e "${BLUE}i${NC} Target project: $PROJECT_ROOT"
 echo -e "${BLUE}i${NC} Source: github.com/$REPO ($BRANCH branch)\n"
 
-# Download and extract repo archive
-echo -e "${BLUE}i${NC} Fetching skills from GitHub..."
-if ! curl -fsSL "$ARCHIVE_URL" | tar -xz -C "$TMP_DIR" 2>/dev/null; then
-    echo -e "${RED}x${NC} Failed to download from $ARCHIVE_URL"
-    echo -e "  Check your internet connection and that the repo/branch exists."
+AUTH_METHOD=$(detect_auth_method)
+if [[ "$AUTH_METHOD" == "none" ]]; then
+    echo -e "${RED}x${NC} Not authenticated to GitHub (repo is private)."
+    echo -e "  Pick one:"
+    echo -e "    1. ${BOLD}gh auth login${NC}            (recommended for local dev)"
+    echo -e "    2. ${BOLD}export GITHUB_TOKEN=...${NC}  (for CI; needs 'repo' scope)"
+    echo -e "  Then re-run this script."
+    exit 1
+fi
+
+echo -e "${BLUE}i${NC} Fetching skills from GitHub (auth: $AUTH_METHOD)..."
+if ! fetch_tarball "$AUTH_METHOD" 2>/dev/null; then
+    echo -e "${RED}x${NC} Failed to fetch tarball for $REPO@$BRANCH"
+    echo -e "  Check your auth, network, and that the branch exists."
     exit 1
 fi
 
