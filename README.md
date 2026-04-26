@@ -128,6 +128,8 @@ gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
 
 Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
 
+> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
+
 > **Prerequisites:**
 > - `gh auth login` — authenticate GitHub CLI once
 > - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
