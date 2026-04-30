@@ -1,0 +1,36 @@
+<!--
+  Snippet to merge into :app/src/main/AndroidManifest.xml.
+  Place inside <application> tag.
+-->
+
+<!-- AdMob Application ID — REQUIRED. App crashes on launch if missing. -->
+<meta-data
+    android:name="com.google.android.gms.ads.APPLICATION_ID"
+    android:value="@string/admob_application_id" />
+
+<!-- AD_SERVICES_CONFIG required for SDK v23+ on Android 33+ -->
+<meta-data
+    android:name="android.adservices.AD_SERVICES_CONFIG"
+    android:resource="@xml/gma_ad_services_config"
+    tools:replace="android:resource" />
+
+<!--
+  Add to res/values/strings.xml:
+
+  <string name="admob_application_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+
+  Replace with your real App ID in release builds (or use product flavors).
+-->
+
+<!--
+  Add res/xml/gma_ad_services_config.xml:
+
+  <?xml version="1.0" encoding="utf-8"?>
+  <ad-services-config>
+      <topics-api allowAllToAccess="true" />
+      <attribution-api allowAllToAccess="true" />
+      <custom-audiences-api allowAllToAccess="true" />
+      <protected-signals-api allowAllToAccess="true" />
+      <ad-selection-api allowAllToAccess="true" />
+  </ad-services-config>
+-->

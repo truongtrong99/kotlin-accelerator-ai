@@ -1,0 +1,52 @@
+// File: ads/src/main/kotlin/{{PACKAGE_PATH}}/impl/AdRepositoryImpl.kt
+// Place in :ads module
+
+package {{ADS_PACKAGE}}.impl
+
+import android.app.Activity
+import android.content.Context
+import {{DOMAIN_PACKAGE}}.repository.AdRepository
+import {{ADS_PACKAGE}}.manager.InterstitialAdManager
+import {{ADS_PACKAGE}}.manager.RewardedAdManager
+import {{ADS_PACKAGE}}.model.AdUnitIds
+
+internal class AdRepositoryImpl(
+    appContext: Context,
+    adUnits: AdUnitIds,
+) : AdRepository {
+
+    private val interstitial = InterstitialAdManager(appContext, adUnits.interstitial)
+    private val rewarded = RewardedAdManager(appContext, adUnits.rewarded)
+
+    @Volatile
+    private var adsEnabled: Boolean = true
+
+    override fun preloadInterstitial() {
+        if (adsEnabled) interstitial.load()
+    }
+
+    override fun isInterstitialReady(): Boolean = adsEnabled && interstitial.isReady()
+
+    override fun showInterstitialIfReady(activity: Activity): Boolean {
+        if (!adsEnabled) return false
+        return interstitial.showIfReady(activity)
+    }
+
+    override fun preloadRewarded() {
+        if (adsEnabled) rewarded.load()
+    }
+
+    override fun isRewardedReady(): Boolean = adsEnabled && rewarded.isReady()
+
+    override fun showRewardedIfReady(
+        activity: Activity,
+        onReward: (Int, String) -> Unit,
+    ): Boolean {
+        if (!adsEnabled) return false
+        return rewarded.showIfReady(activity, onReward)
+    }
+
+    override fun setAdsEnabled(enabled: Boolean) {
+        adsEnabled = enabled
+    }
+}

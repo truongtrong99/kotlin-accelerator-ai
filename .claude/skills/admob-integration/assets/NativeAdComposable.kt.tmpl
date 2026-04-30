@@ -1,0 +1,60 @@
+// File: ads/src/main/kotlin/{{PACKAGE_PATH}}/compose/NativeAdCard.kt
+
+package {{ADS_PACKAGE}}.compose
+
+import android.view.LayoutInflater
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.nativead.MediaView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.material.button.MaterialButton
+import {{ADS_PACKAGE}}.R
+
+/**
+ * Renders a NativeAd via AndroidView. Requires res/layout/layout_native_ad.xml
+ * with views id'd: ad_headline, ad_body, ad_call_to_action, ad_media, ad_icon.
+ */
+@Composable
+fun NativeAdCard(
+    nativeAd: NativeAd,
+    modifier: Modifier = Modifier,
+) {
+    AndroidView(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        factory = { ctx ->
+            LayoutInflater.from(ctx).inflate(R.layout.layout_native_ad, null) as NativeAdView
+        },
+        update = { view -> populate(view, nativeAd) },
+    )
+}
+
+private fun populate(view: NativeAdView, ad: NativeAd) {
+    val headline = view.findViewById<TextView>(R.id.ad_headline)
+    val body = view.findViewById<TextView>(R.id.ad_body)
+    val cta = view.findViewById<MaterialButton>(R.id.ad_call_to_action)
+    val media = view.findViewById<MediaView>(R.id.ad_media)
+    val icon = view.findViewById<ImageView>(R.id.ad_icon)
+
+    headline.text = ad.headline
+    body.text = ad.body
+    cta.text = ad.callToAction
+    ad.icon?.drawable?.let { icon.setImageDrawable(it) }
+
+    view.headlineView = headline
+    view.bodyView = body
+    view.callToActionView = cta
+    view.mediaView = media
+    view.iconView = icon
+
+    // CRITICAL: register the ad — without this, clicks/impressions don't fire
+    view.setNativeAd(ad)
+}

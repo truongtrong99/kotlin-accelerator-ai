@@ -1,0 +1,15 @@
+// File: ads/src/main/kotlin/{{PACKAGE_PATH}}/model/AdUnitIds.kt
+
+package {{ADS_PACKAGE}}.model
+
+/**
+ * Plain data class — no AdMob imports.
+ * Wired from BuildConfig in AdsModule (Koin).
+ */
+data class AdUnitIds(
+    val banner: String,
+    val interstitial: String,
+    val rewarded: String,
+    val nativeAd: String,
+    val appOpen: String,
+)

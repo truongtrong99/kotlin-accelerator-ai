@@ -1,0 +1,83 @@
+// File: ads/src/main/kotlin/{{PACKAGE_PATH}}/manager/RewardedAdManager.kt
+
+package {{ADS_PACKAGE}}.manager
+
+import android.app.Activity
+import android.content.Context
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import timber.log.Timber
+import kotlin.math.min
+
+internal class RewardedAdManager(
+    private val appContext: Context,
+    private val adUnitId: String,
+) {
+    private var ad: RewardedAd? = null
+    private var isLoading: Boolean = false
+    private var attempts: Int = 0
+    private var lastFailedAt: Long = 0L
+
+    private val backoffMs: Long
+        get() = min(60_000L, 1000L shl min(attempts, 6))
+
+    fun load() {
+        if (ad != null || isLoading) return
+        if (System.currentTimeMillis() - lastFailedAt < backoffMs) return
+
+        isLoading = true
+        RewardedAd.load(
+            appContext,
+            adUnitId,
+            AdRequest.Builder().build(),
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(loaded: RewardedAd) {
+                    isLoading = false
+                    attempts = 0
+                    ad = loaded.also(::wireCallbacks)
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    isLoading = false
+                    ad = null
+                    attempts += 1
+                    lastFailedAt = System.currentTimeMillis()
+                    Timber.e("Rewarded load failed: code=${error.code} ${error.message}")
+                }
+            },
+        )
+    }
+
+    fun isReady(): Boolean = ad != null
+
+    /** @param onReward fires when user fully watches video. */
+    fun showIfReady(
+        activity: Activity,
+        onReward: (amount: Int, type: String) -> Unit,
+    ): Boolean {
+        val current = ad ?: run { load(); return false }
+        current.show(activity) { reward ->
+            onReward(reward.amount, reward.type)
+        }
+        return true
+    }
+
+    private fun wireCallbacks(loaded: RewardedAd) {
+        loaded.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                ad = null
+                load()
+            }
+
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                Timber.e("Rewarded show failed: ${error.message}")
+                ad = null
+                load()
+            }
+        }
+    }
+}

@@ -1,0 +1,31 @@
+// File: domain/src/main/kotlin/{{PACKAGE_PATH}}/repository/AdRepository.kt
+// Place in :domain module — no AdMob imports here
+
+package {{DOMAIN_PACKAGE}}.repository
+
+import android.app.Activity
+
+/**
+ * Public surface for ad operations. Implementations live in :ads module
+ * and MUST NOT leak Mobile Ads SDK types (AdView, InterstitialAd, etc.).
+ */
+interface AdRepository {
+
+    // ---------- Interstitial ----------
+    fun preloadInterstitial()
+    fun isInterstitialReady(): Boolean
+    /** @return true if shown, false if not ready (caller falls back). */
+    fun showInterstitialIfReady(activity: Activity): Boolean
+
+    // ---------- Rewarded Video ----------
+    fun preloadRewarded()
+    fun isRewardedReady(): Boolean
+    /** @return true if show initiated. onReward fires only when user fully watched. */
+    fun showRewardedIfReady(
+        activity: Activity,
+        onReward: (amount: Int, type: String) -> Unit,
+    ): Boolean
+
+    // ---------- Premium / Ad-Free Toggle ----------
+    fun setAdsEnabled(enabled: Boolean)
+}

@@ -8,6 +8,25 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 
 ---
 
+## Install Claude Code Skills
+
+Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
+
+```bash
+gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
+  -H "Accept: application/vnd.github.raw" | bash
+```
+
+Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
+
+> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
+
+> **Prerequisites:**
+> - `gh auth login` — authenticate GitHub CLI once
+> - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
+
+---
+
 ## What You'll Learn
 
 | Topic | What's Covered |
@@ -116,25 +135,6 @@ python3 scripts/encode-secrets.py   # Encode secrets for NDK layer
 ./gradlew :app:jacocoVerification    # 65% minimum enforcement
 ./gradlew detekt                     # Static analysis
 ```
-
-### Install Claude Code Skills (Optional)
-
-Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
-
-```bash
-gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
-  -H "Accept: application/vnd.github.raw" | bash
-```
-
-Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
-
-> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
-
-> **Prerequisites:**
-> - `gh auth login` — authenticate GitHub CLI once
-> - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
-
----
 
 ## Key Patterns
 

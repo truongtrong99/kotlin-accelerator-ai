@@ -1,0 +1,39 @@
+// File: ads/src/main/kotlin/{{PACKAGE_PATH}}/di/AdsModule.kt
+
+package {{ADS_PACKAGE}}.di
+
+import {{DOMAIN_PACKAGE}}.repository.AdRepository
+import {{ADS_PACKAGE}}.BuildConfig
+import {{ADS_PACKAGE}}.impl.AdRepositoryImpl
+import {{ADS_PACKAGE}}.manager.AppOpenAdManager
+import {{ADS_PACKAGE}}.model.AdUnitIds
+import org.koin.android.ext.koin.androidApplication
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
+
+val adsModule = module {
+
+    single<AdUnitIds> {
+        AdUnitIds(
+            banner = BuildConfig.ADMOB_BANNER,
+            interstitial = BuildConfig.ADMOB_INTERSTITIAL,
+            rewarded = BuildConfig.ADMOB_REWARDED,
+            nativeAd = BuildConfig.ADMOB_NATIVE,
+            appOpen = BuildConfig.ADMOB_APP_OPEN,
+        )
+    }
+
+    single<AdRepository> {
+        AdRepositoryImpl(
+            appContext = androidContext(),
+            adUnits = get(),
+        )
+    }
+
+    single {
+        AppOpenAdManager(
+            app = androidApplication(),
+            adUnitId = get<AdUnitIds>().appOpen,
+        )
+    }
+}
