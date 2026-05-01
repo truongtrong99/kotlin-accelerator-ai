@@ -59,12 +59,11 @@ class LauncherActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
-        Timber.d("onDestroy: LauncherActivity destroyed")
-
         lifecycleScope.launch {
             audioManager.release()
         }
+        super.onDestroy()
+        Timber.d("onDestroy: LauncherActivity destroyed")
     }
 
     private fun scheduleNotificationIfEnabled() {
