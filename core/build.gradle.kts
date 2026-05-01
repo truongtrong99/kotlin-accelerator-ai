@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.aiquiz.android.library)
-    alias(libs.plugins.aiquiz.jacoco)
+    alias(libs.plugins.kta.android.library)
+    alias(libs.plugins.kta.jacoco)
     alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-    namespace = "com.creative.aiquiz.core"
+    namespace = "com.creative.kta.core"
 
     buildTypes {
         debug {

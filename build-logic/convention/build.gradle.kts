@@ -12,23 +12,23 @@ dependencies {
 gradlePlugin {
     plugins {
         register("androidLibrary") {
-            id = "aiquiz.android.library"
+            id = "kta.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
         register("androidFeature") {
-            id = "aiquiz.android.feature"
+            id = "kta.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
         register("androidCompose") {
-            id = "aiquiz.android.compose"
+            id = "kta.android.compose"
             implementationClass = "AndroidComposeConventionPlugin"
         }
         register("jacocoConvention") {
-            id = "aiquiz.jacoco"
+            id = "kta.jacoco"
             implementationClass = "JacocoConventionPlugin"
         }
         register("detektConvention") {
-            id = "aiquiz.detekt"
+            id = "kta.detekt"
             implementationClass = "DetektConventionPlugin"
         }
     }

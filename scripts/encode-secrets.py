@@ -19,7 +19,7 @@ if sys.platform == 'win32':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 # JNI package path for the native bridge (in secrets module)
-JNI_PACKAGE = "com.creative.aiquiz.secrets"
+JNI_PACKAGE = "com.creative.kta.secrets"
 JNI_CLASS = "NativeSecretBridge"
 
 

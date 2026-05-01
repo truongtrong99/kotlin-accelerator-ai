@@ -5,8 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.google.services)
-    alias(libs.plugins.aiquiz.jacoco)
-    alias(libs.plugins.aiquiz.detekt)
+    alias(libs.plugins.kta.jacoco)
+    alias(libs.plugins.kta.detekt)
 }
 
 val localProps = Properties().apply {
@@ -24,7 +24,7 @@ val revenuecatApiKey = localProps["revenuecat.api.key"] as? String ?: ""
 extra["jacocoMinCoverage"] = "0.65"
 
 android {
-    namespace = "com.creative.aiquiz"
+    namespace = "com.creative.kta"
     compileSdk = 36
 
     // Declare dynamic feature modules (install-time delivery)
@@ -44,7 +44,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.creative.aiquiz"
+        applicationId = "com.creative.kta"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

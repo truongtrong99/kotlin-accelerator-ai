@@ -20,7 +20,7 @@
             android:name=".LauncherActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.MillionaireAIQuiz.Splash">
+            android:theme="@style/Theme.KotlinAccelerator.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

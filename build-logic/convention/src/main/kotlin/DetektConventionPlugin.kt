@@ -16,7 +16,7 @@ import org.gradle.kotlin.dsl.withType
  * - Parallel execution for multi-module speed
  *
  * Auto-applied via AndroidLibraryConventionPlugin and AndroidFeatureConventionPlugin.
- * For :app module, apply manually: alias(libs.plugins.aiquiz.detekt)
+ * For :app module, apply manually: alias(libs.plugins.kta.detekt)
  *
  * Usage: ./gradlew detekt
  */

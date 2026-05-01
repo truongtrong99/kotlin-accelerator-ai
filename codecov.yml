@@ -43,5 +43,5 @@ comment:
 flags:
   unittests:
     paths:
-      - app/src/main/java/com/creative/aiquiz/biz/
+      - app/src/main/java/com/creative/kta/biz/
     carryforward: true

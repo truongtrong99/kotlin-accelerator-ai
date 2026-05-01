@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Splash theme with Android 12+ icon background -->
-    <style name="Theme.MillionaireAIQuiz.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.KotlinAccelerator.Splash" parent="Theme.SplashScreen">
         <!-- Preview window background (shown during Application.onCreate) -->
         <item name="android:windowBackground">@color/splash_background</item>
         <!-- Splash screen content background -->

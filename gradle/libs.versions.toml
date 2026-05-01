@@ -138,9 +138,9 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 
 # Convention plugins (build-logic)
-aiquiz-android-library = { id = "aiquiz.android.library", version = "unspecified" }
-aiquiz-android-feature = { id = "aiquiz.android.feature", version = "unspecified" }
-aiquiz-android-compose = { id = "aiquiz.android.compose", version = "unspecified" }
-aiquiz-jacoco = { id = "aiquiz.jacoco", version = "unspecified" }
-aiquiz-detekt = { id = "aiquiz.detekt", version = "unspecified" }
+kta-android-library = { id = "kta.android.library", version = "unspecified" }
+kta-android-feature = { id = "kta.android.feature", version = "unspecified" }
+kta-android-compose = { id = "kta.android.compose", version = "unspecified" }
+kta-jacoco = { id = "kta.jacoco", version = "unspecified" }
+kta-detekt = { id = "kta.detekt", version = "unspecified" }
 

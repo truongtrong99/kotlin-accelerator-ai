@@ -1,0 +1,13 @@
+package com.creative.kta.feature.game.domain.manage
+
+data class TimerData(
+    val timeRemaining: Long,
+    val totalTime: Long
+) {
+    companion object {
+
+        fun empty() = TimerData(timeRemaining = 0L, totalTime = 0L)
+    }
+
+    fun isInitialized() = totalTime > 0L
+}

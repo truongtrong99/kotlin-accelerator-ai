@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Splash theme (shown during cold start) -->
-    <style name="Theme.MillionaireAIQuiz.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.KotlinAccelerator.Splash" parent="Theme.SplashScreen">
         <!-- Preview window with centered icon (for pre-Android 12) -->
         <item name="android:windowBackground">@drawable/splash_background</item>
         <!-- Splash screen content (for SplashScreen API) -->

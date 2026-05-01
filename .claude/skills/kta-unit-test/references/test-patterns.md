@@ -103,8 +103,8 @@ Use backtick descriptive names:
 ## File Location
 
 ```
-Source: app/src/main/java/com/creative/millionaireaiquiz/biz/{path}/{Class}.kt
-Test:   app/src/test/java/com/creative/millionaireaiquiz/biz/{path}/{Class}Test.kt
+Source: app/src/main/java/com/creative/KotlinAccelerator/biz/{path}/{Class}.kt
+Test:   app/src/test/java/com/creative/KotlinAccelerator/biz/{path}/{Class}Test.kt
 ```
 
 ## Run Tests

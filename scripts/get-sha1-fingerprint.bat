@@ -22,11 +22,11 @@ setlocal EnableDelayedExpansion
 ::   1. Go to APIs & Services ^> Credentials
 ::   2. Create OAuth 2.0 Client ID (Android type)
 ::   3. Enter the SHA-1 fingerprint shown by this script
-::   4. Enter your package name: com.creative.aiquiz
+::   4. Enter your package name: kta
 :: ============================================================================
 
 :: Configuration
-set "PACKAGE_NAME=com.creative.aiquiz"
+set "PACKAGE_NAME=com.creative.kta"
 set "KEYSTORE_TYPE=%~1"
 if "%KEYSTORE_TYPE%"=="" set "KEYSTORE_TYPE=debug"
 

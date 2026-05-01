@@ -21,13 +21,13 @@
 
 | Module | Package Structure | Example |
 |--------|-------------------|---------|
-| **app** | `com.creative.aiquiz` | LauncherActivity, App, AppNavHost |
-| **core** | `com.creative.aiquiz.core.*` | di, navigation, dispatchers, usecase, util |
-| **data** | `com.creative.aiquiz.data.*` | repository, datasource, model |
-| **domain** | `com.creative.aiquiz.domain.*` | manager, service, model |
-| **theme** | `com.creative.aiquiz.theme.*` | color, type, dimens |
-| **ui-components** | `com.creative.aiquiz.ui.component.*` | button, avatar, card, effect |
-| **feature/game** | `com.creative.aiquiz.feature.game.*` | screen, domain, dialog, navigation, di |
+| **app** | `kta` | LauncherActivity, App, AppNavHost |
+| **core** | `kta.core.*` | di, navigation, dispatchers, usecase, util |
+| **data** | `kta.data.*` | repository, datasource, model |
+| **domain** | `kta.domain.*` | manager, service, model |
+| **theme** | `kta.theme.*` | color, type, dimens |
+| **ui-components** | `kta.ui.component.*` | button, avatar, card, effect |
+| **feature/game** | `kta.feature.game.*` | screen, domain, dialog, navigation, di |
 
 ### 2.2 Files & Naming
 
@@ -108,10 +108,10 @@ class GameNavigationProvider : FeatureNavigationProvider {
 
 ```kotlin
 // 1. Package + imports (organized by group)
-package com.creative.aiquiz.feature.game.screen
+package kta.feature.game.screen
 
-import com.creative.aiquiz.core.*
-import com.creative.aiquiz.domain.*
+import kta.core.*
+import kta.domain.*
 import androidx.compose.runtime.*
 
 // 2. Constants
@@ -392,10 +392,10 @@ fun answerQuestion(answerId: Int) {
 
 ```kotlin
 // From other modules, only import core abstractions
-import com.creative.aiquiz.core.di.FeatureModuleInitializer
-import com.creative.aiquiz.core.navigation.FeatureNavigationProvider
-import com.creative.aiquiz.core.dispatchers.QzDispatchers
-import com.creative.aiquiz.core.usecase.UseCase
+import kta.core.di.FeatureModuleInitializer
+import kta.core.navigation.FeatureNavigationProvider
+import kta.core.dispatchers.QzDispatchers
+import kta.core.usecase.UseCase
 ```
 
 ### 6.2 Feature Module Imports
@@ -412,10 +412,10 @@ dependencies {
 }
 
 // In GameRoute.kt
-import com.creative.aiquiz.core.* // Core infrastructure
-import com.creative.aiquiz.domain.* // Domain managers
-import com.creative.aiquiz.ui.component.* // Qzds components
-import com.creative.aiquiz.theme.* // Theme
+import kta.core.* // Core infrastructure
+import kta.domain.* // Domain managers
+import kta.ui.component.* // Qzds components
+import kta.theme.* // Theme
 ```
 
 ### 6.3 Circular Dependency Prevention
@@ -424,7 +424,7 @@ import com.creative.aiquiz.theme.* // Theme
 
 ```kotlin
 // WRONG - creates circular dependency
-// import com.creative.aiquiz.feature.menu.MenuRoute
+// import ktaature.menu.MenuRoute
 
 // RIGHT - use navigation callbacks
 override fun onNavigateToMenu() {
@@ -1020,7 +1020,7 @@ class SecretManagerImpl(
 
 ### 15.2 Test Organization
 
-Test files in `src/test/kotlin/com/creative/millionaireaiquiz/`:
+Test files in `src/test/kotlin/com/creative/KotlinAccelerator/`:
 - **Unit tests**: Managers, ViewModels, repositories (~350+ cases)
 - **Integration tests**: SyncManager, AuthService, mappers
 - **Fixtures**: Helper data builders (FakeQuestionRepository, FakeAuthService)
@@ -1040,8 +1040,8 @@ Add `-keep` rules when adding:
 
 | Scenario | File | Pattern |
 |----------|------|---------|
-| Feature module discovery | `app/proguard-rules.pro` | `-keep class com.creative.aiquiz.feature.{name}.di.*Initializer { *; }` |
-| Feature navigation | `app/proguard-rules.pro` | `-keep class com.creative.aiquiz.feature.{name}.navigation.*Provider { *; }` |
+| Feature module discovery | `app/proguard-rules.pro` | `-keep class kta.feature.{name}.di.*Initializer { *; }` |
+| Feature navigation | `app/proguard-rules.pro` | `-keep class kta.feature.{name}.navigation.*Provider { *; }` |
 | Core abstractions | `core/proguard-rules.pro` | Core interfaces (FeatureModuleInitializer, UseCase, etc.) |
 | New data models | `data/proguard-rules.pro` | Add to project `@Serializable` filter if using new packages |
 | Domain services | `domain/proguard-rules.pro` | Services/managers called via reflection |

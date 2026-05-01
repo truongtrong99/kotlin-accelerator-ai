@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.aiquiz.android.library)
+    alias(libs.plugins.kta.android.library)
 }
 
 // Task to encode secrets - only runs when local.properties changes or secrets.cpp missing (clean build)
@@ -34,7 +34,7 @@ tasks.matching { it.name.contains("configureCMake") || it.name.contains("generat
 }
 
 android {
-    namespace = "com.creative.aiquiz.secrets"
+    namespace = "com.creative.kta.secrets"
 
     defaultConfig {
         ndk {

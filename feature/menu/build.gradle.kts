@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.aiquiz.android.feature)
-    alias(libs.plugins.aiquiz.android.compose)
-    alias(libs.plugins.aiquiz.jacoco)
+    alias(libs.plugins.kta.android.feature)
+    alias(libs.plugins.kta.android.compose)
+    alias(libs.plugins.kta.jacoco)
 }
 
 android {
-    namespace = "com.creative.aiquiz.feature.menu"
+    namespace = "com.creative.kta.feature.menu"
 }
 
 dependencies {

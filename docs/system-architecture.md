@@ -916,8 +916,8 @@ Click intent opens LauncherActivity with FLAG_ACTIVITY_NEW_TASK
 | `secrets/proguard-rules.pro` | NDK secret management (NativeSecretBridge, JNI methods) |
 
 **Key Rules**:
-- **Feature Discovery**: `-keep class com.creative.aiquiz.feature.*.di.*Initializer { *; }` (Class.forName reflection in FeatureRegistry)
-- **Navigation Providers**: `-keep class com.creative.aiquiz.feature.*.navigation.*Provider { *; }` (Route discovery via reflection)
+- **Feature Discovery**: `-keep class kta.feature.*.di.*Initializer { *; }` (Class.forName reflection in FeatureRegistry)
+- **Navigation Providers**: `-keep class kta.feature.*.navigation.*Provider { *; }` (Route discovery via reflection)
 - **Serialization**: Keep all `$$serializer` classes and `Companion` objects (kotlinx.serialization)
 - **Ktor/Supabase**: Keep all classes (no DCE due to reflection-based initialization)
 - **Koin**: Keep all classes (DI via reflection)

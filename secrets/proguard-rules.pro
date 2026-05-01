@@ -4,4 +4,4 @@
 }
 
 # Keep NativeSecretBridge class for JNI
--keep class com.creative.aiquiz.secrets.NativeSecretBridge { *; }
+-keep class com.creative.kta.secrets.NativeSecretBridge { *; }

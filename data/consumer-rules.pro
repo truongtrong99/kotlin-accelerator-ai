@@ -1,13 +1,13 @@
 # Consumer rules for :data module
 # Keep repository interfaces and service interfaces
--keep class com.creative.aiquiz.data.repo.** { *; }
--keep class com.creative.aiquiz.data.service.** { *; }
--keep class com.creative.aiquiz.data.local.** { *; }
--keep class com.creative.aiquiz.data.supabase.** { *; }
+-keep class com.creative.kta.data.repo.** { *; }
+-keep class com.creative.kta.data.service.** { *; }
+-keep class com.creative.kta.data.local.** { *; }
+-keep class com.creative.kta.data.supabase.** { *; }
 
 # Koin DI - Keep module functions
--keep class com.creative.aiquiz.data.di.** { *; }
--keepclassmembers class com.creative.aiquiz.data.di.DataModuleKt {
+-keep class com.creative.kta.data.di.** { *; }
+-keepclassmembers class com.creative.kta.data.di.DataModuleKt {
     public <methods>;
 }
 

@@ -1,0 +1,75 @@
+package com.creative.kta.feature.game.dialog
+
+import androidx.compose.runtime.Composable
+import com.creative.kta.feature.game.popup.ai_assistant.AIAssistantDialog
+import com.creative.kta.feature.game.popup.ai_explan.AIExplanationDialog
+import com.creative.kta.feature.game.popup.audience_help.AudiencePollDialog
+import com.creative.kta.feature.game.popup.confirm_exit_game.ConfirmExitGameDialog
+import com.creative.kta.feature.game.popup.confirm_walkaway.ConfirmWalkAwayDialog
+import com.creative.kta.feature.game.popup.game_ended.GameEndedDialog
+import com.creative.kta.feature.game.popup.game_victory.GameVictoryDialog
+import com.creative.kta.feature.game.popup.money_ladder.MoneyLadderDialog
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+
+@OptIn(ExperimentalHazeMaterialsApi::class)
+@Composable
+fun GameDialogHost(
+    dialog: GameDialog,
+    hazeState: HazeState,
+    listener: GameDialogListener
+) {
+    AIAssistantDialog(
+        content = (dialog as? GameDialog.AIAssistant)?.content,
+        hazeState = hazeState,
+        onDismiss = listener::onDismissDialog
+    )
+
+    AIExplanationDialog(
+        content = (dialog as? GameDialog.AIExplanation)?.content,
+        hazeState = hazeState,
+        onDismiss = listener::onDismissDialog
+    )
+
+    GameEndedDialog(
+        content = (dialog as? GameDialog.GameEnded)?.content,
+        hazeState = hazeState,
+        onPlayAgain = listener::onPlayAgain,
+        onBackToMenu = listener::onBackToMenu,
+        onShareResult = listener::onShareResult
+    )
+
+    GameVictoryDialog(
+        content = (dialog as? GameDialog.GameVictory)?.content,
+        hazeState = hazeState,
+        onPlayAgain = listener::onPlayAgain,
+        onBackToMenu = listener::onBackToMenu,
+        onShareResult = listener::onShareResult
+    )
+
+    MoneyLadderDialog(
+        content = (dialog as? GameDialog.MoneyLadder)?.content,
+        hazeState = hazeState,
+        onDismiss = listener::onDismissDialog
+    )
+
+    ConfirmWalkAwayDialog(
+        content = (dialog as? GameDialog.ConfirmWalkAway)?.content,
+        hazeState = hazeState,
+        onConfirm = listener::onConfirmWalkAway,
+        onCancel = listener::onDismissDialog
+    )
+
+    ConfirmExitGameDialog(
+        content = (dialog as? GameDialog.ConfirmExitGame)?.content,
+        hazeState = hazeState,
+        onConfirm = listener::onBackToMenu,
+        onCancel = listener::onDismissDialog
+    )
+
+    AudiencePollDialog(
+        uiState = (dialog as? GameDialog.AudiencePoll)?.content,
+        hazeState = hazeState,
+        onDismiss = listener::onDismissDialog
+    )
+}

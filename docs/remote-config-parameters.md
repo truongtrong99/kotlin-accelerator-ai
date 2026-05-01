@@ -137,8 +137,7 @@ fun `GeminiHintProvider uses Remote Config temperature`() = runTest {
 
 2. **Test locally with debug device**:
    ```bash
-   adb shell setprop debug.firebase.analytics.app com.creative.aiquiz
-   ```
+   adb shell setprop debug.firebase.analytics.app kta ```
 
 3. **Fetch and cache validation**:
    - FirebaseRemoteConfig caches values for 12 hours by default

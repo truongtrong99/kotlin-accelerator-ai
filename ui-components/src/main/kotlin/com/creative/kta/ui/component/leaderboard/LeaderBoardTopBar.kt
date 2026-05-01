@@ -1,0 +1,28 @@
+package com.creative.kta.ui.component.leaderboard
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.creative.kta.ui.components.R
+import com.creative.kta.ui.component.button.QzdsActionButton
+
+@Composable
+fun LeaderBoardTopbar(modifier: Modifier, requestBack : () -> Unit = {}) {
+    Box(modifier) {
+        QzdsActionButton(
+            Modifier.align(Alignment.CenterStart),
+            R.drawable.ic_back
+        ) {
+            requestBack.invoke()
+        }
+    }
+}
+
+@Preview
+@Composable
+fun LeaderBoardTopbarPreview() {
+    LeaderBoardTopbar(Modifier.fillMaxWidth())
+}

@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 4.1.2)
-project("aiquiz-secrets")
+project("kta-secrets")
 
-add_library(aiquiz-secrets SHARED secrets.cpp)
+add_library(kta-secrets SHARED secrets.cpp)
 
-target_link_libraries(aiquiz-secrets
+target_link_libraries(kta-secrets
     android
     log
 )

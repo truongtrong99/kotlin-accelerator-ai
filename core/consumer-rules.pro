@@ -1,12 +1,12 @@
 # Consumer rules for :core module
 
 # Keep dispatchers and use case interfaces
--keep class com.creative.aiquiz.core.dispatchers.** { *; }
--keep class com.creative.aiquiz.core.usecase.** { *; }
--keep class com.creative.aiquiz.core.util.** { *; }
+-keep class com.creative.kta.core.dispatchers.** { *; }
+-keep class com.creative.kta.core.usecase.** { *; }
+-keep class com.creative.kta.core.util.** { *; }
 
 # Koin DI - Keep module functions
--keep class com.creative.aiquiz.core.di.** { *; }
+-keep class com.creative.kta.core.di.** { *; }
 
 # Navigation route data objects (kotlinx.serialization)
--keep class com.creative.aiquiz.core.navigation.** { *; }
+-keep class com.creative.kta.core.navigation.** { *; }

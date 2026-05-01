@@ -14,11 +14,11 @@
 }
 
 # Keep ALL project @Serializable classes and generated serializers
--keep,includedescriptorclasses class com.creative.aiquiz.**$$serializer { *; }
--keepclassmembers class com.creative.aiquiz.** {
+-keep,includedescriptorclasses class com.creative.kta.**$$serializer { *; }
+-keepclassmembers class com.creative.kta.** {
     *** Companion;
 }
--keepclasseswithmembers class com.creative.aiquiz.** {
+-keepclasseswithmembers class com.creative.kta.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
@@ -46,12 +46,12 @@
 -keep class androidx.credentials.playservices.** { *; }
 
 # ========== Feature Module Discovery (Class.forName reflection) ==========
--keep class com.creative.aiquiz.feature.game.di.GameFeatureInitializer { *; }
--keep class com.creative.aiquiz.feature.menu.di.MenuFeatureInitializer { *; }
--keep class com.creative.aiquiz.feature.paywall.di.PaywallFeatureInitializer { *; }
--keep class com.creative.aiquiz.feature.game.navigation.GameNavigationProvider { *; }
--keep class com.creative.aiquiz.feature.menu.navigation.MenuNavigationProvider { *; }
--keep class com.creative.aiquiz.feature.paywall.navigation.PaywallNavigationProvider { *; }
+-keep class com.creative.kta.feature.game.di.GameFeatureInitializer { *; }
+-keep class com.creative.kta.feature.menu.di.MenuFeatureInitializer { *; }
+-keep class com.creative.kta.feature.paywall.di.PaywallFeatureInitializer { *; }
+-keep class com.creative.kta.feature.game.navigation.GameNavigationProvider { *; }
+-keep class com.creative.kta.feature.menu.navigation.MenuNavigationProvider { *; }
+-keep class com.creative.kta.feature.paywall.navigation.PaywallNavigationProvider { *; }
 
 # ========== Multiplatform Settings ==========
 -dontwarn com.russhwolf.settings.**

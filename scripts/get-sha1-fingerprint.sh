@@ -21,7 +21,7 @@
 #   1. Go to APIs & Services > Credentials
 #   2. Create OAuth 2.0 Client ID (Android type)
 #   3. Enter the SHA-1 fingerprint shown by this script
-#   4. Enter your package name: com.creative.aiquiz
+#   4. Enter your package name: com.creative.kta
 # ============================================================================
 
 set -e
@@ -35,7 +35,7 @@ CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
 # Configuration
-PACKAGE_NAME="com.creative.aiquiz"
+PACKAGE_NAME="com.creative.kta"
 KEYSTORE_TYPE="${1:-debug}"
 
 # Navigate to project root

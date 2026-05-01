@@ -1,11 +1,11 @@
 plugins {
-    alias(libs.plugins.aiquiz.android.library)
-    alias(libs.plugins.aiquiz.android.compose)
-    alias(libs.plugins.aiquiz.jacoco)
+    alias(libs.plugins.kta.android.library)
+    alias(libs.plugins.kta.android.compose)
+    alias(libs.plugins.kta.jacoco)
 }
 
 android {
-    namespace = "com.creative.aiquiz.ui.components"
+    namespace = "com.creative.kta.ui.components"
 }
 
 dependencies {
