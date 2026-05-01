@@ -1,5 +1,6 @@
 package com.creative.aiquiz.feature.leaderboard.screen
 
+import androidx.compose.runtime.Immutable
 import com.creative.aiquiz.ui.component.menu.UserProfileTier
 import com.creative.aiquiz.ui.component.menu.UserProfileUiState
 import kotlinx.collections.immutable.ImmutableList
@@ -31,6 +32,7 @@ internal val myProfile = UserProfileUiState(
 )
 internal val sampleLeaderBoardListUiState = LeaderBoardListUiState(myProfile, sampleProfileList)
 
+@Immutable
 data class LeaderBoardListUiState(
     val myProfile: UserProfileUiState?,
     val topProfiles: ImmutableList<UserProfileUiState?>,
