@@ -60,10 +60,9 @@ Include module in pre-Lollipop APKs (multi-APK).
 
 Always set `true` for backwards compatibility.
 
-## Registration Checklist
+## Registration Checklist (Gradle wiring)
 
-1. `app/build.gradle.kts`: Add to `dynamicFeatures`
-2. `settings.gradle.kts`: Add `include(":feature:{name}")`
-3. `FeatureRegistry.kt`: Add initializer class path
-4. `FeatureNavigationRegistry.kt`: Add navigation provider path
-5. `Routes.kt`: Add `{Name}RouteData` object
+1. Application module `build.gradle.kts`: add the feature path to `dynamicFeatures` (`+= setOf(...)` or `= setOf(...)`, match existing style).
+2. `settings.gradle.kts`: `include(":<path-to-feature>")` — mirror the project's path style (flat or grouped).
+
+Any project-specific registrations (DI graph, navigation provider, route registry) are out of scope for this skill — discover and report them based on the patterns observed in sibling DFMs.
