@@ -82,8 +82,8 @@ DEFAULT_EXCLUDE_DIRS = [
     ".git",
 ]
 
-SUPPRESS_LINE = "// noinspection QzdsToken"
-SUPPRESS_FILE = "// qzds-ignore-file"
+SUPPRESS_LINE = "// noinspection DesignToken"
+SUPPRESS_FILE = "// design-token-ignore-file"
 
 
 @dataclass

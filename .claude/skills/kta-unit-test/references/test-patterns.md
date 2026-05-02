@@ -3,7 +3,6 @@
 ## Test Class Template
 
 ```kotlin
-package aiquiz.biz.{mirror.path}
 
 import org.junit.Test
 import org.junit.Before

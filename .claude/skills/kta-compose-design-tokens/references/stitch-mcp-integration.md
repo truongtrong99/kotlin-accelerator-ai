@@ -115,7 +115,7 @@ Use for additional visual analysis (see `references/screenshot-analysis-workflow
 ```json
 {
   "prefix": "Qzds",
-  "package": "com.creative.aiquiz.theme",
+  "package": "com.example.app.theme",
   "source": "stitch",
   "tokens": [...]
 }

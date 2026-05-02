@@ -327,7 +327,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate token palette from mood keywords")
     parser.add_argument("--mood", required=True, help="Mood keywords (e.g., 'warm playful gaming')")
     parser.add_argument("--prefix", default="Qzds", help="Token prefix (default: Qzds)")
-    parser.add_argument("--package", default="com.creative.aiquiz.theme", help="Kotlin package")
+    parser.add_argument("--package", default="com.example.app.theme", help="Kotlin package")
     parser.add_argument("--scope", default="standard", choices=["minimal", "standard", "comprehensive"],
                         help="Token scope (default: standard)")
     parser.add_argument("--output", help="Output JSON file path (default: stdout)")

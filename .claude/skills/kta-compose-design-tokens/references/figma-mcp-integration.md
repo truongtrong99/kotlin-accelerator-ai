@@ -89,7 +89,7 @@ Build config JSON from mapped data:
 ```json
 {
   "prefix": "Qzds",
-  "package": "com.creative.aiquiz.theme",
+  "package": "com.example.app.theme",
   "tokens": [...]
 }
 ```

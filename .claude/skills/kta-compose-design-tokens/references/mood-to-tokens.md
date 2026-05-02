@@ -107,7 +107,7 @@ Script outputs JSON compatible with `generate-kotlin-tokens.py --config`:
 ```json
 {
   "prefix": "Qzds",
-  "package": "com.creative.aiquiz.theme",
+  "package": "com.example.app.theme",
   "mood_summary": "warm playful gaming",
   "tokens": [
     {

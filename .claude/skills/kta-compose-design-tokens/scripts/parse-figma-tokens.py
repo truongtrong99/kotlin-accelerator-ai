@@ -8,7 +8,7 @@ Supports:
 
 Usage:
     python3 parse-figma-tokens.py --input tokens.json --output ./out/ \
-        --prefix Qzds --package com.creative.aiquiz.theme
+        --prefix Qzds --package com.example.app.theme
 """
 
 import argparse
@@ -145,7 +145,7 @@ def main():
     parser.add_argument("--input", required=True, help="Input JSON file path")
     parser.add_argument("--output", default="./generated", help="Output directory")
     parser.add_argument("--prefix", default="Qzds", help="Token prefix (default: Qzds)")
-    parser.add_argument("--package", default="com.creative.aiquiz.theme",
+    parser.add_argument("--package", default="com.example.app.theme",
                         help="Kotlin package name")
     parser.add_argument("--format", choices=["dtcg", "sketch"], default="dtcg",
                         help="Input format (default: dtcg)")
@@ -205,7 +205,7 @@ def main():
     print("Next steps:")
     print("  1. Review generated files and adjust naming")
     print("  2. Move to theme/src/main/kotlin/.../theme/")
-    print("  3. Register in QzdsTheme composable + accessor")
+    print(f"  3. Register in {args.prefix}Theme composable + accessor")
     print("  4. Run: ./gradlew :theme:compileDebugKotlin")
 
 

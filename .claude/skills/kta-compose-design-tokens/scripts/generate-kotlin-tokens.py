@@ -88,7 +88,7 @@ def collect_imports(props: list[dict], layer: str) -> list[str]:
 def generate_primitive(config: dict) -> str:
     """Generate Kotlin primitive object."""
     prefix = config.get("prefix", "Qzds")
-    package = config.get("package", "com.creative.aiquiz.theme")
+    package = config.get("package", "com.example.app.theme")
     name = config["name"]
     values = config.get("values", [])
     token_type = config.get("type", "color")
@@ -132,7 +132,7 @@ def generate_primitive(config: dict) -> str:
 def generate_semantic(config: dict) -> str:
     """Generate Kotlin semantic @Immutable data class with defaults + CompositionLocal."""
     prefix = config.get("prefix", "Qzds")
-    package = config.get("package", "com.creative.aiquiz.theme")
+    package = config.get("package", "com.example.app.theme")
     name = config["name"]
     props = config.get("properties", [])
     has_variants = config.get("has_dark_light", False)
@@ -180,7 +180,7 @@ def generate_semantic(config: dict) -> str:
 def generate_component(config: dict) -> str:
     """Generate Kotlin component @Immutable data class with defaults + CompositionLocal."""
     prefix = config.get("prefix", "Qzds")
-    package = config.get("package", "com.creative.aiquiz.theme")
+    package = config.get("package", "com.example.app.theme")
     name = config["name"]
     props = config.get("properties", [])
 
@@ -254,7 +254,7 @@ def generate_theme_snippet(tokens: list[dict], prefix: str) -> str:
 def process_config(config: dict, output_dir: str) -> list[str]:
     """Process a full config JSON and generate all token files."""
     prefix = config.get("prefix", "Qzds")
-    package = config.get("package", "com.creative.aiquiz.theme")
+    package = config.get("package", "com.example.app.theme")
     tokens = config.get("tokens", [])
     generated = []
 
@@ -328,7 +328,7 @@ def main():
     parser.add_argument("--config", help="JSON config file with token definitions")
     parser.add_argument("--output", default="./generated", help="Output directory")
     parser.add_argument("--prefix", default="Qzds", help="Token prefix")
-    parser.add_argument("--package", default="com.creative.aiquiz.theme",
+    parser.add_argument("--package", default="com.example.app.theme",
                         help="Kotlin package")
 
     # Inline mode (quick single-token generation)
@@ -399,7 +399,7 @@ def main():
     print("Next steps:")
     print("  1. Review generated files and adjust values")
     print("  2. Move to theme/src/main/kotlin/.../theme/")
-    print("  3. Apply _theme-registration-snippet.txt to QzdsTheme")
+    print(f"  3. Apply _theme-registration-snippet.txt to {args.prefix}Theme")
     print("  4. Run: ./gradlew :theme:compileDebugKotlin")
 
 

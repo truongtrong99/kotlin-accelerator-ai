@@ -35,7 +35,7 @@
 ### Script Usage
 ```bash
 python3 parse-figma-tokens.py --input tokens.json --output ./out/ \
-  --prefix Qzds --package com.creative.aiquiz.theme
+  --prefix Qzds --package com.example.app.theme
 ```
 
 Outputs: one `.kt` file per token group (colors, spacing, shapes, etc.)

@@ -110,7 +110,7 @@ def main():
     parser.add_argument("--colors", type=int, default=10, help="Number of colors (default: 10)")
     parser.add_argument("--name", default="Extracted", help="Color group name (default: Extracted)")
     parser.add_argument("--prefix", default="Qzds", help="Token prefix (default: Qzds)")
-    parser.add_argument("--package", default="com.creative.aiquiz.theme",
+    parser.add_argument("--package", default="com.example.app.theme",
                         help="Kotlin package name")
     parser.add_argument("--output", help="Output .kt file path (default: stdout)")
     parser.add_argument("--json", action="store_true", help="Output as JSON instead of Kotlin")

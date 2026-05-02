@@ -50,7 +50,7 @@ tasks.register("validateDesignTokens") {
                 filesScanned++
                 val lines = file.readLines()
                 lines.forEachIndexed { index, line ->
-                    if ("// noinspection QzdsToken" in line) return@forEachIndexed
+                    if ("// noinspection DesignToken" in line) return@forEachIndexed
                     patterns.forEach { (name, regex, sev) ->
                         if (severity != null && sev != severity) return@forEach
                         if (regex.containsMatchIn(line)) {

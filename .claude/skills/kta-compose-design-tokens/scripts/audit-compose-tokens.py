@@ -5,12 +5,12 @@ Checks:
 - Naming convention compliance (prefix, casing)
 - Orphan primitives (not referenced by any semantic token)
 - Missing dark/light variants for color tokens
-- CompositionLocal + QzdsTheme registration
+- CompositionLocal + {Prefix}Theme registration
 - Token inventory summary
 
 Usage:
-    python3 audit-compose-tokens.py --dir theme/src/main/kotlin/com/creative/aiquiz/theme/
-    python3 audit-compose-tokens.py --dir theme/src/main/kotlin/com/creative/aiquiz/theme/ --prefix Qzds
+    python3 audit-compose-tokens.py --dir theme/src/main/kotlin/com/example/app/theme/
+    python3 audit-compose-tokens.py --dir theme/src/main/kotlin/com/example/app/theme/ --prefix Qzds
 """
 
 import argparse
@@ -83,7 +83,7 @@ def check_composition_locals(content: str, prefix: str) -> list[str]:
 
 
 def check_theme_accessors(content: str, prefix: str) -> list[str]:
-    """Find QzdsTheme object accessors."""
+    """Find {prefix}Theme object accessors."""
     pattern = rf"val\s+(\w+)\s*:\s*{prefix}\w+Tokens"
     return re.findall(pattern, content)
 
@@ -157,11 +157,11 @@ def main():
     # Check each data class has a corresponding Local
     for cls in all_classes:
         expected_local = f"Local{cls['name'].replace('Tokens', '')}"
-        # Normalize: LocalQzdsColor vs LocalQzdsColors
+        # Normalize: Local{Prefix}Color vs Local{Prefix}Colors
         if not any(expected_local in l for l in locals_found):
             issues.append(f"No CompositionLocal found for {cls['name']}")
 
-    # 5. Check QzdsTheme accessors
+    # 5. Check {prefix}Theme accessors
     accessors = check_theme_accessors(all_content, prefix)
     print(f"\n### Theme Accessors: {len(accessors)}")
     for acc in sorted(accessors):
