@@ -10,6 +10,40 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 
 ---
 
+## Install Claude Code Skills
+
+Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
+
+```bash
+gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
+  -H "Accept: application/vnd.github.raw" | bash
+```
+
+Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
+
+> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
+
+> **Prerequisites:**
+> - `gh auth login` — authenticate GitHub CLI once
+> - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
+
+### Skills Reference
+
+| Skill | When to use |
+|-------|-------------|
+| `kta-idea-pipeline` | Greenfield ideation — discover → 2 candidates → scope → emit `idea-brief.md`. |
+| `kta-prd-pipeline` | Decompose validated `idea-brief.md` into 4–8 per-feature PRDs with screens. |
+| `kta-design-spec` | Per-screen design specs for Stitch / Figma AI / Claude artifacts (no Kotlin code). |
+| `kta-compose-design-tokens` | Generate 3-layer Compose tokens (Primitive/Semantic/Component) from Stitch, Figma, or Claude design. |
+| `kta-module` | Bootstrap a new Gradle module — library, feature, or dynamic-feature — using project conventions. |
+| `kta-compose-optimizer` | Optimize ONE `@Composable` — recomposition, animation, stability, splits. |
+| `kta-unit-test` | Generate JUnit4 + MockK + Turbine tests for `biz/` layer with coverage + AI edge cases. |
+| `kta-code-review` | Senior Kotlin review — idioms, concurrency, null/exception safety, perf, security; file:line findings. |
+| `dre-integrate` | Integrate dre-kt (Dispatch → Reduce → Effects). Subcommands: `setup`, `feature <name>`, `migrate`. |
+
+Invoke with `/<skill-name>` or let Claude auto-activate based on the task.
+
+---
 ## Architecture at a Glance
 
 10 modular layers with 100% Compose UI:
@@ -28,26 +62,6 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 See [docs/system-architecture.md](./docs/system-architecture.md) for detailed design.
 
 ---
-
-## Install Claude Code Skills
-
-Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
-
-```bash
-gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
-  -H "Accept: application/vnd.github.raw" | bash
-```
-
-Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
-
-> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
-
-> **Prerequisites:**
-> - `gh auth login` — authenticate GitHub CLI once
-> - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
-
----
-
 ## Getting Started
 
 ### Setup
