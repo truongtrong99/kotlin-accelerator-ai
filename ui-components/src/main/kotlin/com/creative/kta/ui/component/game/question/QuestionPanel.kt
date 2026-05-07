@@ -3,6 +3,8 @@ package com.creative.kta.ui.component.game.question
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -75,13 +77,15 @@ fun QuestionPanel(modifier: Modifier, uiState: QuestionPanelUiState) {
                 targetState = uiState.currentQuestionIndex to uiState.questionText,
                 modifier = Modifier.align(Alignment.Center),
                 transitionSpec = {
-                    val enterDuration = QzdsPrimitiveMotion.LONG
+                    val enterDuration = QzdsPrimitiveMotion.EMPHASIS
                     val exitDuration = QzdsPrimitiveMotion.MEDIUM
                     (slideInVertically(tween(enterDuration, easing = QzdsPrimitiveMotion.EaseDecelerate)) { it / 3 }
-                            + fadeIn(tween(enterDuration)))
+                            + fadeIn(tween(enterDuration))
+                            + scaleIn(tween(enterDuration, easing = QzdsPrimitiveMotion.EaseDecelerate), initialScale = 0.98f))
                         .togetherWith(
                             slideOutVertically(tween(exitDuration, easing = QzdsPrimitiveMotion.EaseAccelerate)) { -it / 3 }
                                     + fadeOut(tween(exitDuration))
+                                    + scaleOut(tween(exitDuration, easing = QzdsPrimitiveMotion.EaseStandard), targetScale = 0.99f)
                         )
                 },
                 label = "questionTransition"

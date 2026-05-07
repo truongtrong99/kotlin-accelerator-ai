@@ -66,11 +66,12 @@ fun AnswerOption(
     val revealProgress = remember { Animatable(0f) }
     LaunchedEffect(uiState.state) {
         if (uiState.state == AnswerState.CORRECT) {
-            repeat(5) {
-                revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.SHORT, easing = QzdsPrimitiveMotion.EaseDecelerate))
-                revealProgress.animateTo(0.2f, tween(QzdsPrimitiveMotion.SHORT, easing = QzdsPrimitiveMotion.EaseAccelerate))
+            revealProgress.snapTo(0.45f)
+            repeat(2) {
+                revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseDecelerate))
+                revealProgress.animateTo(0.62f, tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard))
             }
-            revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseDecelerate))
+            revealProgress.animateTo(1f, tween(QzdsPrimitiveMotion.EMPHASIS, easing = QzdsPrimitiveMotion.EaseDecelerate))
         } else {
             revealProgress.snapTo(1f)
         }
@@ -81,20 +82,26 @@ fun AnswerOption(
     val idleBg = AnswerState.IDLE.toBackgroundColor()
     val idleBorder = AnswerState.IDLE.toBorderColor()
 
-    val backgroundColor by animateColorAsState(
-        targetValue = if (uiState.state == AnswerState.CORRECT) {
-            lerp(idleBg, targetBg, revealProgress.value)
-        } else targetBg,
+    val animatedBackgroundColor by animateColorAsState(
+        targetValue = targetBg,
         animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard),
         label = "answerBgColor"
     )
-    val borderColor by animateColorAsState(
-        targetValue = if (uiState.state == AnswerState.CORRECT) {
-            lerp(idleBorder, targetBorder, revealProgress.value)
-        } else targetBorder,
+    val animatedBorderColor by animateColorAsState(
+        targetValue = targetBorder,
         animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard),
         label = "answerBorderColor"
     )
+    val backgroundColor = if (uiState.state == AnswerState.CORRECT) {
+        lerp(idleBg, targetBg, revealProgress.value)
+    } else {
+        animatedBackgroundColor
+    }
+    val borderColor = if (uiState.state == AnswerState.CORRECT) {
+        lerp(idleBorder, targetBorder, revealProgress.value)
+    } else {
+        animatedBorderColor
+    }
 
     val optionDescription = stringResource(R.string.answer_option_format, uiState.answerLabel, uiState.answerText)
     val stateDesc = when (uiState.state) {
@@ -173,10 +180,10 @@ fun AnswerOption(
                     .qzdsGlitchEffect(
                         trigger = answerTextGlitchTrigger,
                         config = QzdsGlitchConfig(
-                            slices = 10,
-                            durationMillis = 1000,
-                            maxTranslation = 5f,
-                            maxScale = 0.25f
+                            slices = 6,
+                            durationMillis = 650,
+                            maxTranslation = 3f,
+                            maxScale = 0.08f
                         )
                     ),
                 textAlign = TextAlign.Center,
@@ -211,10 +218,10 @@ fun AnswerOption(
                     .qzdsGlitchEffect(
                         trigger = glitchTrigger,
                         config = QzdsGlitchConfig(
-                            slices = 10,
-                            durationMillis = 500,
-                            maxTranslation = 8f,
-                            maxScale = 0.2f
+                            slices = 6,
+                            durationMillis = 420,
+                            maxTranslation = 4f,
+                            maxScale = 0.08f
                         )
                     )
             ) {

@@ -99,18 +99,18 @@ fun GameMoneyAmount(
                 .qzdsGlitchEffect(
                     trigger = glitchTrigger,
                     config = QzdsGlitchConfig(
-                        slices = 20,
-                        durationMillis = 500,
-                        maxTranslation = 12f,
-                        maxScale = 0.25f
+                        slices = 10,
+                        durationMillis = 420,
+                        maxTranslation = 6f,
+                        maxScale = 0.1f
                     )
                 )
                 .padding(horizontal = QzdsPrimitiveSpacing.Lg, vertical = QzdsPrimitiveSpacing.Xs * 2)
         ) {
             QzDsAnimatedText(
                 text = uiState.amount,
-                rollDurationMillis = 40L,
-                maxRollsPerChar = 10,
+                rollDurationMillis = 48L,
+                maxRollsPerChar = 7,
                 allowedChars = "$0123456789,.₫"
             ) { char ->
                 Text(

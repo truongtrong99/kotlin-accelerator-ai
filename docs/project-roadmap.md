@@ -365,6 +365,11 @@
 
 ## Changelog Archive
 
+**Unreleased** (May 7, 2026)
+- Smooth game answer entry, question transition, timer pulse, lifeline button, and reward amount animations
+- Reduce harsh glitch/reveal motion in game answer and money components
+- Limit lifeline gradient animation work to enabled gradient buttons
+
 **v1.1.0** (May 2, 2026)
 - Add paywall feature + RevenueCat integration
 - Improve game state machine documentation

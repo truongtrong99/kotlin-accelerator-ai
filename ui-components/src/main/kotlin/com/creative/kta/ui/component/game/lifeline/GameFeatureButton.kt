@@ -3,6 +3,7 @@ package com.creative.kta.ui.component.game.lifeline
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -18,19 +19,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.creative.kta.ui.components.R
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveIconSize
+import com.creative.kta.theme.QzdsPrimitiveMotion
 import com.creative.kta.ui.component.effect.QzdsRippleConfig
 import com.creative.kta.ui.component.effect.qzdsRipple
-import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
 import kotlin.math.cos
 import kotlin.math.sin
@@ -41,24 +43,40 @@ fun GameFeatureButton(
     uiState: GameFeatureButtonUiState,
     onClick: () -> Unit = {}
 ) {
-    // Animate the gradient rotation when enabled and gradient colors are provided
-    val infiniteTransition = rememberInfiniteTransition(label = "gradient_rotation")
-    val gradientRotation by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(8000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "rotation"
+    val animatedAlpha by animateFloatAsState(
+        targetValue = if (uiState.isEnable) 1f else 0.38f,
+        animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseStandard),
+        label = "featureButtonAlpha"
     )
+    val animatedScale by animateFloatAsState(
+        targetValue = if (uiState.isEnable) 1f else 0.94f,
+        animationSpec = tween(QzdsPrimitiveMotion.MEDIUM, easing = QzdsPrimitiveMotion.EaseDecelerate),
+        label = "featureButtonScale"
+    )
+    val gradientRotation = if (uiState.isEnable && uiState.gradientColors != null) {
+        val infiniteTransition = rememberInfiniteTransition(label = "gradient_rotation")
+        val rotation by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(9000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "rotation"
+        )
+        rotation
+    } else 0f
 
     var rippleTrigger by remember { mutableIntStateOf(0) }
 
     Box(
         modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .alpha(if (uiState.isEnable) 1f else 0.38f)
+            .graphicsLayer {
+                alpha = animatedAlpha
+                scaleX = animatedScale
+                scaleY = animatedScale
+            }
             .clip(CircleShape)
             .let {
                 when {

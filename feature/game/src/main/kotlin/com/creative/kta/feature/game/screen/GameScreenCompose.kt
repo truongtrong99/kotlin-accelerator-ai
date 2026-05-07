@@ -2,7 +2,8 @@ package com.creative.kta.feature.game.screen
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -93,10 +94,13 @@ fun GameScreenCompose(
                     }
                     LaunchedEffect(uiState.questionPanelUiState.currentQuestionIndex) {
                         animationProgress.snapTo(0f)
-                        delay(index * QzdsPrimitiveMotion.SHORT.toLong())
+                        delay(index * (QzdsPrimitiveMotion.SHORT / 2).toLong())
                         animationProgress.animateTo(
                             targetValue = 1f,
-                            animationSpec = tween(QzdsPrimitiveMotion.LONG, easing = QzdsPrimitiveMotion.EaseAccelerate)
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
                         )
                     }
                     AnswerOption(
@@ -105,8 +109,13 @@ fun GameScreenCompose(
                             .wrapContentHeight()
                             .padding(vertical = QzdsPrimitiveSpacing.Xs)
                             .graphicsLayer {
-                                alpha = animationProgress.value
-                                translationX = (1f - animationProgress.value) * size.width * 0.25f
+                                val progress = animationProgress.value
+                                alpha = progress
+                                translationX = (1f - progress) * size.width * 0.08f
+                                translationY = (1f - progress) * size.height * 0.16f
+                                val scale = 0.98f + (0.02f * progress)
+                                scaleX = scale
+                                scaleY = scale
                             },
                         uiState = answerOptionUiState,
                         hazeState = hazeState
@@ -120,7 +129,13 @@ fun GameScreenCompose(
         Row(
             modifier = Modifier.wrapContentWidth().wrapContentHeight()
                 .align(Alignment.BottomCenter).safeGesturesPadding()
-                .animateContentSize(alignment = Alignment.Center),
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    alignment = Alignment.Center
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(QzdsPrimitiveSpacing.Sm)
         ) {

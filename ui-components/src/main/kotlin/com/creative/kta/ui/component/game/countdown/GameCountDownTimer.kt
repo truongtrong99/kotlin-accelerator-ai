@@ -20,7 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.creative.kta.ui.launcher.popup.defaultHazeStyle
@@ -89,7 +89,10 @@ fun GameCountDownTimer(
 
     Box(
         modifier = modifier
-            .scale(pulseScale)
+            .graphicsLayer {
+                scaleX = pulseScale
+                scaleY = pulseScale
+            }
             .widthIn(min = QzdsPrimitiveSpacing.Massive)
             .clip(QzdsPrimitiveShape.Full)
             .hazeEffect(hazeState, defaultHazeStyle)
