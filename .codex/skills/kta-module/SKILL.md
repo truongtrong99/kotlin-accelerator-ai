@@ -3,6 +3,13 @@ name: kta-module
 description: Bootstrap a new Gradle module in any Kotlin Android project. Walks the user through choosing one of three module types — library module (`com.android.library`), feature module (regular Android library that hosts a feature/UI, install-time only), or dynamic feature module (`com.android.dynamic-feature`, on-demand/conditional/instant delivery). Use whenever the user wants to add a module, modularize code, extract a util/data/ui layer, create a new feature, set up Play Feature Delivery, or asks "should this be a library or feature module?". Discovers the project's existing conventions (plugin aliases, namespaces, sibling modules, version catalog) instead of hardcoding any. Pushes back on bad combos (e.g. utility code in a dynamic feature). Stops at scaffolding; app-level wiring is out of scope.
 ---
 
+## Platform Tooling
+
+- Use request_user_input when available; otherwise ask one concise question directly.
+- Use web.run or docs-seeker for current external docs.
+- Use spawn_agent with agent_type for delegation when delegation is allowed.
+- Use Codex skill invocation when chaining to another installed skill.
+
 # Android Module Bootstrap
 
 Create a new Gradle module in any Kotlin Android project. Three flavors are supported, and the user MUST consciously pick one. This skill enforces an intake conversation and discovers project conventions before scaffolding — no hardcoded plugin aliases, namespaces, or DI/nav patterns.

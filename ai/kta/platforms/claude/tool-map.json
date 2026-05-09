@@ -1,0 +1,22 @@
+{
+  "platform": "claude",
+  "tokens": {
+    "ask_user": "AskUserQuestion",
+    "web_fetch": "WebFetch",
+    "web_search": "WebSearch",
+    "delegate_agent": "Agent tool",
+    "agent_type_key": "subagent_type",
+    "compose_developer_agent": "kta-compose-developer",
+    "skill_invoke": "Skill tool",
+    "project_instructions": "CLAUDE.md",
+    "platform_config_dir": ".claude",
+    "skills_dir": ".claude/skills",
+    "agents_dir": ".claude/agents"
+  },
+  "tooling": [
+    "Use AskUserQuestion for blocking user choices or confirmations.",
+    "Use WebFetch/WebSearch for current external docs or public web research.",
+    "Use Task tool with subagent_type for delegation.",
+    "Use Skill tool when chaining to another installed skill."
+  ]
+}

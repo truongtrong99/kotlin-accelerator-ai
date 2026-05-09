@@ -3,6 +3,13 @@ name: kta-unit-test
 description: Smart Kotlin unit testing with auto-detection, coverage analysis, and AI edge cases. Use when generating tests for biz/ layer classes, analyzing test coverage gaps, or discovering edge cases.
 ---
 
+## Platform Tooling
+
+- Use AskUserQuestion for blocking user choices or confirmations.
+- Use WebFetch/WebSearch for current external docs or public web research.
+- Use Task tool with subagent_type for delegation.
+- Use Skill tool when chaining to another installed skill.
+
 # Kotlin Unit Test
 
 Project-specific skill for intelligent Kotlin unit testing.
@@ -52,4 +59,4 @@ JSON structured output for parsing:
 
 ## Integration
 
-Works with `.claude/agents/unit-test-agent.md` for test generation workflow.
+This skill is standalone. If a dedicated `kta-*` test agent is added later, use the platform delegation capability and keep that agent in the `ai/kta/agents` manifest.

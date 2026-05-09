@@ -3,6 +3,13 @@ name: kta-idea-pipeline
 description: End-to-end Android indie idea workflow — feature-build phase only (no monetization). Phased — discover (if no idea) → generate 2 candidates → refine scope (offline/online, sharing, MVP vs full, core-value features) → risk/reward/tradeoff analysis when scoping down → emit idea brief. Use for greenfield app concepts, new feature ideation, idea discovery, or pre-design discovery before writing a design document. Triggers — new app idea, feature concept, indie dev brainstorm, validate idea, refine idea, what should I build, find an app idea, idea pipeline, I have no idea, help me find an app idea, scope down, MVP scoping, core value features.
 ---
 
+## Platform Tooling
+
+- Use AskUserQuestion for blocking user choices or confirmations.
+- Use WebFetch/WebSearch for current external docs or public web research.
+- Use Task tool with subagent_type for delegation.
+- Use Skill tool when chaining to another installed skill.
+
 # Idea Pipeline (Android Indie — Feature Build Phase)
 
 Single skill, four phases — discover (conditional) → generate 2 → refine scope → brief. Output is an `idea-brief.md` ready for `kta-prd-pipeline`. The flow is **shape-the-idea**, not **kill-the-idea**.
@@ -57,7 +64,7 @@ options:
 ```
 
 Branching:
-- If user picks **"Run PRD next"** → immediately invoke the `kta-prd-pipeline` skill via the `Skill` tool, passing the absolute brief path as input (e.g., `args: "plans/{slug}/idea-brief.md"`). Do NOT wait for further confirmation; the user already confirmed. The downstream skill takes over the conversation.
+- If user picks **"Run PRD next"** → immediately invoke the `kta-prd-pipeline` skill via the `Skill tool`, passing the absolute brief path as input (e.g., `args: "plans/{slug}/idea-brief.md"`). Do NOT wait for further confirmation; the user already confirmed. The downstream skill takes over the conversation.
 - If user picks **"Exit to read"** → end the skill cleanly. Print the brief path one more time so the user can open it. Do NOT proactively run any other skill.
 
 This handoff is non-optional — every successful run of `kta-idea-pipeline` ends with this question. If the brief failed to write, skip the handoff and surface the error instead.

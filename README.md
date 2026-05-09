@@ -10,56 +10,73 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 
 ---
 
-## Install Claude Code Skills
+## Install KTA AI Skills And Agents
 
 Repo is private. Authenticate once with [GitHub CLI](https://cli.github.com/), then run the installer from your target project root.
+
+The canonical source lives in `ai/kta/`. The installer renders platform-specific targets from that source and only manages assets whose names start with `kta-*`.
 
 macOS, Linux, or WSL:
 
 ```bash
-gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
+gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/kta-install.sh \
   -H "Accept: application/vnd.github.raw" | bash
 ```
 
 Native Windows PowerShell:
 
 ```powershell
-iex (gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.ps1 `
+iex (gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/kta-install.ps1 `
   -H "Accept: application/vnd.github.raw")
 ```
 
-Installs 8 `kta-*` skills and 1 `kta-*` agent into your project's `.claude/` directory, plus `scripts/migrate-claude-to-codex.py` for Codex migration. Use `--dry-run` to preview and `-y` or `--yes` to skip confirmation. The Bash one-liner auto-skips confirmation when piped.
+By default this installs 8 `kta-*` skills and 1 `kta-*` agent into `.claude/`.
+
+Use `--platform` to select targets:
+
+```bash
+# Claude only
+kta-install.sh --platform claude
+
+# Codex only
+kta-install.sh --platform codex
+
+# Claude and Codex
+kta-install.sh --platform all
+```
+
+Use `--dry-run` to preview changes. Pass `--no-prune` to keep stale custom `kta-*` assets.
 
 Only `kta-*` items are installed or pruned. Non-`kta-*` skills and agents already in your project are left untouched.
 
-> **Updating:** re-run the same command. Stale `kta-*` skills and agents get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom `kta-*` items you added locally.
+> **Updating:** re-run the same command. Stale `kta-*` skills and agents get removed and a timestamped backup is auto-written under the target platform directory. Non-`kta-*` assets are not removed.
 
 > **Prerequisites:**
 > - `gh auth login` — authenticate GitHub CLI once
 > - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
 
-## Migrate Claude Code Skills to Codex
+## Generate Codex KTA Skills
 
-After running either installer, use the installed migration script to convert the `kta-*` Claude Code skills and agents into Codex-compatible files.
+Codex assets are generated from `ai/kta/`, not by treating `.claude/` as the source of truth.
 
-Run from the same project root where you installed the skills:
+Run from this repo or any checkout with the canonical source:
 
 ```bash
-# Preview the migration without writing files
+# Preview without writing files
 python3 scripts/migrate-claude-to-codex.py --dry-run
 
-# Migrate .claude/ into .codex/ and create .codex-plugin/plugin.json
+# Generate .codex/ and .codex-plugin/plugin.json
 python3 scripts/migrate-claude-to-codex.py
 ```
 
-The migration reads only `.claude/skills/kta-*` and `.claude/agents/kta-*.md`, then writes:
+The generation reads only `ai/kta/skills/kta-*` and `ai/kta/agents/kta-*.md`, then writes:
 
 - `.codex/skills/<skill-name>/SKILL.md`
 - `.codex/skills/<skill-name>/agents/openai.yaml`
 - `.codex/agents/<agent-name>.toml`
 - `.codex-plugin/plugin.json`
 
-Review any warnings printed by the script, then restart Codex so the migrated skills and agents are loaded.
+Restart Codex so the generated skills and agents are loaded.
 
 ### Installed Components
 
@@ -75,7 +92,7 @@ Review any warnings printed by the script, then restart Codex so the migrated sk
 | `kta-code-review` | Skill | Senior Kotlin review — idioms, concurrency, null/exception safety, perf, security; file:line findings. |
 | `kta-compose-developer` | Agent | Implement production Jetpack Compose screens/components from token-backed specs. |
 
-Invoke with `/<skill-name>` or let Claude auto-activate based on the task.
+Invoke with `/<skill-name>` where supported, or let the active AI platform auto-activate based on the task.
 
 ---
 ## Architecture at a Glance

@@ -3,6 +3,13 @@ name: kta-design-spec
 description: Per-screen design spec generator for AI design tools (Stitch / Figma AI / Claude artifacts). Consumes per-feature PRDs from kta-prd-pipeline. Emits tool-agnostic markdown specs. Triggers — design spec, AI design prompt, screen mockup brief, Figma AI input, Stitch prompt, design system tokens, post-PRD design phase, generate design specs, design brief, mockup spec. DOES NOT generate Compose code, Kotlin code, or @Preview stubs.
 ---
 
+## Platform Tooling
+
+- Use request_user_input when available; otherwise ask one concise question directly.
+- Use web.run or docs-seeker for current external docs.
+- Use spawn_agent with agent_type for delegation when delegation is allowed.
+- Use Codex skill invocation when chaining to another installed skill.
+
 # Design Spec Pipeline (Per-Screen)
 
 Three phases — style-foundation (once) → per-screen spec (loop) → bundle into single upload file. Consumes `plans/{slug}/prd/*.md`, emits `plans/{slug}/design/` with per-screen specs plus one consolidated `design-bundle.md` ready to upload to any Design AI Tool.
@@ -79,7 +86,7 @@ Run after Phase 2 completes — non-optional unless the student explicitly opts 
 **Command** (use the project venv Python; fallback to `python3` if venv missing):
 
 ```bash
-python3 scripts/bundle_design_specs.py plans/{slug}/design/
+python3 .codex/skills/kta-design-spec/scripts/bundle_design_specs.py plans/{slug}/design/
 ```
 
 The script produces `plans/{slug}/design/design-bundle.md` containing, in order:
@@ -88,7 +95,7 @@ The script produces `plans/{slug}/design/design-bundle.md` containing, in order:
 3. `INDEX.md` (full content if present)
 4. Each feature directory in NN order, each per-screen spec inside in NN order, with separator comments between sections
 
-**After the script runs**, surface the absolute output path back to the student in one line, then call `request_user_input when available; otherwise ask a concise question`:
+**After the script runs**, surface the absolute output path back to the student in one line, then call `request_user_input`:
 
 ```
 header: "Next Step"

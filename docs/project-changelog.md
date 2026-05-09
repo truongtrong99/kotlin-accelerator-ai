@@ -1,0 +1,18 @@
+# Project Changelog
+
+## 2026-05-09
+
+### Added
+- Added canonical `ai/kta` source tree for `kta-*` skills and agents.
+- Added Claude and Codex platform tool maps for tool capability rendering.
+- Added `kta-install.sh` and `kta-install.ps1` platform-aware installers.
+- Added shared Python renderer modules for Claude and Codex target generation.
+
+### Changed
+- Updated Codex generation to read from `ai/kta` instead of treating `.claude` as source.
+- Added platform-specific rendering for the Compose developer agent id.
+- Regenerated `.claude` and `.codex` `kta-*` targets from canonical source.
+
+### Removed
+- Removed legacy `install-skills.sh` and `install-skills.ps1` wrappers.
+- Removed tracked Python bytecode artifacts from generated AI tooling outputs.

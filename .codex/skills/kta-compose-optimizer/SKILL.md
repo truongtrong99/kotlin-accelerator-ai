@@ -1,7 +1,14 @@
 ---
 name: kta-compose-optimizer
-description: Optimize a single Jetpack Compose @Composable function. Use when the user wants to improve, polish, animate, or refactor ONE Composable — keywords like "optimize this composable", "make this smoother", "add animation to this", "split this composable", "fix recomposition", "this composable is laggy", "polish this UI", or when user pastes/points to a single @Composable function. Analyzes the target for recomposition issues, missing animations, size/concern splits, and stability problems, then iterates with the user via request_user_input when available; otherwise ask a concise question to pick which optimizations to apply, then delegates implementation to the kta_compose_developer agent and summarizes changes. Input MUST be exactly one Composable (file path + function name, or function name alone).
+description: Optimize a single Jetpack Compose @Composable function. Use when the user wants to improve, polish, animate, or refactor ONE Composable — keywords like "optimize this composable", "make this smoother", "add animation to this", "split this composable", "fix recomposition", "this composable is laggy", "polish this UI", or when user pastes/points to a single @Composable function. Analyzes the target for recomposition issues, missing animations, size/concern splits, and stability problems, then iterates with the user via request_user_input to pick which optimizations to apply, then delegates implementation to the kta_compose_developer agent and summarizes changes. Input MUST be exactly one Composable (file path + function name, or function name alone).
 ---
+
+## Platform Tooling
+
+- Use request_user_input when available; otherwise ask one concise question directly.
+- Use web.run or docs-seeker for current external docs.
+- Use spawn_agent with agent_type for delegation when delegation is allowed.
+- Use Codex skill invocation when chaining to another installed skill.
 
 # Compose Optimizer (kta-compose-optimizer)
 
@@ -47,9 +54,9 @@ Run all three checks. Each finding includes: line reference, severity (high/medi
 
 Findings are PROPOSALS only — do not edit code in this step.
 
-### 4. Present options (request_user_input when available; otherwise ask a concise question)
+### 4. Present options (request_user_input)
 
-Group findings into multi-select options. Use `request_user_input when available; otherwise ask a concise question` with one question per axis that has findings. Each option = one concrete optimization the user can accept/decline. Always include a final question:
+Group findings into multi-select options. Use `request_user_input` with one question per axis that has findings. Each option = one concrete optimization the user can accept/decline. Always include a final question:
 
 > "Anything else you want to add or change about these optimizations?"
 
@@ -155,8 +162,8 @@ The interactive question loop MUST terminate. Hard caps:
 ## Tools Used
 
 - `Read`, `Glob`, `Grep` — locate + read Composable
-- `request_user_input when available; otherwise ask a concise question` — present optimization options
-- `Task` (agent_type: `kta_compose_developer`) — delegate implementation
+- `request_user_input` — present optimization options
+- `spawn_agent tool` (agent_type: `kta_compose_developer`) — delegate implementation
 - NO `Edit`/`Write` on Kotlin source files — implementer owns those
 
 ## Output Discipline

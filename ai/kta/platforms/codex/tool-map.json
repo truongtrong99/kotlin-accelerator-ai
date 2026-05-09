@@ -1,0 +1,22 @@
+{
+  "platform": "codex",
+  "tokens": {
+    "ask_user": "request_user_input",
+    "web_fetch": "web.run",
+    "web_search": "web.run search_query",
+    "delegate_agent": "spawn_agent tool",
+    "agent_type_key": "agent_type",
+    "compose_developer_agent": "kta_compose_developer",
+    "skill_invoke": "Codex skill invocation",
+    "project_instructions": "AGENTS.md",
+    "platform_config_dir": ".codex",
+    "skills_dir": ".codex/skills",
+    "agents_dir": ".codex/agents"
+  },
+  "tooling": [
+    "Use request_user_input when available; otherwise ask one concise question directly.",
+    "Use web.run or docs-seeker for current external docs.",
+    "Use spawn_agent with agent_type for delegation when delegation is allowed.",
+    "Use Codex skill invocation when chaining to another installed skill."
+  ]
+}

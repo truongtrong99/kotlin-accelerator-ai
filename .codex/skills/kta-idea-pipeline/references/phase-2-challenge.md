@@ -36,7 +36,7 @@ Keep this under ~20 lines. Do NOT score, do NOT verdict. This is context for the
 
 ## Risk / Reward / Tradeoff Framing (NON-NEGOTIABLE)
 
-**Every scope decision below has consequences.** When asking the user to scope down (cut features, narrow surface, defer flows), each `request_user_input when available; otherwise ask a concise question` option's `description` MUST hint at the tradeoff in one short clause.
+**Every scope decision below has consequences.** When asking the user to scope down (cut features, narrow surface, defer flows), each `request_user_input` option's `description` MUST hint at the tradeoff in one short clause.
 
 For the **post-decision Risk/Reward/Tradeoff block**, after each scope decision is made, emit a 3-bullet recap:
 
@@ -49,7 +49,7 @@ For the **post-decision Risk/Reward/Tradeoff block**, after each scope decision 
 
 This block is NOT optional — it's the contract that keeps scope-down honest. If the student can't articulate the tradeoff, surface this and let them reconsider.
 
-## Scope Decision Points (use request_user_input when available; otherwise ask a concise question for EACH)
+## Scope Decision Points (use request_user_input for EACH)
 
 Walk the student through these decisions one at a time. Each decision narrows the PRD scope. Each option description must hint at the consequence (e.g., "ship in 2-3 weeks but no settings UI").
 
@@ -112,7 +112,7 @@ After selection, emit Risk/Reward/Tradeoff block.
 
 ### 5. Core-Value Feature Cut/Add Pass
 
-After the four decisions above, present a refined feature list (5–8 items) with the ⭐ core-value feature clearly marked, and use `request_user_input when available; otherwise ask a concise question` `multiSelect: true` to flag what stays in MVP vs cuts to v2.
+After the four decisions above, present a refined feature list (5–8 items) with the ⭐ core-value feature clearly marked, and use `request_user_input` `multiSelect: true` to flag what stays in MVP vs cuts to v2.
 
 **Each option description should hint at what the user loses if cut.**
 
@@ -160,6 +160,6 @@ This block goes straight into `idea-brief.md` so PRD/design phases have unambigu
 - Do NOT score the idea on a 1–5 scale.
 - Do NOT issue "kill / refine / advance" verdicts.
 - Do NOT challenge whether the idea should exist — assume it ships, decide its shape.
-- Do NOT skip `request_user_input when available; otherwise ask a concise question` for the scope decisions — these MUST be explicit choices.
+- Do NOT skip `request_user_input` for the scope decisions — these MUST be explicit choices.
 - Do NOT ask about monetization, pricing, IAP, ads, or subscription. If user volunteers, capture as `monetization_note:` and move on.
 - Do NOT skip the Risk/Reward/Tradeoff block after each decision — that's the contract.

@@ -70,7 +70,7 @@ Delegated to `kta_compose_developer` as a single final invocation.
 
 ## Phase 4: Delegate to `kta_compose_developer`
 
-Spawn via `Agent` tool with `agent_type: "kta_compose_developer"`. The skill is the orchestrator — agent only handles ONE row (or one component / showcase) at a time.
+Spawn via `spawn_agent tool` with `agent_type: "kta_compose_developer"`. The skill is the orchestrator — agent only handles ONE row (or one component / showcase) at a time.
 
 **Per-row prompt template (Phase 2 loop):**
 ```

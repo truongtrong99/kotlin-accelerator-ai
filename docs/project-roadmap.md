@@ -12,6 +12,7 @@
 | **AI Hints (Gemini + Local)** | Complete | 100% |
 | **Achievements System** | Complete | 100% |
 | **Settings & Notifications** | Complete | 100% |
+| **KTA AI Tooling (Agents + Skills)** | Complete | 100% |
 
 **Overall Product Maturity:** Production-ready, actively maintained
 
@@ -81,6 +82,13 @@
 - Play Store submission pipeline
 - Firebase Analytics + Crashlytics
 - RevenueCat dashboard monitoring
+
+### Phase 9: KTA AI Tooling ✓
+- Canonical `ai/kta` source for `kta-*` skills and agents
+- Platform tool maps for Claude and Codex tool capability rendering
+- `kta-install` installers for Claude, Codex, or both platforms
+- Backward-compatible Claude installer entrypoints
+- Codex generation from canonical source, not `.claude`
 
 ---
 

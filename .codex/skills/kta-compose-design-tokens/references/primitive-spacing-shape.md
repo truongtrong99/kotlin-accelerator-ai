@@ -132,4 +132,4 @@ object {Prefix}PrimitiveBorder {
 ## Notes
 
 - All tokens are raw values — map to semantic roles in a separate alias layer
-- Template files: `.codex/skills/compose-design-tokens/templates/spacing-template.kt`, `shape-template.kt`
+- Template files: `.codex/skills/kta-compose-design-tokens/templates/PrimitiveSpacingTemplate.kt`, `PrimitiveShapeTemplate.kt`

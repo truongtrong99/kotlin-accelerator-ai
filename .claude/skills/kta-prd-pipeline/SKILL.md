@@ -3,6 +3,13 @@ name: kta-prd-pipeline
 description: Decompose validated idea-brief.md into 4–8 per-feature PRDs with screens nested. Use after kta-idea-pipeline. Triggers — write PRD, decompose features, feature breakdown, screen list, MVP scope to PRD, post-idea-validation, per-feature PRD, product requirements document, generate PRDs.
 ---
 
+## Platform Tooling
+
+- Use AskUserQuestion for blocking user choices or confirmations.
+- Use WebFetch/WebSearch for current external docs or public web research.
+- Use Task tool with subagent_type for delegation.
+- Use Skill tool when chaining to another installed skill.
+
 # PRD Pipeline (Per-Feature)
 
 Three phases — decompose → per-feature PRD → cross-feature review. Consumes `plans/{slug}/idea-brief.md`, emits `plans/{slug}/prd/` with one PRD per feature, a Mermaid navigation graph, and a master INDEX.
@@ -43,8 +50,8 @@ options:
 ```
 
 Branching:
-- If user picks **"Run design"** → invoke `Skill` tool with `skill: "kta-design-spec"` and `args` containing the absolute path of the PRD directory (e.g., `args: "plans/{slug}/prd/"`). Downstream skill takes over.
-- If user picks **"Pick feature"** → emit a second `AskUserQuestion` with one option per feature PRD file (label = feature slug ≤17 chars, description = 1-line feature summary from PRD). On selection, invoke `Skill` tool with `skill: "kta-design-spec"` and `args` = absolute path of the chosen single PRD file.
+- If user picks **"Run design"** → invoke `Skill tool` with `skill: "kta-design-spec"` and `args` containing the absolute path of the PRD directory (e.g., `args: "plans/{slug}/prd/"`). Downstream skill takes over.
+- If user picks **"Pick feature"** → emit a second `AskUserQuestion` with one option per feature PRD file (label = feature slug ≤17 chars, description = 1-line feature summary from PRD). On selection, invoke `Skill tool` with `skill: "kta-design-spec"` and `args` = absolute path of the chosen single PRD file.
 - If user picks **"Exit to read"** → end the skill cleanly. Print the PRD dir path one more time. Do NOT proactively run any other skill.
 
 This handoff is non-optional — every successful run of `kta-prd-pipeline` ends with this question. If `INDEX.md` failed to write, skip the handoff and surface the error instead.

@@ -3,6 +3,13 @@ name: kta-idea-pipeline
 description: End-to-end Android indie idea workflow — feature-build phase only (no monetization). Phased — discover (if no idea) → generate 2 candidates → refine scope (offline/online, sharing, MVP vs full, core-value features) → risk/reward/tradeoff analysis when scoping down → emit idea brief. Use for greenfield app concepts, new feature ideation, idea discovery, or pre-design discovery before writing a design document. Triggers — new app idea, feature concept, indie dev brainstorm, validate idea, refine idea, what should I build, find an app idea, idea pipeline, I have no idea, help me find an app idea, scope down, MVP scoping, core value features.
 ---
 
+## Platform Tooling
+
+- Use request_user_input when available; otherwise ask one concise question directly.
+- Use web.run or docs-seeker for current external docs.
+- Use spawn_agent with agent_type for delegation when delegation is allowed.
+- Use Codex skill invocation when chaining to another installed skill.
+
 # Idea Pipeline (Android Indie — Feature Build Phase)
 
 Single skill, four phases — discover (conditional) → generate 2 → refine scope → brief. Output is an `idea-brief.md` ready for `kta-prd-pipeline`. The flow is **shape-the-idea**, not **kill-the-idea**.
@@ -29,7 +36,7 @@ Apply **YAGNI** aggressively in every phase — when generating ideas, scoping M
 
 ## Step-by-Step Interaction Rule (NON-NEGOTIABLE)
 
-**This skill ALWAYS guides the user step by step via `request_user_input when available; otherwise ask a concise question`.** Every choice, pick, select, flag, confirm, or rank — use the tool. Never emit raw markdown questions and wait for prompt-response. There are no modes, no levels, no toggles — the natural flow is: ask one thing at a time, the user picks an option, the skill moves forward. Pre-fill sensible defaults wherever possible so the student is selecting from options, not writing fields from scratch.
+**This skill ALWAYS guides the user step by step via `request_user_input`.** Every choice, pick, select, flag, confirm, or rank — use the tool. Never emit raw markdown questions and wait for prompt-response. There are no modes, no levels, no toggles — the natural flow is: ask one thing at a time, the user picks an option, the skill moves forward. Pre-fill sensible defaults wherever possible so the student is selecting from options, not writing fields from scratch.
 
 Single-select → `multiSelect: false`. Multi-select (e.g., flag favorites) → `multiSelect: true`. Always include 2–4 concrete options + a free-text "Other" option when relevant. Keep `header` ≤12 chars, `question` ≤80 chars, each option `label` ≤17 chars.
 
@@ -37,15 +44,15 @@ Applies to: trigger path, seed favorites, candidate pick, scope decisions (surfa
 
 ## Workflow
 
-0. **Phase 0 — Discover** *(conditional)* — read `references/phase-0-discover.md`. Run ONLY if student has no idea or asks "help me find one". Pick ONE of 7 trigger paths (personal pain, hobby-driven, niche-of-niche, reskin-with-wedge, trending Play Store, daily-tool gap, sunset-tool revival) — outputs 5–10 seed concepts. WebFetch sources in `references/discovery-sources.md`; fallback to prompt-only on fetch failure.
-1. **Phase 1 — Generate** — read `references/phase-1-generate.md`. Produce **exactly 2** candidate ideas (not 3-5) with: problem, target user, core value (one sentence), MVP scope, differentiation, killer feature. **No monetization fields.** Use `request_user_input when available; otherwise ask a concise question` to advance one or both (or regenerate).
-2. **Phase 2 — Refine & Adjust** — read `references/phase-2-challenge.md`. NOT a kill phase. Tight approach analysis (core loop, riskiest assumption, wedge, tech-stack fit, build estimate), then walk the student through scope decisions: app surface (Lean MVP / Standard / Full), connectivity (offline-only / offline-first / online), sharing (none / share-out / light social / full social), accounts, and a final core-value feature cut/add pass. **For each scope-down decision, surface explicit Risk / Reward / Tradeoff bullets** so the student is making the cut with eyes open. Each decision uses `request_user_input when available; otherwise ask a concise question`.
+0. **Phase 0 — Discover** *(conditional)* — read `references/phase-0-discover.md`. Run ONLY if student has no idea or asks "help me find one". Pick ONE of 7 trigger paths (personal pain, hobby-driven, niche-of-niche, reskin-with-wedge, trending Play Store, daily-tool gap, sunset-tool revival) — outputs 5–10 seed concepts. web.run sources in `references/discovery-sources.md`; fallback to prompt-only on fetch failure.
+1. **Phase 1 — Generate** — read `references/phase-1-generate.md`. Produce **exactly 2** candidate ideas (not 3-5) with: problem, target user, core value (one sentence), MVP scope, differentiation, killer feature. **No monetization fields.** Use `request_user_input` to advance one or both (or regenerate).
+2. **Phase 2 — Refine & Adjust** — read `references/phase-2-challenge.md`. NOT a kill phase. Tight approach analysis (core loop, riskiest assumption, wedge, tech-stack fit, build estimate), then walk the student through scope decisions: app surface (Lean MVP / Standard / Full), connectivity (offline-only / offline-first / online), sharing (none / share-out / light social / full social), accounts, and a final core-value feature cut/add pass. **For each scope-down decision, surface explicit Risk / Reward / Tradeoff bullets** so the student is making the cut with eyes open. Each decision uses `request_user_input`.
 3. **Phase 3 — Brief** — read `references/phase-3-brief-template.md`. Emit `plans/{slug}/idea-brief.md` with refined-spec block + `feature_seeds` populated for `kta-prd-pipeline` and `kta-design-spec` consumption. **Brief template has no monetization section** — that's a separate pass.
-4. **Phase 4 — Handoff (MANDATORY)** — after the brief file is written, use `request_user_input when available; otherwise ask a concise question` to offer the next step. Do NOT print raw text choices — use the tool. See "Handoff Prompt" section below.
+4. **Phase 4 — Handoff (MANDATORY)** — after the brief file is written, use `request_user_input` to offer the next step. Do NOT print raw text choices — use the tool. See "Handoff Prompt" section below.
 
 ## Handoff Prompt (Phase 4)
 
-Immediately after writing `plans/{slug}/idea-brief.md`, surface the absolute path of the brief in a one-line confirmation, then call `request_user_input when available; otherwise ask a concise question`:
+Immediately after writing `plans/{slug}/idea-brief.md`, surface the absolute path of the brief in a one-line confirmation, then call `request_user_input`:
 
 ```
 header: "Next Step"
@@ -57,7 +64,7 @@ options:
 ```
 
 Branching:
-- If user picks **"Run PRD next"** → immediately invoke the `kta-prd-pipeline` skill via the `Skill` tool, passing the absolute brief path as input (e.g., `args: "plans/{slug}/idea-brief.md"`). Do NOT wait for further confirmation; the user already confirmed. The downstream skill takes over the conversation.
+- If user picks **"Run PRD next"** → immediately invoke the `kta-prd-pipeline` skill via the `Codex skill invocation`, passing the absolute brief path as input (e.g., `args: "plans/{slug}/idea-brief.md"`). Do NOT wait for further confirmation; the user already confirmed. The downstream skill takes over the conversation.
 - If user picks **"Exit to read"** → end the skill cleanly. Print the brief path one more time so the user can open it. Do NOT proactively run any other skill.
 
 This handoff is non-optional — every successful run of `kta-idea-pipeline` ends with this question. If the brief failed to write, skip the handoff and surface the error instead.
@@ -86,5 +93,5 @@ This handoff is non-optional — every successful run of `kta-idea-pipeline` end
 - Phase 2 scope-down questions MUST surface **Risk / Reward / Tradeoff** bullets in the question description so the cut is reasoned, not reflexive.
 - Skill emits markdown only, no code
 - Default working directory — `plans/{slug}/` (current plan's slug)
-- WebFetch in Phase 0 is best-effort — has prompt-only fallback
-- Phase 4 handoff is **mandatory** — every successful brief write ends with the request_user_input when available; otherwise ask a concise question offering "Run PRD next" (auto-chains to `kta-prd-pipeline` with brief path) or "Exit to read"
+- web.run in Phase 0 is best-effort — has prompt-only fallback
+- Phase 4 handoff is **mandatory** — every successful brief write ends with the request_user_input offering "Run PRD next" (auto-chains to `kta-prd-pipeline` with brief path) or "Exit to read"

@@ -39,7 +39,7 @@ The 2 ideas should be **meaningfully different** — different niche, different 
 
 ## Output Format
 
-Present **2 candidates** as a numbered list. Then use `request_user_input when available; otherwise ask a concise question` (NOT raw prompt) to pick which to advance:
+Present **2 candidates** as a numbered list. Then use `request_user_input` (NOT raw prompt) to pick which to advance:
 
 ```
 header: "Pick Idea"

@@ -22,6 +22,8 @@ out/
 *.jar
 *.log
 .env*
+__pycache__/
+*.pyc
 
 # Gradle
 .gradle/
@@ -45,5 +47,6 @@ app/google-services.json
 /.claude/session-state
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
+*/.backup*
 build-logic/.kotlin/
 repomix-output.xml

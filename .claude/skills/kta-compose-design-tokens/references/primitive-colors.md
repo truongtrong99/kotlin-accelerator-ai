@@ -140,4 +140,4 @@ Usage: `{Prefix}PrimitiveColors.Blue500`
 - These are **raw values** — no semantic role (primary, error, surface, etc.)
 - Assign semantic meaning in a separate semantic/alias token layer
 - Alpha channel: `0xFF` = fully opaque, `0x00` = fully transparent
-- Template: `~/.claude/skills/compose-design-tokens/templates/primitive-colors-template.kt`
+- Template: `.claude/skills/kta-compose-design-tokens/templates/PrimitiveColorsTemplate.kt`

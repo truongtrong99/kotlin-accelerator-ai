@@ -99,7 +99,7 @@ This section is the contract — `kta-prd-pipeline` MUST honor it (no PRD for de
 Once this file is written, the skill MUST run **Phase 4 Handoff** (defined in `SKILL.md`):
 1. Confirm the absolute brief path back to the user.
 2. Use `AskUserQuestion` to offer two options — "Run PRD next" (auto-invoke `kta-prd-pipeline` with brief path) or "Exit to read".
-3. If "Run PRD next" → invoke `Skill` tool with `skill: "kta-prd-pipeline"` and `args` containing the brief path.
+3. If "Run PRD next" → invoke `Skill tool` with `skill: "kta-prd-pipeline"` and `args` containing the brief path.
 4. If "Exit to read" → print path once more and stop.
 
 Do NOT skip the handoff prompt.

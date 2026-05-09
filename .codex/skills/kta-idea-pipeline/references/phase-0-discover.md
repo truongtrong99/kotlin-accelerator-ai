@@ -12,7 +12,7 @@ Run ONLY when student says "I don't have an idea", "help me find one", or skill 
 
 ## Trigger Paths
 
-Use `request_user_input when available; otherwise ask a concise question` to pick ONE trigger path. Do NOT emit raw markdown choices.
+Use `request_user_input` to pick ONE trigger path. Do NOT emit raw markdown choices.
 
 ```
 header: "Trigger Path"
@@ -66,16 +66,16 @@ Process:
 - Identify 1 axis competitors don't optimize (offline-only / privacy-first / no streaks / single-tap / paid-only)
 - Combine — "X for Y, but with Z"
 
-### 5. Trending Play Store (WebFetch)
+### 5. Trending Play Store (web.run)
 Discover currently-rising categories. Use sources from `discovery-sources.md`.
 
 Process:
-- WebFetch Play Store top-charts page (1 retry on fail)
+- web.run Play Store top-charts page (1 retry on fail)
 - Extract category labels appearing 3+ times in top 100
 - For each, ask "what's missing in the current top 5?"
 - Frame seeds as the gap
 
-**Fallback** — if WebFetch fails twice, prompt: "Which app categories did you notice growing on Play Store recently?" Use student answers as substitute.
+**Fallback** — if web.run fails twice, prompt: "Which app categories did you notice growing on Play Store recently?" Use student answers as substitute.
 
 ### 6. Daily-Tool Gap
 Recurring task done badly with current apps.
@@ -106,7 +106,7 @@ Present seed concepts as a numbered list:
 2. ...
 ```
 
-Then use `request_user_input when available; otherwise ask a concise question` to flag favorites (advance to Phase 1):
+Then use `request_user_input` to flag favorites (advance to Phase 1):
 
 ```
 header: "Pick Seeds"

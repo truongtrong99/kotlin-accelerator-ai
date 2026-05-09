@@ -1,6 +1,6 @@
 # Discovery Sources (Phase 0)
 
-WebFetch URL list for trigger path 5 (Trending Play Store) and supporting research. **No API keys** — public pages only.
+web.run URL list for trigger path 5 (Trending Play Store) and supporting research. **No API keys** — public pages only.
 
 ## Sources
 
@@ -18,7 +18,7 @@ WebFetch URL list for trigger path 5 (Trending Play Store) and supporting resear
 ## Fetch Pattern
 
 ```
-1. WebFetch {url}
+1. web.run {url}
 2. If timeout / blocked / 4xx → retry once
 3. If retry fails → emit fallback prompt-only flow (see below)
 4. On success → extract: category labels, app names, recurring complaints, top-voted features
@@ -32,12 +32,12 @@ WebFetch URL list for trigger path 5 (Trending Play Store) and supporting resear
 - **Reddit** — title patterns starting with "App that does X" or "Looking for an app that…"
 - **IndieHackers** — revenue + niche pairings; copy the niche, not the product
 
-## Fallback (when WebFetch fails)
+## Fallback (when web.run fails)
 
 Prompt the student instead:
 
 ```
-WebFetch unavailable. Manual mode:
+web.run unavailable. Manual mode:
 - Open Play Store top charts on your device
 - List 5 apps in top 50 you've never heard of
 - For each, what category? What seems to be the wedge?
@@ -49,6 +49,6 @@ Same output schema (5–10 seeds), different input source.
 ## Constraints
 
 - **Never** scrape behind login walls — public pages only
-- **Never** call paid APIs — WebFetch only
+- **Never** call paid APIs — web.run only
 - **Always** state in seed output which source informed each idea (for traceability)
 - **Update cadence** — sources may go behind anti-bot. If a source fails 3 runs in a row, flag for maintenance

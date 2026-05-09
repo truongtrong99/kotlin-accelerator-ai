@@ -1,0 +1,21 @@
+{
+  "name": "kotlin-accelerator-ai-kta",
+  "filterPrefix": "kta-",
+  "skills": [
+    "kta-code-review",
+    "kta-compose-design-tokens",
+    "kta-compose-optimizer",
+    "kta-design-spec",
+    "kta-idea-pipeline",
+    "kta-module",
+    "kta-prd-pipeline",
+    "kta-unit-test"
+  ],
+  "agents": [
+    "kta-compose-developer.md"
+  ],
+  "platforms": [
+    "claude",
+    "codex"
+  ]
+}

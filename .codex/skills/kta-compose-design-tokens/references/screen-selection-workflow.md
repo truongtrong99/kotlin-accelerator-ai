@@ -43,7 +43,7 @@ Which screens to build?
   "none"      → tokens only, no screens
 ```
 
-Use `request_user_input when available; otherwise ask a concise question` to collect the selection.
+Use `request_user_input` to collect the selection.
 
 ## Step 3: Parse Selection
 

@@ -3,6 +3,13 @@ name: kta-compose-optimizer
 description: Optimize a single Jetpack Compose @Composable function. Use when the user wants to improve, polish, animate, or refactor ONE Composable — keywords like "optimize this composable", "make this smoother", "add animation to this", "split this composable", "fix recomposition", "this composable is laggy", "polish this UI", or when user pastes/points to a single @Composable function. Analyzes the target for recomposition issues, missing animations, size/concern splits, and stability problems, then iterates with the user via AskUserQuestion to pick which optimizations to apply, then delegates implementation to the kta-compose-developer agent and summarizes changes. Input MUST be exactly one Composable (file path + function name, or function name alone).
 ---
 
+## Platform Tooling
+
+- Use AskUserQuestion for blocking user choices or confirmations.
+- Use WebFetch/WebSearch for current external docs or public web research.
+- Use Task tool with subagent_type for delegation.
+- Use Skill tool when chaining to another installed skill.
+
 # Compose Optimizer (kta-compose-optimizer)
 
 Analyze ONE @Composable function, propose targeted optimizations, confirm with the user via interactive questions, delegate implementation to `kta-compose-developer`, then summarize results.
@@ -156,7 +163,7 @@ The interactive question loop MUST terminate. Hard caps:
 
 - `Read`, `Glob`, `Grep` — locate + read Composable
 - `AskUserQuestion` — present optimization options
-- `Task` (subagent_type: `kta-compose-developer`) — delegate implementation
+- `Task tool` (subagent_type: `kta-compose-developer`) — delegate implementation
 - NO `Edit`/`Write` on Kotlin source files — implementer owns those
 
 ## Output Discipline
