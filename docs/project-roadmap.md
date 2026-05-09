@@ -86,7 +86,7 @@
 ### Phase 9: KTA AI Tooling ✓
 - Canonical `ai/kta` source for `kta-*` skills and agents
 - Platform tool maps for Claude and Codex tool capability rendering
-- `kta-install` installers for Claude, Codex, or both platforms
+- `kta-install` installers for Claude, Codex, or both platforms; Bash also refreshes the external `dre-integrate` skill for both
 - Backward-compatible Claude installer entrypoints
 - Codex generation from canonical source, not `.claude`
 

@@ -1,5 +1,12 @@
 # Project Changelog
 
+## 2026-05-10
+
+### Changed
+- Updated `kta-install.sh` to install the external `dre-integrate` skill for both Claude and Codex after successful non-dry-run KTA installs.
+- Switched the DRE-KT skill fetch to the upstream README's `gh api` installer flow.
+- Documented Bash installer dry-run behavior for the DRE-KT skill install.
+
 ## 2026-05-09
 
 ### Added

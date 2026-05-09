@@ -30,9 +30,9 @@ iex (gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/kta-install.ps
   -H "Accept: application/vnd.github.raw")
 ```
 
-By default this installs 8 `kta-*` skills and 1 `kta-*` agent into `.claude/`.
+By default the Bash installer installs KTA assets for both Claude and Codex. It then installs the external `dre-integrate` skill into both `.claude/skills/` and `.codex/skills/` using the DRE-KT `gh api` installer flow.
 
-Use `--platform` to select targets:
+Use `--platform` to select KTA asset targets:
 
 ```bash
 # Claude only
@@ -45,14 +45,15 @@ kta-install.sh --platform codex
 kta-install.sh --platform all
 ```
 
-Use `--dry-run` to preview changes. Pass `--no-prune` to keep stale custom `kta-*` assets.
+Use `--dry-run` to preview changes. In dry-run mode, the Bash installer reports the planned `dre-integrate` install but does not download or execute it. Pass `--no-prune` to keep stale custom `kta-*` assets.
 
-Only `kta-*` items are installed or pruned. Non-`kta-*` skills and agents already in your project are left untouched.
+Only `kta-*` items are pruned. Non-`kta-*` skills and agents already in your project are left untouched, except the Bash installer refreshes `dre-integrate` from the upstream DRE-KT installer after a successful non-dry-run install.
 
 > **Updating:** re-run the same command. Stale `kta-*` skills and agents get removed and a timestamped backup is auto-written under the target platform directory. Non-`kta-*` assets are not removed.
 
 > **Prerequisites:**
 > - `gh auth login` — authenticate GitHub CLI once
+> - Or set `GH_TOKEN` for GitHub CLI authentication
 > - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
 
 ## Generate Codex KTA Skills

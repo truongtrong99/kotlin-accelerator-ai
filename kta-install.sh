@@ -7,13 +7,16 @@ DRY_RUN=false
 NO_PRUNE=false
 BRANCH="master"
 REPO="dan-tech-academy/kotlin-accelerator-ai"
+DRE_REPO="dantech0xff/dre-kt"
+DRE_BRANCH="master"
+DRE_INSTALL_PATH="install-skill.sh"
 
 usage() {
     cat <<'EOF'
 Usage: kta-install.sh [options]
 
 Options:
-  --platform claude|codex|all  Target AI platform (default: claude)
+  --platform claude|codex|all  Target AI platform for KTA assets (default: all)
   --dry-run                    Show planned changes without writing
   --no-prune                   Keep stale kta-* target assets
   --branch NAME                Fetch source from branch (default: master)
@@ -69,8 +72,34 @@ fetch_tarball() {
     esac
 }
 
+fetch_dre_installer() {
+    local api_path="repos/$DRE_REPO/contents/$DRE_INSTALL_PATH?ref=$DRE_BRANCH"
+
+    if ! command -v gh >/dev/null 2>&1; then
+        echo "GitHub CLI (gh) is required to install dre-integrate." >&2
+        return 1
+    fi
+
+    if [[ -z "${GH_TOKEN:-}" && -n "${GITHUB_TOKEN:-}" ]]; then
+        GH_TOKEN="$GITHUB_TOKEN" gh api -H "Accept: application/vnd.github.raw" "$api_path"
+    else
+        gh api -H "Accept: application/vnd.github.raw" "$api_path"
+    fi
+}
+
+install_dre_integrate_skill() {
+    echo "Installing dre-integrate skill to Claude and Codex..."
+    fetch_dre_installer \
+        | env CLAUDE_HOME="$project_root/.claude" CODEX_HOME="$project_root/.codex" bash -s -- --all
+}
+
 project_root="$(pwd)"
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+script_source="${BASH_SOURCE[0]:-}"
+if [[ -n "$script_source" && -f "$script_source" ]]; then
+    script_dir="$(cd "$(dirname "$script_source")" >/dev/null 2>&1 && pwd)"
+else
+    script_dir=""
+fi
 tmp_root=""
 
 if [[ -f "$script_dir/ai/kta/manifest.json" && -f "$script_dir/scripts/kta-install-platform.py" ]]; then
@@ -99,3 +128,9 @@ args=(
 [[ "$NO_PRUNE" == "true" ]] && args+=(--no-prune)
 
 "$(find_python)" "${args[@]}"
+
+if [[ "$DRY_RUN" == "true" ]]; then
+    echo "Would install dre-integrate skill to $project_root/.claude and $project_root/.codex"
+else
+    install_dre_integrate_skill
+fi
