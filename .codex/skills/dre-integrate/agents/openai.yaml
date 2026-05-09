@@ -1,0 +1,6 @@
+interface:
+  display_name: "Dre Integrate"
+  short_description: "Integrate dre-kt (Dispatch \u2192 Reduce \u2192 Effects) into an Androi..."
+  default_prompt: "Use $dre-integrate to integrate dre-kt (dispatch \u2192 reduce \u2192 effects) into an android/kotlin project."
+policy:
+  allow_implicit_invocation: true

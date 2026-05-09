@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Compose Design Tokens"
+  short_description: "Create Kotlin Compose design tokens from one of three support..."
+  default_prompt: "Use $kta-compose-design-tokens to create kotlin compose design tokens from one of three supported sources \u2014 google stitch (m."
+policy:
+  allow_implicit_invocation: true

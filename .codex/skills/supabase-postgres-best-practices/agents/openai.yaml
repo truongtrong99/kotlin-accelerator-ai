@@ -1,0 +1,6 @@
+interface:
+  display_name: "Supabase Postgres Best Practices"
+  short_description: "Postgres performance optimization and best practices from Sup..."
+  default_prompt: "Use $supabase-postgres-best-practices to postgres performance optimization and best practices from supabase. use this skill when wr."
+policy:
+  allow_implicit_invocation: true

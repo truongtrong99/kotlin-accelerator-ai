@@ -1,8 +1,9 @@
 #!/bin/bash
 # =============================================================================
-# Install Claude Code skills & agents from kotlin-accelerator-ai repo.
+# Install Claude Code skills, agents, and Codex migration helper from kotlin-accelerator-ai repo.
 # Run from ANY project directory — fetches .claude/skills/ and .claude/agents/
-# from GitHub and installs them into your current project.
+# from GitHub and installs them into your current project, plus
+# scripts/migrate-claude-to-codex.py for Codex migration.
 # ONLY installs items whose name starts with "kta-" (Kotlin/Android toolkit).
 # Repo is PRIVATE — requires GitHub auth (gh CLI or GITHUB_TOKEN).
 # Re-run to update; stale kta-* items get removed and a timestamped backup is
@@ -39,6 +40,7 @@ NO_PRUNE=false
 BRANCH="master"
 REPO="dan-tech-academy/kotlin-accelerator-ai"
 FILTER_PREFIX="kta-"
+MIGRATION_SCRIPT_REL="scripts/migrate-claude-to-codex.py"
 
 while [[ "$#" -gt 0 ]]; do
     case $1 in
@@ -63,6 +65,7 @@ BOLD='\033[1m'; NC='\033[0m'
 
 PROJECT_ROOT="$(pwd)"
 TARGET_DIR="$PROJECT_ROOT/.claude"
+TARGET_MIGRATION_SCRIPT="$PROJECT_ROOT/$MIGRATION_SCRIPT_REL"
 TMP_DIR=$(mktemp -d)
 BACKUP_DIR=""
 
@@ -192,12 +195,50 @@ content_in_sync() {
     return 0
 }
 
+ensure_backup_dir() {
+    if [[ -z "$BACKUP_DIR" ]]; then
+        BACKUP_DIR="$TARGET_DIR/.backup-$(date +%Y%m%d-%H%M%S)"
+        mkdir -p "$BACKUP_DIR"
+        echo -e "${BLUE}i${NC} Backup created: $BACKUP_DIR"
+    fi
+}
+
 create_backup() {
-    BACKUP_DIR="$TARGET_DIR/.backup-$(date +%Y%m%d-%H%M%S)"
+    ensure_backup_dir
     mkdir -p "$BACKUP_DIR"
     [[ -d "$TARGET_DIR/skills" ]] && cp -R "$TARGET_DIR/skills" "$BACKUP_DIR/"
     [[ -d "$TARGET_DIR/agents" ]] && cp -R "$TARGET_DIR/agents" "$BACKUP_DIR/"
-    echo -e "${BLUE}i${NC} Backup created: $BACKUP_DIR"
+}
+
+migration_script_in_sync() {
+    [[ -f "$SOURCE_MIGRATION_SCRIPT" ]] \
+        && [[ -f "$TARGET_MIGRATION_SCRIPT" ]] \
+        && cmp -s "$SOURCE_MIGRATION_SCRIPT" "$TARGET_MIGRATION_SCRIPT"
+}
+
+display_migration_script_status() {
+    echo -e "\n${BOLD}Codex migration script:${NC}"
+    if [[ ! -f "$TARGET_MIGRATION_SCRIPT" ]]; then
+        echo -e "  ${GREEN}+${NC} $MIGRATION_SCRIPT_REL"
+    elif migration_script_in_sync; then
+        echo -e "  ${YELLOW}~${NC} $MIGRATION_SCRIPT_REL unchanged"
+    else
+        echo -e "  ${YELLOW}~${NC} $MIGRATION_SCRIPT_REL updated"
+    fi
+}
+
+backup_migration_script_if_needed() {
+    if [[ -f "$TARGET_MIGRATION_SCRIPT" ]] && ! migration_script_in_sync; then
+        ensure_backup_dir
+        mkdir -p "$BACKUP_DIR/scripts"
+        cp "$TARGET_MIGRATION_SCRIPT" "$BACKUP_DIR/$MIGRATION_SCRIPT_REL"
+    fi
+}
+
+copy_migration_script() {
+    mkdir -p "$(dirname "$TARGET_MIGRATION_SCRIPT")"
+    cp "$SOURCE_MIGRATION_SCRIPT" "$TARGET_MIGRATION_SCRIPT"
+    chmod +x "$TARGET_MIGRATION_SCRIPT"
 }
 
 # prune_removed <subdir> <prefix> <mode>
@@ -250,8 +291,12 @@ print_install_summary() {
         [[ -e "$agent" ]] && echo "  - $(basename "$agent" .md)"
     done
     echo ""
+    echo -e "${BOLD}Installed Codex migration script:${NC}"
+    echo "  - $MIGRATION_SCRIPT_REL"
+    echo ""
     echo -e "${GREEN}${BOLD}Done!${NC} Restart Claude Code to pick up skills."
     echo -e "Type ${BOLD}/help${NC} in Claude Code to see available skills."
+    echo -e "Run ${BOLD}python3 $MIGRATION_SCRIPT_REL${NC} to migrate kta-* skills and agents for Codex."
 }
 
 # === Main flow ===
@@ -280,9 +325,15 @@ fi
 # Find extracted directory (tar extracts as repo-{sha}/)
 EXTRACTED=$(find "$TMP_DIR" -mindepth 1 -maxdepth 1 -type d | head -1)
 SOURCE_DIR="$EXTRACTED/.claude"
+SOURCE_MIGRATION_SCRIPT="$EXTRACTED/$MIGRATION_SCRIPT_REL"
 
 if [[ ! -d "$SOURCE_DIR/skills" ]] && [[ ! -d "$SOURCE_DIR/agents" ]]; then
     echo -e "${RED}x${NC} No .claude/skills/ or .claude/agents/ found in repo"
+    exit 1
+fi
+
+if [[ ! -f "$SOURCE_MIGRATION_SCRIPT" ]]; then
+    echo -e "${RED}x${NC} No $MIGRATION_SCRIPT_REL found in repo"
     exit 1
 fi
 
@@ -310,6 +361,7 @@ if is_first_install; then
             echo -e "  ${GREEN}+${NC} .claude/$dir/ — $((d_count + f_count)) items"
         fi
     done
+    echo -e "  ${GREEN}+${NC} $MIGRATION_SCRIPT_REL"
     echo ""
 
     if [[ "$DRY_RUN" == "true" ]]; then
@@ -326,7 +378,9 @@ if is_first_install; then
         fi
     fi
 
+    backup_migration_script_if_needed
     copy_source
+    copy_migration_script
     print_install_summary
     exit 0
 fi
@@ -337,14 +391,18 @@ compute_diff "$SOURCE_DIR/agents" "$TARGET_DIR/agents" files ag
 
 display_diff "Skills" sk
 display_diff "Agents" ag
+display_migration_script_status
 
 # Up-to-date short-circuit. Use diff -rq to catch within-skill content updates
 # missed by name-level diff. With --no-prune, target may have extras (removes
 # we're skipping) so content_in_sync still reports diff; that's correct — we
 # proceed and recopy common files.
 if [[ "$NO_PRUNE" == "false" ]] \
+&& [[ "$(count_lines "$TMP_DIR/sk.removed.txt")" -eq 0 ]] \
+&& [[ "$(count_lines "$TMP_DIR/ag.removed.txt")" -eq 0 ]] \
 && content_in_sync "$SOURCE_DIR/skills" "$TARGET_DIR/skills" \
-&& content_in_sync "$SOURCE_DIR/agents" "$TARGET_DIR/agents"; then
+&& content_in_sync "$SOURCE_DIR/agents" "$TARGET_DIR/agents" \
+&& migration_script_in_sync; then
     echo ""
     echo -e "${GREEN}v${NC} Already up to date."
     exit 0
@@ -367,6 +425,7 @@ if [[ "$SKIP_CONFIRM" == "false" ]]; then
 fi
 
 create_backup
+backup_migration_script_if_needed
 
 if [[ "$NO_PRUNE" == "false" ]]; then
     prune_removed skills sk dirs
@@ -374,7 +433,9 @@ if [[ "$NO_PRUNE" == "false" ]]; then
 fi
 
 copy_source
+copy_migration_script
 
 echo ""
 echo -e "${GREEN}v${NC} Update complete."
 echo -e "${BLUE}i${NC} Backup: $BACKUP_DIR (delete manually when no longer needed)"
+echo -e "${BLUE}i${NC} Codex migration script: $MIGRATION_SCRIPT_REL"

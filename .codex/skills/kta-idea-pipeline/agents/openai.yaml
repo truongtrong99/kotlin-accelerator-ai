@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Idea Pipeline"
+  short_description: "End-to-end Android indie idea workflow \u2014 feature-build phase..."
+  default_prompt: "Use $kta-idea-pipeline to end-to-end android indie idea workflow \u2014 feature-build phase only (no monetization). phase."
+policy:
+  allow_implicit_invocation: true

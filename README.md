@@ -12,34 +12,68 @@ A production-ready Android quiz app ("Who Wants to Be a Millionaire?") built as 
 
 ## Install Claude Code Skills
 
-Repo is private — install via [GitHub CLI](https://cli.github.com/) one-liner:
+Repo is private. Authenticate once with [GitHub CLI](https://cli.github.com/), then run the installer from your target project root.
+
+macOS, Linux, or WSL:
 
 ```bash
 gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.sh \
   -H "Accept: application/vnd.github.raw" | bash
 ```
 
-Installs 12 skills (android-dfm, kotlin-unit-test, compose-screen-scaffolder, etc.) and 10 agents into your project's `.claude/` directory. Use `--dry-run` to preview, `-y` to skip confirmation (auto-applied when piped).
+Native Windows PowerShell:
 
-> **Updating:** re-run the same command. Stale skills get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom skills you added locally.
+```powershell
+iex (gh api repos/dan-tech-academy/kotlin-accelerator-ai/contents/install-skills.ps1 `
+  -H "Accept: application/vnd.github.raw")
+```
+
+Installs 8 `kta-*` skills and 1 `kta-*` agent into your project's `.claude/` directory, plus `scripts/migrate-claude-to-codex.py` for Codex migration. Use `--dry-run` to preview and `-y` or `--yes` to skip confirmation. The Bash one-liner auto-skips confirmation when piped.
+
+Only `kta-*` items are installed or pruned. Non-`kta-*` skills and agents already in your project are left untouched.
+
+> **Updating:** re-run the same command. Stale `kta-*` skills and agents get removed and a timestamped backup is auto-written to `.claude/.backup-YYYYMMDD-HHMMSS/`. Pass `--no-prune` to keep custom `kta-*` items you added locally.
 
 > **Prerequisites:**
 > - `gh auth login` — authenticate GitHub CLI once
 > - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
 
-### Skills Reference
+## Migrate Claude Code Skills to Codex
 
-| Skill | When to use |
-|-------|-------------|
-| `kta-idea-pipeline` | Greenfield ideation — discover → 2 candidates → scope → emit `idea-brief.md`. |
-| `kta-prd-pipeline` | Decompose validated `idea-brief.md` into 4–8 per-feature PRDs with screens. |
-| `kta-design-spec` | Per-screen design specs for Stitch / Figma AI / Claude artifacts (no Kotlin code). |
-| `kta-compose-design-tokens` | Generate 3-layer Compose tokens (Primitive/Semantic/Component) from Stitch, Figma, or Claude design. |
-| `kta-module` | Bootstrap a new Gradle module — library, feature, or dynamic-feature — using project conventions. |
-| `kta-compose-optimizer` | Optimize ONE `@Composable` — recomposition, animation, stability, splits. |
-| `kta-unit-test` | Generate JUnit4 + MockK + Turbine tests for `biz/` layer with coverage + AI edge cases. |
-| `kta-code-review` | Senior Kotlin review — idioms, concurrency, null/exception safety, perf, security; file:line findings. |
-| `dre-integrate` | Integrate dre-kt (Dispatch → Reduce → Effects). Subcommands: `setup`, `feature <name>`, `migrate`. |
+After running either installer, use the installed migration script to convert the `kta-*` Claude Code skills and agents into Codex-compatible files.
+
+Run from the same project root where you installed the skills:
+
+```bash
+# Preview the migration without writing files
+python3 scripts/migrate-claude-to-codex.py --dry-run
+
+# Migrate .claude/ into .codex/ and create .codex-plugin/plugin.json
+python3 scripts/migrate-claude-to-codex.py
+```
+
+The migration reads only `.claude/skills/kta-*` and `.claude/agents/kta-*.md`, then writes:
+
+- `.codex/skills/<skill-name>/SKILL.md`
+- `.codex/skills/<skill-name>/agents/openai.yaml`
+- `.codex/agents/<agent-name>.toml`
+- `.codex-plugin/plugin.json`
+
+Review any warnings printed by the script, then restart Codex so the migrated skills and agents are loaded.
+
+### Installed Components
+
+| Component | Type | When to use |
+|-----------|------|-------------|
+| `kta-idea-pipeline` | Skill | Greenfield ideation — discover → 2 candidates → scope → emit `idea-brief.md`. |
+| `kta-prd-pipeline` | Skill | Decompose validated `idea-brief.md` into 4–8 per-feature PRDs with screens. |
+| `kta-design-spec` | Skill | Per-screen design specs for Stitch / Figma AI / Claude artifacts (no Kotlin code). |
+| `kta-compose-design-tokens` | Skill | Generate 3-layer Compose tokens (Primitive/Semantic/Component) from Stitch, Figma, or Claude design. |
+| `kta-module` | Skill | Bootstrap a new Gradle module — library, feature, or dynamic-feature — using project conventions. |
+| `kta-compose-optimizer` | Skill | Optimize ONE `@Composable` — recomposition, animation, stability, splits. |
+| `kta-unit-test` | Skill | Generate JUnit4 + MockK + Turbine tests for `biz/` layer with coverage + AI edge cases. |
+| `kta-code-review` | Skill | Senior Kotlin review — idioms, concurrency, null/exception safety, perf, security; file:line findings. |
+| `kta-compose-developer` | Agent | Implement production Jetpack Compose screens/components from token-backed specs. |
 
 Invoke with `/<skill-name>` or let Claude auto-activate based on the task.
 

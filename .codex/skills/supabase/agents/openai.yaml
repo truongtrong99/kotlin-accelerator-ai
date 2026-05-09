@@ -1,0 +1,6 @@
+interface:
+  display_name: "Supabase"
+  short_description: "Use when doing ANY task involving Supabase. Triggers: Supabas..."
+  default_prompt: "Use $supabase to use when doing any task involving supabase. triggers: supabase products (database, auth, e."
+policy:
+  allow_implicit_invocation: true

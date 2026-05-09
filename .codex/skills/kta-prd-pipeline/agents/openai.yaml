@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Prd Pipeline"
+  short_description: "Decompose validated idea-brief.md into 4\u20138 per-feature PRDs w..."
+  default_prompt: "Use $kta-prd-pipeline to decompose validated idea-brief.md into 4\u20138 per-feature prds with screens nested. use after."
+policy:
+  allow_implicit_invocation: true

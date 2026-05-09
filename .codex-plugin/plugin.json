@@ -1,0 +1,29 @@
+{
+  "name": "kotlin-accelerator-ai",
+  "version": "0.1.0",
+  "description": "Project-local Codex skills for kotlin-accelerator-ai.",
+  "author": {
+    "name": "Local Project"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "codex",
+    "skills",
+    "project"
+  ],
+  "skills": "./.codex/skills/",
+  "interface": {
+    "displayName": "Kotlin Accelerator Ai",
+    "shortDescription": "Project-local Codex skills",
+    "longDescription": "Migrated project-local Codex skills generated from kotlin-accelerator-ai Claude skills.",
+    "developerName": "Local Project",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use the project-local skills for this repository."
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Unit Test"
+  short_description: "Smart Kotlin unit testing with auto-detection, coverage analy..."
+  default_prompt: "Use $kta-unit-test to smart kotlin unit testing with auto-detection, coverage analysis, and ai edge cases. use w."
+policy:
+  allow_implicit_invocation: true

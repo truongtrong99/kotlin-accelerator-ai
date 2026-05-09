@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Module"
+  short_description: "Bootstrap a new Gradle module in any Kotlin Android project...."
+  default_prompt: "Use $kta-module to bootstrap a new gradle module in any kotlin android project. walks the user through choosi."
+policy:
+  allow_implicit_invocation: true

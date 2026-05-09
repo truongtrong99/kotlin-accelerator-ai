@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Code Review"
+  short_description: "Senior Kotlin specialist code review \u2014 framework-agnostic. Us..."
+  default_prompt: "Use $kta-code-review to senior kotlin specialist code review \u2014 framework-agnostic. use whenever the user asks to r."
+policy:
+  allow_implicit_invocation: true

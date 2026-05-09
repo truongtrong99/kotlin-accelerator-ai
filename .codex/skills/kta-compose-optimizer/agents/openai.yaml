@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Compose Optimizer"
+  short_description: "Optimize a single Jetpack Compose @Composable function. Use w..."
+  default_prompt: "Use $kta-compose-optimizer to optimize a single jetpack compose @composable function. use when the user wants to improve."
+policy:
+  allow_implicit_invocation: true

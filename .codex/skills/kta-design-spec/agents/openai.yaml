@@ -1,0 +1,6 @@
+interface:
+  display_name: "KTA Design Spec"
+  short_description: "Per-screen design spec generator for AI design tools (Stitch..."
+  default_prompt: "Use $kta-design-spec to per-screen design spec generator for ai design tools (stitch / figma ai / claude artifacts."
+policy:
+  allow_implicit_invocation: true
