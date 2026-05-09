@@ -55,29 +55,6 @@ Only `kta-*` items are installed or pruned. Non-`kta-*` skills and agents alread
 > - `gh auth login` — authenticate GitHub CLI once
 > - Your account must have access to `dan-tech-academy/kotlin-accelerator-ai`
 
-## Generate Codex KTA Skills
-
-Codex assets are generated from `ai/kta/`, not by treating `.claude/` as the source of truth.
-
-Run from this repo or any checkout with the canonical source:
-
-```bash
-# Preview without writing files
-python3 scripts/migrate-claude-to-codex.py --dry-run
-
-# Generate .codex/ and .codex-plugin/plugin.json
-python3 scripts/migrate-claude-to-codex.py
-```
-
-The generation reads only `ai/kta/skills/kta-*` and `ai/kta/agents/kta-*.md`, then writes:
-
-- `.codex/skills/<skill-name>/SKILL.md`
-- `.codex/skills/<skill-name>/agents/openai.yaml`
-- `.codex/agents/<agent-name>.toml`
-- `.codex-plugin/plugin.json`
-
-Restart Codex so the generated skills and agents are loaded.
-
 ### Installed Components
 
 | Component | Type | When to use |
