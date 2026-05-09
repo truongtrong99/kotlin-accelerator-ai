@@ -2,7 +2,7 @@
 # Install KTA AI assets from the canonical ai/kta source into Claude, Codex, or both.
 set -euo pipefail
 
-PLATFORM="claude"
+PLATFORM="all"
 DRY_RUN=false
 NO_PRUNE=false
 BRANCH="master"
