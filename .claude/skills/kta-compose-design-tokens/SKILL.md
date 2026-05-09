@@ -107,7 +107,7 @@ Driven by the tracking file at `plans/{date-slug}/screens-todo.md`. Load `refere
    c. On success → set `done` + fill `Output File` → save. On failure → set `failed` + Notes → save → STOP and surface to user.
    d. Repeat until no `pending` rows remain.
 3. **Token Showcase** — Gallery screen aggregating all built screens + color/typography/spacing samples. Run only after all rows are `done`.
-4. **Delegate to `kta-compose-developer` agent** — Spawn via `Task tool` with `subagent_type: "kta-compose-developer"`. Pass `tracking_file`, `row` (current screen number/name/source-id/output-file), `theme_path`, `prefix`. Agent updates the row to `done`/`failed` before returning. Caller (this skill) advances to the next row.
+4. **Delegate to `kta-compose-developer` agent** — Spawn via `Agent tool` with `subagent_type: "kta-compose-developer"`. Pass `tracking_file`, `row` (current screen number/name/source-id/output-file), `theme_path`, `prefix`. Agent updates the row to `done`/`failed` before returning. Caller (this skill) advances to the next row.
 
 Skip the loop when: user said `"none"` (zero rows), `"just generate tokens"` / `"tokens only"`, or audit `--fix-suggestions` only. The tracking file is still created (with zero or auto rows) for resume safety.
 

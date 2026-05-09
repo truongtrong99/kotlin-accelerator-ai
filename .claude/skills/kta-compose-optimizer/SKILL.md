@@ -93,7 +93,7 @@ Reference files (read-only context):
 
 ### 6. Delegate to kta-compose-developer
 
-Invoke the `kta-compose-developer` agent (Task tool with `subagent_type: kta-compose-developer`) with the spec from step 5. Do NOT edit Compose code directly in this skill — implementation belongs to that agent.
+Invoke the `kta-compose-developer` agent (Agent tool with `subagent_type: kta-compose-developer`) with the spec from step 5. Do NOT edit Compose code directly in this skill — implementation belongs to that agent.
 
 Include in the prompt:
 - Work context: project root path
@@ -163,7 +163,7 @@ The interactive question loop MUST terminate. Hard caps:
 
 - `Read`, `Glob`, `Grep` — locate + read Composable
 - `AskUserQuestion` — present optimization options
-- `Task tool` (subagent_type: `kta-compose-developer`) — delegate implementation
+- `Agent tool` (subagent_type: `kta-compose-developer`) — delegate implementation
 - NO `Edit`/`Write` on Kotlin source files — implementer owns those
 
 ## Output Discipline
