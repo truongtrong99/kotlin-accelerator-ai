@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$Platform = "claude"; $DryRun = $false; $NoPrune = $false; $Branch = "master"
+$Platform = "all"; $DryRun = $false; $NoPrune = $false; $Branch = "master"
 $Repo = "dan-tech-academy/kotlin-accelerator-ai"
 
 for ($i = 0; $i -lt $args.Count; $i++) {
