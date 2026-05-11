@@ -5,9 +5,9 @@ import com.creative.kta.feature.game.domain.manage.AnswerRevealState
 import com.creative.kta.feature.game.domain.manage.CurrentGameSession
 import com.creative.kta.feature.game.domain.manage.GamePhase
 import com.creative.kta.feature.game.domain.manage.GameUiOverlay
-import com.creative.kta.data.model.LifelineType
+import com.creative.kta.domain.model.LifelineType
 import com.creative.kta.core.util.toMoneyDisplay
-import com.creative.kta.data.repo.message.TextContentRepository
+import com.creative.kta.domain.repository.message.TextContentRepository
 import com.creative.kta.feature.game.popup.audience_help.AudienceHelpItemUiState
 import com.creative.kta.feature.game.popup.audience_help.AudienceHelpUiState
 import com.creative.kta.ui.component.game.answer.AnswerOptionUiState
@@ -25,7 +25,7 @@ import com.creative.kta.feature.game.dialog.content.GameEndedContent
 import com.creative.kta.feature.game.dialog.content.GameVictoryContent
 import com.creative.kta.feature.game.dialog.content.MoneyLadderContent
 import com.creative.kta.feature.game.dialog.content.MoneyLadderItemContent
-import com.creative.kta.data.QuizGameConfig
+import com.creative.kta.domain.config.QuizGameConfig
 import com.creative.kta.theme.QzdsPrimitiveColors
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf

@@ -1,9 +1,9 @@
 package com.creative.kta.feature.game.domain.manage
 
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.QuizGameConfig
-import com.creative.kta.data.model.LifelineState
-import com.creative.kta.data.repo.question.QuestionRepository
+import com.creative.kta.domain.config.QuizGameConfig
+import com.creative.kta.domain.model.LifelineState
+import com.creative.kta.domain.repository.question.QuestionRepository
 import com.creative.kta.feature.game.domain.lifeline.LifelineHelper
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList

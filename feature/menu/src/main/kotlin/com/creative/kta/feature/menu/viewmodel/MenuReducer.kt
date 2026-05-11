@@ -1,7 +1,7 @@
 package com.creative.kta.feature.menu.viewmodel
 
-import com.creative.kta.data.service.analytics.AnalyticsEvent
-import com.creative.kta.data.service.auth.AuthState
+import com.creative.kta.domain.service.analytics.AnalyticsEvent
+import com.creative.kta.domain.service.auth.AuthState
 import com.creative.kta.feature.menu.screen.MenuDialogState
 import com.creative.kta.ui.component.auth.EmailAuthMode
 import dev.drekt.core.Reducer

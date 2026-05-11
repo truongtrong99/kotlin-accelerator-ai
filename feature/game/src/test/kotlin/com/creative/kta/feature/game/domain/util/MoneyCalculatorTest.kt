@@ -1,7 +1,7 @@
 package com.creative.kta.feature.game.domain.util
 
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.model.MoneyLadderLevel
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.MoneyLadderLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

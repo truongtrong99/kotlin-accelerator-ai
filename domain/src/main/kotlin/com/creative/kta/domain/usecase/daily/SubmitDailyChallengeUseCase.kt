@@ -1,7 +1,7 @@
 package com.creative.kta.domain.usecase.daily
 
 import com.creative.kta.core.usecase.UseCase
-import com.creative.kta.data.repo.daily.DailyChallengeRepository
+import com.creative.kta.domain.repository.daily.DailyChallengeRepository
 import timber.log.Timber
 
 class SubmitDailyChallengeUseCase(

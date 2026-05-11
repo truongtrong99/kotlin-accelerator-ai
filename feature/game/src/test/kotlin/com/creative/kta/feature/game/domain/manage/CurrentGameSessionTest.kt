@@ -1,10 +1,10 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.repo.question.QuestionExplanation
-import com.creative.kta.data.repo.question.QuizData
-import com.creative.kta.data.model.LifelineState
-import com.creative.kta.data.model.LifelineType
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
+import com.creative.kta.domain.model.LifelineState
+import com.creative.kta.domain.model.LifelineType
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

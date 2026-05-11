@@ -1,9 +1,9 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.repo.question.QuestionExplanation
-import com.creative.kta.data.repo.question.QuizData
-import com.creative.kta.data.QuizGameConfig
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
+import com.creative.kta.domain.config.QuizGameConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -2,10 +2,10 @@ package com.creative.kta.feature.menu.settings
 
 import android.content.Context
 import app.cash.turbine.test
-import com.creative.kta.data.local.LocalDataManager
-import com.creative.kta.data.local.UserSettingLocal
-import com.creative.kta.data.repo.audio.AudioManager
-import com.creative.kta.data.repo.haptic.HapticManager
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.local.UserSettingLocal
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.haptic.HapticManager
 import com.creative.kta.domain.notification.NotificationPermissionChecker
 import com.creative.kta.domain.notification.NotificationScheduler
 import com.creative.kta.feature.settings.dialog.TimePickerDialogUiState

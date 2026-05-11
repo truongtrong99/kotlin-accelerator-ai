@@ -6,8 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import com.creative.kta.data.local.LocalDataManager
-import com.creative.kta.data.repo.audio.AudioManager
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.service.audio.AudioManager
 import com.creative.kta.domain.notification.NotificationScheduler
 import com.creative.kta.notification.hasNotificationPermission
 import com.creative.kta.theme.AppTheme

@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kta.android.library)
     alias(libs.plugins.kta.jacoco)
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
@@ -20,7 +21,6 @@ android {
 dependencies {
     // Module dependencies
     implementation(project(":core"))
-    implementation(project(":data"))
     implementation(project(":secrets"))
 
     // Koin
@@ -37,6 +37,10 @@ dependencies {
 
     // RevenueCat (domain use cases reference RC types via SubscriptionService)
     implementation(libs.revenuecat.purchases)
+
+    // Domain-facing shared models
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.collections.immutable)
 
     // Testing
     testImplementation(libs.junit)

@@ -1,6 +1,6 @@
 package com.creative.kta.feature.game.domain.util
 
-import com.creative.kta.data.model.MoneyLadderLevel
+import com.creative.kta.domain.model.MoneyLadderLevel
 import kotlin.math.max
 
 object MoneyCalculator {

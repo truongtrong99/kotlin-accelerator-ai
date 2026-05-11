@@ -1,8 +1,8 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.repo.question.QuizData
+import com.creative.kta.domain.model.question.QuizData
 import com.creative.kta.feature.game.domain.util.MoneyCalculator
-import com.creative.kta.data.QuizGameConfig
+import com.creative.kta.domain.config.QuizGameConfig
 import timber.log.Timber
 
 class AnswerProcessor {

@@ -3,7 +3,7 @@ package com.creative.kta.ui.launcher.splash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.repo.audio.AudioManager
+import com.creative.kta.domain.service.audio.AudioManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

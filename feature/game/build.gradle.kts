@@ -14,7 +14,6 @@ dependencies {
 
     // Internal modules
     implementation(project(":core"))
-    implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":theme"))
     implementation(project(":ui-components"))

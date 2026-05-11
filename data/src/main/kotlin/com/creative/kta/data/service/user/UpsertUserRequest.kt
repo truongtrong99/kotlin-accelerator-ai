@@ -1,6 +1,6 @@
 package com.creative.kta.data.service.user
 
-import com.creative.kta.data.local.UserProfileLocal
+import com.creative.kta.domain.local.UserProfileLocal
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

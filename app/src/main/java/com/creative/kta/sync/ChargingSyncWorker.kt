@@ -3,7 +3,7 @@ package com.creative.kta.sync
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.creative.kta.data.service.sync.SyncManager
+import com.creative.kta.domain.service.sync.SyncManager
 import timber.log.Timber
 
 class ChargingSyncWorker(

@@ -2,6 +2,7 @@ package com.creative.kta.data.local
 
 import android.content.Context
 import com.creative.kta.core.dispatchers.QzDispatchers
+import com.creative.kta.domain.local.LocalDataManager
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher

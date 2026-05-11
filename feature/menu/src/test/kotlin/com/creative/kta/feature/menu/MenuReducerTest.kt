@@ -1,8 +1,8 @@
 package com.creative.kta.feature.menu
 
 import android.content.Context
-import com.creative.kta.data.service.auth.AuthState
-import com.creative.kta.data.service.auth.AuthUser
+import com.creative.kta.domain.service.auth.AuthState
+import com.creative.kta.domain.service.auth.AuthUser
 import com.creative.kta.feature.menu.screen.MenuDialogState
 import com.creative.kta.feature.menu.viewmodel.MenuAction
 import com.creative.kta.feature.menu.viewmodel.MenuAsyncOp

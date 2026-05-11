@@ -1,8 +1,10 @@
 package com.creative.kta.data.service.ai
 
-import com.creative.kta.data.repo.question.QuizData
 import com.creative.kta.data.service.ai.provider.AIHintProvider
 import com.creative.kta.data.service.config.RemoteConfigManager
+import com.creative.kta.domain.model.question.QuizData
+import com.creative.kta.domain.service.ai.AIHintResponse
+import com.creative.kta.domain.service.ai.AIHintService
 import timber.log.Timber
 
 class AIHintServiceImpl(

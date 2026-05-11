@@ -2,16 +2,16 @@ package com.creative.kta.feature.game.screen
 
 import com.creative.kta.feature.game.domain.manage.CurrentGameSession
 import com.creative.kta.feature.game.domain.manage.GameUiOverlay
-import com.creative.kta.data.model.LifelineState
-import com.creative.kta.data.model.LifelineType
-import com.creative.kta.data.repo.message.TextContentRepository
-import com.creative.kta.data.repo.message.data.ConfirmExitGameContent
-import com.creative.kta.data.repo.message.data.ConfirmWalkAwayContent
-import com.creative.kta.data.repo.message.data.GameEndedContent
-import com.creative.kta.data.repo.message.data.WatchAdContent
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.repo.question.QuestionExplanation
-import com.creative.kta.data.repo.question.QuizData
+import com.creative.kta.domain.model.LifelineState
+import com.creative.kta.domain.model.LifelineType
+import com.creative.kta.domain.repository.message.TextContentRepository
+import com.creative.kta.domain.repository.message.data.ConfirmExitGameContent
+import com.creative.kta.domain.repository.message.data.ConfirmWalkAwayContent
+import com.creative.kta.domain.repository.message.data.GameEndedContent
+import com.creative.kta.domain.repository.message.data.WatchAdContent
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
 import com.creative.kta.feature.game.dialog.GameDialog
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf

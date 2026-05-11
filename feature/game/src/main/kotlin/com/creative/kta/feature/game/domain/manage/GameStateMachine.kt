@@ -1,7 +1,7 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.service.analytics.AnalyticsEvent
-import com.creative.kta.data.model.LifelineType
+import com.creative.kta.domain.service.analytics.AnalyticsEvent
+import com.creative.kta.domain.model.LifelineType
 import com.creative.kta.feature.game.domain.util.MoneyCalculator
 import dev.drekt.core.ReduceResult
 import dev.drekt.core.Reducer

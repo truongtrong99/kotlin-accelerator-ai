@@ -3,10 +3,10 @@ package com.creative.kta.feature.menu.viewmodel
 import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.creative.kta.core.util.toMoneyDisplay
-import com.creative.kta.data.repo.audio.AudioManager
-import com.creative.kta.data.repo.audio.AudioType
-import com.creative.kta.data.service.analytics.AnalyticsManager
-import com.creative.kta.data.service.auth.AuthService
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.audio.AudioType
+import com.creative.kta.domain.service.analytics.AnalyticsManager
+import com.creative.kta.domain.service.auth.AuthService
 import com.creative.kta.domain.manage.user.UserProfile
 import com.creative.kta.domain.manage.user.UserProfileManager
 import com.creative.kta.domain.usecase.auth.EmailCredentials

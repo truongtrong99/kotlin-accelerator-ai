@@ -1,7 +1,7 @@
 package com.creative.kta.feature.menu.viewmodel.handler
 
-import com.creative.kta.data.repo.audio.AudioManager
-import com.creative.kta.data.repo.audio.AudioType
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.audio.AudioType
 import com.creative.kta.feature.menu.viewmodel.MenuEffect
 import dev.drekt.core.SideEffectHandler
 

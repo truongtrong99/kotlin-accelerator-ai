@@ -1,11 +1,11 @@
 package com.creative.kta.feature.game.domain.lifeline
 
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.repo.question.QuestionExplanation
-import com.creative.kta.data.repo.question.QuizData
-import com.creative.kta.data.service.ai.AIHintResponse
-import com.creative.kta.data.service.ai.AIHintService
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
+import com.creative.kta.domain.service.ai.AIHintResponse
+import com.creative.kta.domain.service.ai.AIHintService
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher

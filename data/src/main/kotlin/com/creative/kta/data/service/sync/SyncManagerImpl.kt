@@ -1,11 +1,13 @@
 package com.creative.kta.data.service.sync
 
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.local.LocalDataManager
-import com.creative.kta.data.local.UserProfileLocal
-import com.creative.kta.data.service.auth.AuthService
-import com.creative.kta.data.service.auth.AuthState
-import com.creative.kta.data.service.auth.AuthUser
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.local.UserProfileLocal
+import com.creative.kta.domain.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthState
+import com.creative.kta.domain.service.auth.AuthUser
+import com.creative.kta.domain.service.sync.SyncManager
+import com.creative.kta.domain.service.sync.SyncState
 import com.creative.kta.data.service.user.AppUser
 import com.creative.kta.data.service.user.UserService
 import com.creative.kta.data.service.user.toUpsertUserRequest

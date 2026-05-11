@@ -1,6 +1,7 @@
 package com.creative.kta.data.service.subscription
 
 import android.app.Activity
+import com.creative.kta.domain.service.subscription.SubscriptionService
 import com.revenuecat.purchases.CustomerInfo
 import com.revenuecat.purchases.Offerings
 import com.revenuecat.purchases.Package

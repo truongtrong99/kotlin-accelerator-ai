@@ -2,7 +2,7 @@ package com.creative.kta.feature.onboard
 
 import android.content.Context
 import androidx.lifecycle.viewModelScope
-import com.creative.kta.data.local.LocalDataManager
+import com.creative.kta.domain.local.LocalDataManager
 import com.creative.kta.domain.usecase.auth.SignInWithGoogleUseCase
 import dev.drekt.android.DreStoreViewModel
 import dev.drekt.core.SideEffectHandler

@@ -1,6 +1,6 @@
 package com.creative.kta.domain.usecase.auth
 
-import com.creative.kta.data.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthService
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

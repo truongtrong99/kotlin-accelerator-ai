@@ -1,7 +1,7 @@
 package com.creative.kta.domain.manage.achievement
 
-import com.creative.kta.data.repo.daily.DailyChallengeRepository
-import com.creative.kta.data.repo.history.GameHistoryRepository
+import com.creative.kta.domain.repository.daily.DailyChallengeRepository
+import com.creative.kta.domain.repository.history.GameHistoryRepository
 
 enum class AchievementCategory { PERFORMANCE, CONSISTENCY, MILESTONE }
 

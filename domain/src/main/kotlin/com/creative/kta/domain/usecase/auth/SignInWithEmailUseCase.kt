@@ -1,9 +1,9 @@
 package com.creative.kta.domain.usecase.auth
 
-import com.creative.kta.data.service.auth.AuthService
-import com.creative.kta.data.service.auth.AuthState
+import com.creative.kta.domain.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthState
 import com.creative.kta.core.usecase.UseCase
-import com.creative.kta.data.service.sync.SyncManager
+import com.creative.kta.domain.service.sync.SyncManager
 
 class SignInWithEmailUseCase(
     private val authService: AuthService,

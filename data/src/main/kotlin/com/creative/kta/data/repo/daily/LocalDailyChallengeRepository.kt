@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.creative.kta.core.dispatchers.QzDispatchers
+import com.creative.kta.domain.repository.daily.DailyChallengeRepository
+import com.creative.kta.domain.repository.daily.DailyChallengeScore
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.flow.first

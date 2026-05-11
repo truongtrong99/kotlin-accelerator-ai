@@ -1,6 +1,7 @@
 package com.creative.kta.data.repo.leaderboard
 
 import com.creative.kta.core.dispatchers.QzDispatchers
+import com.creative.kta.domain.repository.leaderboard.LeaderboardRepository
 import io.github.jan.supabase.SupabaseClient
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher

@@ -12,7 +12,6 @@ dependencies {
     // Internal modules
     api(project(":theme"))
     implementation(project(":core"))
-    implementation(project(":data"))
 
     // Compose BOM
     implementation(platform(libs.androidx.compose.bom))

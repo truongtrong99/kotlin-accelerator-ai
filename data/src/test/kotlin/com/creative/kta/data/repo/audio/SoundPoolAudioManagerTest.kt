@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.res.Resources
 import app.cash.turbine.test
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.local.LocalDataManager
-import com.creative.kta.data.local.UserSettingLocal
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.local.UserSettingLocal
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.audio.AudioType
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

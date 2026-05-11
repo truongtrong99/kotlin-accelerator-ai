@@ -1,7 +1,7 @@
 package com.creative.kta.feature.game.domain.lifeline
 
 import com.creative.kta.feature.game.domain.manage.AIAssistantData
-import com.creative.kta.data.repo.question.QuizData
+import com.creative.kta.domain.model.question.QuizData
 
 interface LifelineHelper {
 

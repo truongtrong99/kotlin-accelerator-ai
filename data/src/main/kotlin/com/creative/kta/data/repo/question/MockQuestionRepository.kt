@@ -1,6 +1,9 @@
 package com.creative.kta.data.repo.question
 
-import com.creative.kta.data.QuizGameConfig
+import com.creative.kta.domain.config.QuizGameConfig
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuizData
+import com.creative.kta.domain.repository.question.QuestionRepository
 
 class MockQuestionRepository : QuestionRepository {
 

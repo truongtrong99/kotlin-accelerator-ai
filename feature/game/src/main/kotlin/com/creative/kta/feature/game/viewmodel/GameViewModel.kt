@@ -2,9 +2,9 @@ package com.creative.kta.feature.game.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.repo.message.TextContentRepository
-import com.creative.kta.data.repo.question.QuestionRepository
-import com.creative.kta.data.service.analytics.AnalyticsManager
+import com.creative.kta.domain.repository.message.TextContentRepository
+import com.creative.kta.domain.repository.question.QuestionRepository
+import com.creative.kta.domain.service.analytics.AnalyticsManager
 import com.creative.kta.domain.manage.user.UserProfileManager
 import com.creative.kta.feature.game.dialog.GameDialog
 import com.creative.kta.feature.game.domain.lifeline.LifelineHelper

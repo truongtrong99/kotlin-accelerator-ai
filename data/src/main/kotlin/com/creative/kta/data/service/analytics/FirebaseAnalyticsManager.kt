@@ -1,5 +1,6 @@
 package com.creative.kta.data.service.analytics
 
+import com.creative.kta.domain.service.analytics.AnalyticsManager
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.logEvent
 import timber.log.Timber

@@ -2,42 +2,48 @@ package com.creative.kta.data.di
 
 import com.creative.kta.core.di.ScopeQualifier
 import com.creative.kta.data.BuildConfig
-import com.creative.kta.data.local.LocalDataManager
 import com.creative.kta.data.local.LocalDataStoreManagerImpl
-import com.creative.kta.data.repo.achievement.AchievementRepository
+import com.creative.kta.data.manage.achievement.AchievementManagerImpl
+import com.creative.kta.data.manage.user.UserProfileManagerImpl
 import com.creative.kta.data.repo.achievement.LocalAchievementRepository
-import com.creative.kta.data.repo.audio.AudioManager
 import com.creative.kta.data.repo.audio.SoundPoolAudioManager
-import com.creative.kta.data.repo.daily.DailyChallengeRepository
 import com.creative.kta.data.repo.daily.LocalDailyChallengeRepository
-import com.creative.kta.data.repo.haptic.HapticManager
 import com.creative.kta.data.repo.haptic.VibratorHapticManager
-import com.creative.kta.data.repo.history.GameHistoryRepository
 import com.creative.kta.data.repo.history.LocalGameHistoryRepository
-import com.creative.kta.data.repo.leaderboard.LeaderboardRepository
 import com.creative.kta.data.repo.leaderboard.LeaderboardRepositoryImpl
 import com.creative.kta.data.repo.message.LocalTextContentRepositoryImpl
-import com.creative.kta.data.repo.message.TextContentRepository
 import com.creative.kta.data.repo.question.MockQuestionRepository
-import com.creative.kta.data.repo.question.QuestionRepository
-import com.creative.kta.data.service.ai.AIHintService
 import com.creative.kta.data.service.ai.AIHintServiceImpl
 import com.creative.kta.data.service.ai.provider.AIHintProvider
 import com.creative.kta.data.service.ai.provider.GeminiHintProvider
 import com.creative.kta.data.service.ai.provider.LocalHintProvider
-import com.creative.kta.data.service.auth.AuthService
+import com.creative.kta.data.service.analytics.FirebaseAnalyticsManager
 import com.creative.kta.data.service.auth.AuthServiceSupabaseImpl
 import com.creative.kta.data.service.subscription.RevenueCatSubscriptionService
-import com.creative.kta.data.service.subscription.SubscriptionService
-import com.creative.kta.data.service.sync.SyncManager
+import com.creative.kta.data.service.subscription.SubscriptionManagerImpl
 import com.creative.kta.data.service.sync.SyncManagerImpl
 import com.creative.kta.data.service.user.UserService
 import com.creative.kta.data.service.user.UserServiceSupabaseImpl
-import com.creative.kta.data.service.analytics.AnalyticsManager
-import com.creative.kta.data.service.analytics.FirebaseAnalyticsManager
 import com.creative.kta.data.service.config.FirebaseRemoteConfigManager
 import com.creative.kta.data.service.config.RemoteConfigManager
 import com.creative.kta.data.supabase.SupabaseClientFactory
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.manage.achievement.AchievementManager
+import com.creative.kta.domain.manage.subscription.SubscriptionManager
+import com.creative.kta.domain.manage.user.UserProfileManager
+import com.creative.kta.domain.repository.achievement.AchievementRepository
+import com.creative.kta.domain.repository.daily.DailyChallengeRepository
+import com.creative.kta.domain.repository.history.GameHistoryRepository
+import com.creative.kta.domain.repository.leaderboard.LeaderboardRepository
+import com.creative.kta.domain.repository.message.TextContentRepository
+import com.creative.kta.domain.repository.question.QuestionRepository
+import com.creative.kta.domain.service.ai.AIHintService
+import com.creative.kta.domain.service.analytics.AnalyticsManager
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.auth.AuthService
+import com.creative.kta.domain.service.haptic.HapticManager
+import com.creative.kta.domain.service.subscription.SubscriptionService
+import com.creative.kta.domain.service.sync.SyncManager
 import com.creative.kta.secrets.SecretManager
 import com.creative.kta.secrets.SecretManagerImpl
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -115,9 +121,12 @@ val dataModule = module {
     single<AudioManager> { SoundPoolAudioManager(androidApplication(), get(), get()) }
     single<HapticManager> { VibratorHapticManager(androidApplication(), get()) }
 
+    single<AchievementManager> { AchievementManagerImpl(get(), get(), get()) }
+    single<UserProfileManager> { UserProfileManagerImpl(get()) }
     single<AuthService> { AuthServiceSupabaseImpl(get(), get()) }
     single<UserService> { UserServiceSupabaseImpl(get(), get()) }
     single<SubscriptionService> { RevenueCatSubscriptionService() }
+    single<SubscriptionManager> { SubscriptionManagerImpl(get(), get(ScopeQualifier.SINGLETON)) }
     single<SyncManager> { SyncManagerImpl(get(), get(), get(), get()) }
 
     // Firebase Analytics

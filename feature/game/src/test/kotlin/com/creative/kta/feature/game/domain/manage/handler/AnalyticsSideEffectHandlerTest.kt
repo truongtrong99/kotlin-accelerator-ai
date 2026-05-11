@@ -1,7 +1,7 @@
 package com.creative.kta.feature.game.domain.manage.handler
 
-import com.creative.kta.data.service.analytics.AnalyticsEvent
-import com.creative.kta.data.service.analytics.AnalyticsManager
+import com.creative.kta.domain.service.analytics.AnalyticsEvent
+import com.creative.kta.domain.service.analytics.AnalyticsManager
 import com.creative.kta.feature.game.domain.manage.GameSideEffect
 import io.mockk.mockk
 import io.mockk.verify

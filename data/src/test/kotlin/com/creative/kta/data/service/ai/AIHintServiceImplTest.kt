@@ -1,11 +1,12 @@
 package com.creative.kta.data.service.ai
 
-import com.creative.kta.data.repo.question.QuestionDifficulty
-import com.creative.kta.data.repo.question.QuestionExplanation
-import com.creative.kta.data.repo.question.QuizData
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
 import com.creative.kta.data.service.ai.provider.AIHintProvider
 import com.creative.kta.data.service.config.GeminiConfig
 import com.creative.kta.data.service.config.RemoteConfigManager
+import com.creative.kta.domain.service.ai.AIHintResponse
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

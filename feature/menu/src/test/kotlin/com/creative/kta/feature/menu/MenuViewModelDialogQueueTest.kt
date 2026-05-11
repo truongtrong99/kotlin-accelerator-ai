@@ -1,10 +1,10 @@
 package com.creative.kta.feature.menu
 
 import app.cash.turbine.test
-import com.creative.kta.data.repo.audio.AudioManager
-import com.creative.kta.data.service.analytics.AnalyticsManager
-import com.creative.kta.data.service.auth.AuthService
-import com.creative.kta.data.service.auth.AuthState
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.analytics.AnalyticsManager
+import com.creative.kta.domain.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthState
 import com.creative.kta.domain.manage.user.UserProfile
 import com.creative.kta.domain.manage.user.UserProfileManager
 import com.creative.kta.domain.usecase.auth.ResetPasswordUseCase

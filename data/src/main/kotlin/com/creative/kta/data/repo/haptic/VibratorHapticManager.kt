@@ -7,7 +7,9 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.RequiresApi
-import com.creative.kta.data.local.LocalDataManager
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.service.haptic.HapticManager
+import com.creative.kta.domain.service.haptic.HapticType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow

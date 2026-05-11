@@ -1,7 +1,7 @@
 package com.creative.kta.domain.usecase.auth
 
 import com.creative.kta.core.usecase.UseCase
-import com.creative.kta.data.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthService
 
 data class RecoveryOtpCredentials(val email: String, val token: String)
 

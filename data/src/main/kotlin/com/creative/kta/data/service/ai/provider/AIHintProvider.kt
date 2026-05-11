@@ -1,7 +1,7 @@
 package com.creative.kta.data.service.ai.provider
 
 import com.creative.kta.data.service.ai.AIHintConfig
-import com.creative.kta.data.service.ai.AIHintResponse
+import com.creative.kta.domain.service.ai.AIHintResponse
 
 interface AIHintProvider {
 

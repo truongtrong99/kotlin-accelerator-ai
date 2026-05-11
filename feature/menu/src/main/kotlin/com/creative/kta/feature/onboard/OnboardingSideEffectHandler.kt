@@ -1,8 +1,8 @@
 package com.creative.kta.feature.onboard
 
-import com.creative.kta.data.local.LocalDataManager
-import com.creative.kta.data.service.analytics.AnalyticsEvent
-import com.creative.kta.data.service.analytics.AnalyticsManager
+import com.creative.kta.domain.local.LocalDataManager
+import com.creative.kta.domain.service.analytics.AnalyticsEvent
+import com.creative.kta.domain.service.analytics.AnalyticsManager
 import com.creative.kta.domain.notification.NotificationScheduler
 import dev.drekt.core.SideEffectHandler
 import timber.log.Timber

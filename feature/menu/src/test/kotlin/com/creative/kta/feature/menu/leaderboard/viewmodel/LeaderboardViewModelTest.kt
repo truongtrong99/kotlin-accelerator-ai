@@ -1,11 +1,11 @@
 package com.creative.kta.feature.menu.leaderboard.viewmodel
 
 import app.cash.turbine.test
-import com.creative.kta.data.repo.leaderboard.LeaderboardEntry
-import com.creative.kta.data.repo.leaderboard.LeaderboardRepository
-import com.creative.kta.data.service.auth.AuthService
-import com.creative.kta.data.service.auth.AuthState
-import com.creative.kta.data.service.auth.AuthUser
+import com.creative.kta.domain.repository.leaderboard.LeaderboardEntry
+import com.creative.kta.domain.repository.leaderboard.LeaderboardRepository
+import com.creative.kta.domain.service.auth.AuthService
+import com.creative.kta.domain.service.auth.AuthState
+import com.creative.kta.domain.service.auth.AuthUser
 import com.creative.kta.feature.leaderboard.viewmodel.LeaderboardUiState
 import com.creative.kta.feature.leaderboard.viewmodel.LeaderboardViewModel
 import com.creative.kta.ui.component.menu.UserProfileTier

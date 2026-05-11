@@ -24,6 +24,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":domain"))
     implementation(project(":secrets"))
 
     // DataStore

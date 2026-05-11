@@ -1,9 +1,9 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.repo.audio.AudioManager
-import com.creative.kta.data.repo.audio.AudioType
-import com.creative.kta.data.repo.haptic.HapticManager
-import com.creative.kta.data.repo.haptic.HapticType
+import com.creative.kta.domain.service.audio.AudioManager
+import com.creative.kta.domain.service.audio.AudioType
+import com.creative.kta.domain.service.haptic.HapticManager
+import com.creative.kta.domain.service.haptic.HapticType
 
 /**
  * Centralizes all audio and haptic feedback for game events.

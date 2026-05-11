@@ -1,10 +1,11 @@
 package com.creative.kta.data.repo.message
 
 import com.creative.kta.core.dispatchers.QzDispatchers
-import com.creative.kta.data.repo.message.data.ConfirmExitGameContent
-import com.creative.kta.data.repo.message.data.ConfirmWalkAwayContent
-import com.creative.kta.data.repo.message.data.GameEndedContent
-import com.creative.kta.data.repo.message.data.WatchAdContent
+import com.creative.kta.domain.repository.message.TextContentRepository
+import com.creative.kta.domain.repository.message.data.ConfirmExitGameContent
+import com.creative.kta.domain.repository.message.data.ConfirmWalkAwayContent
+import com.creative.kta.domain.repository.message.data.GameEndedContent
+import com.creative.kta.domain.repository.message.data.WatchAdContent
 import kotlinx.coroutines.withContext
 
 private val AFFIRMATION_MESSAGES = listOf(

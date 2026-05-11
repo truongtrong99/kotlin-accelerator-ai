@@ -1,5 +1,9 @@
 package com.creative.kta.data.repo.question
 
+import com.creative.kta.domain.model.question.QuestionDifficulty
+import com.creative.kta.domain.model.question.QuestionExplanation
+import com.creative.kta.domain.model.question.QuizData
+
 // Sample questions for testing
 internal val SampleQuestions = listOf(
     // Easy questions (1-5)

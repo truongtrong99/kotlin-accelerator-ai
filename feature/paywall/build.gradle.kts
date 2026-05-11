@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":app"))
     implementation(project(":core"))
     implementation(project(":theme"))
-    implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":ui-components"))
 

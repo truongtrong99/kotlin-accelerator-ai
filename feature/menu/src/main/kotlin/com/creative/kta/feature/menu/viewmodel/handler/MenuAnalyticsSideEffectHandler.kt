@@ -1,6 +1,6 @@
 package com.creative.kta.feature.menu.viewmodel.handler
 
-import com.creative.kta.data.service.analytics.AnalyticsManager
+import com.creative.kta.domain.service.analytics.AnalyticsManager
 import com.creative.kta.feature.menu.viewmodel.MenuEffect
 import dev.drekt.core.SideEffectHandler
 

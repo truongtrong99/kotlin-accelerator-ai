@@ -1,8 +1,8 @@
 package com.creative.kta.feature.game.domain.manage
 
-import com.creative.kta.data.model.LifelineState
-import com.creative.kta.data.model.LifelineType
-import com.creative.kta.data.repo.question.QuizData
+import com.creative.kta.domain.model.LifelineState
+import com.creative.kta.domain.model.LifelineType
+import com.creative.kta.domain.model.question.QuizData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf

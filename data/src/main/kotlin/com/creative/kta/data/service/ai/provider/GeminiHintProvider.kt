@@ -1,7 +1,7 @@
 package com.creative.kta.data.service.ai.provider
 
 import com.creative.kta.data.service.ai.AIHintConfig
-import com.creative.kta.data.service.ai.AIHintResponse
+import com.creative.kta.domain.service.ai.AIHintResponse
 import com.creative.kta.data.service.ai.GeminiContent
 import com.creative.kta.data.service.ai.GeminiPart
 import com.creative.kta.data.service.ai.GeminiRequest

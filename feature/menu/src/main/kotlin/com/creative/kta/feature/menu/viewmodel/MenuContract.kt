@@ -1,7 +1,7 @@
 package com.creative.kta.feature.menu.viewmodel
 
 import android.content.Context
-import com.creative.kta.data.service.auth.AuthState
+import com.creative.kta.domain.service.auth.AuthState
 import com.creative.kta.domain.manage.user.UserProfile
 import com.creative.kta.feature.menu.screen.MenuDialogState
 import com.creative.kta.ui.component.auth.EmailAuthMode

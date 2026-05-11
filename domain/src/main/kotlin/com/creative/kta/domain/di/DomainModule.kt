@@ -1,12 +1,5 @@
 package com.creative.kta.domain.di
 
-import com.creative.kta.core.di.ScopeQualifier
-import com.creative.kta.domain.manage.achievement.AchievementManager
-import com.creative.kta.domain.manage.achievement.AchievementManagerImpl
-import com.creative.kta.domain.manage.subscription.SubscriptionManager
-import com.creative.kta.domain.manage.subscription.SubscriptionManagerImpl
-import com.creative.kta.domain.manage.user.UserProfileManager
-import com.creative.kta.domain.manage.user.UserProfileManagerImpl
 import com.creative.kta.domain.usecase.achievement.CheckAchievementsUseCase
 import com.creative.kta.domain.usecase.achievement.GetAchievementsUseCase
 import com.creative.kta.domain.usecase.auth.ResetPasswordUseCase
@@ -26,15 +19,6 @@ import com.creative.kta.domain.usecase.subscription.RestorePurchasesUseCase
 import org.koin.dsl.module
 
 val domainModule = module {
-    // User management
-    single<UserProfileManager> { UserProfileManagerImpl(get()) }
-
-    // Subscription management
-    single<SubscriptionManager> { SubscriptionManagerImpl(get(), get(ScopeQualifier.SINGLETON)) }
-
-    // Achievement management
-    single<AchievementManager> { AchievementManagerImpl(get(), get(), get()) }
-
     // Auth UseCases
     factory { SignInWithGoogleUseCase(get(), get(), get()) }
     factory { SignInWithEmailUseCase(get(), get()) }
