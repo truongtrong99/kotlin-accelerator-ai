@@ -8,7 +8,7 @@
 │  (Compose UI: Routes, Screens, Dialogs, Qzds*)    │
 ├────────────────────────────────────────────────────┤
 │                  Domain Layer                      │
-│  (Use Cases, Managers, GameStateMachine, Effects) │
+│ (Use Cases, Manager Contracts, GameStateMachine) │
 ├────────────────────────────────────────────────────┤
 │                   Data Layer                       │
 │  (Repositories, Services: Supabase, Firebase, etc) │
@@ -19,6 +19,22 @@
 ```
 
 All features use **DRE-KT state management** (Game feature primary pattern), dynamically discovered via **FeatureRegistry**.
+
+### Module Dependency Direction
+
+Domain/data boundaries now follow one direction:
+
+```
+app + feature modules
+        ↓
+domain  ←  data
+        ↓
+core
+```
+
+- `domain` owns use cases, domain rules, manager contracts, repository/service abstractions, local contracts, and shared domain-facing models.
+- `data` owns concrete implementations for Supabase, Firebase, RevenueCat, DataStore, audio, haptic, local repositories, and manager implementations.
+- Feature modules consume domain abstractions and models. They do not depend directly on `:data`; the app keeps `:data` only to install `dataModule`.
 
 ---
 

@@ -1,5 +1,13 @@
 # Project Changelog
 
+## 2026-05-11
+
+### Changed
+- Refactored domain/data boundaries so `:domain` owns use cases, abstractions, and shared domain-facing models while `:data` provides concrete implementations.
+- Removed direct `:data` dependencies from feature and UI modules after migrating their imports to domain contracts.
+- Moved DataStore preference keys into the data-layer implementation so domain local models stay storage-agnostic.
+- Moved subscription, user profile, and achievement manager implementations into `:data`, leaving `:domain` with manager contracts, use cases, and domain achievement rules.
+
 ## 2026-05-10
 
 ### Changed
