@@ -74,10 +74,10 @@ class MenuReducerTest {
     }
 
     @Test
-    fun `ShowEmailAuthDialog emits enqueue EmailAuth dialog`() {
+    fun `ShowEmailAuthDialog emits show now EmailAuth dialog`() {
         val result = reducer.reduce(MenuState.initial, MenuAction.ShowEmailAuthDialog)
-        val enqueue = result.sideEffects.filterIsInstance<MenuEffect.EnqueueDialog>().single()
-        assertTrue(enqueue.dialog is MenuDialogState.EmailAuth)
+        val showNow = result.sideEffects.filterIsInstance<MenuEffect.ShowDialogNow>().single()
+        assertTrue(showNow.dialog is MenuDialogState.EmailAuth)
     }
 
     @Test

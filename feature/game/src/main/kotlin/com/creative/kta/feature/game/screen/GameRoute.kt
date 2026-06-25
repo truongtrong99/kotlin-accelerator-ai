@@ -25,7 +25,7 @@ import com.creative.kta.feature.game.viewmodel.GameEvent
 import com.creative.kta.feature.game.viewmodel.GameViewModel
 import com.creative.kta.feature.game.viewmodel.IGameViewModel
 import com.creative.kta.ui.component.game.lifeline.GameFeatureButtonType
-import dev.chrisbanes.haze.hazeSource
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import org.koin.androidx.compose.koinViewModel
 
@@ -84,7 +84,7 @@ fun GameRoute(
 
     Box(modifier) {
         GameScreenCompose(
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            modifier = Modifier.fillMaxSize().qzdsHazeSource(hazeState),
             uiState = uiState,
             timerUiState = timerUiState,
             onMoneyAmountClick = onMoneyAmountClick,

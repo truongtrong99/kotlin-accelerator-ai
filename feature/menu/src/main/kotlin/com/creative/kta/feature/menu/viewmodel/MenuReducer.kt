@@ -34,7 +34,7 @@ class MenuReducer : Reducer<MenuState, MenuAction, MenuEffect, MenuAsyncOp> {
             MenuAction.RequestSignOut::class to { r, s, _ -> r.reduceRequestSignOut(s) },
             // Dialog management
             MenuAction.ShowAuthDialog::class to { _, s, _ -> ReduceResult(s, listOf(MenuEffect.EnqueueDialog(MenuDialogState.Auth))) },
-            MenuAction.ShowEmailAuthDialog::class to { _, s, _ -> ReduceResult(s, listOf(MenuEffect.EnqueueDialog(MenuDialogState.EmailAuth()))) },
+            MenuAction.ShowEmailAuthDialog::class to { _, s, _ -> ReduceResult(s, listOf(MenuEffect.ShowDialogNow(MenuDialogState.EmailAuth()))) },
             MenuAction.ShowSignOutConfirmDialog::class to { r, s, _ -> r.reduceShowSignOutConfirm(s) },
             MenuAction.ShowUpdatePasswordDialog::class to { _, s, _ -> ReduceResult(s, listOf(MenuEffect.EnqueueDialog(MenuDialogState.UpdatePassword()))) },
             MenuAction.ChangeEmailAuthMode::class to { _, s, a -> ReduceResult(s, listOf(MenuEffect.UpdateDialog(MenuDialogState.EmailAuth(mode = (a as MenuAction.ChangeEmailAuthMode).mode)))) },

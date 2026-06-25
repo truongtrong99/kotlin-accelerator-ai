@@ -24,6 +24,18 @@ internal class MenuDialogQueueController {
         }
     }
 
+    fun showNow(dialog: MenuDialogState) {
+        _queue.update { current ->
+            if (current.isNotEmpty()) {
+                mutableListOf(dialog).apply {
+                    addAll(current.drop(1).filterNot { it == dialog })
+                }.toImmutableList()
+            } else {
+                persistentListOf(dialog)
+            }
+        }
+    }
+
     fun dismissCurrent() {
         _queue.update { current ->
             if (current.isNotEmpty()) {

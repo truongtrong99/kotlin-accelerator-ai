@@ -44,8 +44,8 @@ import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 
 @Immutable
 data class QzdsInfoDialogContent(
@@ -236,7 +236,7 @@ private fun QzdsInfoDialogPreview() {
         UniversalBackground(
             Modifier
                 .fillMaxSize()
-                .hazeSource(haze)
+                .qzdsHazeSource(haze)
         )
         QzdsInfoDialog(
             content = QzdsInfoDialogContent.sample,

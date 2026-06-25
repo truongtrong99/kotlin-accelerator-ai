@@ -9,7 +9,6 @@ object FeatureRegistry {
     private val KNOWN_FEATURE_INITIALIZERS = listOf(
         "com.creative.kta.feature.game.di.GameFeatureInitializer",
         "com.creative.kta.feature.menu.di.MenuFeatureInitializer",
-
         "com.creative.kta.feature.paywall.di.PaywallFeatureInitializer",
     )
 

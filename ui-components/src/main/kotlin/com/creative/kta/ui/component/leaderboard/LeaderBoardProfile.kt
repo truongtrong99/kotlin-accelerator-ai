@@ -46,10 +46,10 @@ import com.creative.kta.theme.QzdsPrimitiveMotion
 import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeEffect
 
 @Composable
 fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeState: HazeState? = null) {
@@ -91,7 +91,7 @@ fun LeaderBoardProfile(modifier: Modifier, uiState: UserProfileUiState?, hazeSta
                 if (hazeState == null) {
                     it
                 } else {
-                    it.hazeEffect(
+                    it.qzdsHazeEffectOrDim(
                         state = hazeState, style = HazeStyle(
                             blurRadius = 5.dp,
                             tint = HazeTint(QzdsPrimitiveColors.LimeGreen.copy(alpha = 0.2f)),

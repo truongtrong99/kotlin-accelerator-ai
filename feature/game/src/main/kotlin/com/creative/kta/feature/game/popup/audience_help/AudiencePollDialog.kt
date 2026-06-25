@@ -14,12 +14,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.creative.kta.ui.launcher.UniversalBackground
 import com.creative.kta.ui.launcher.popup.DialogTransitions
 import com.creative.kta.ui.launcher.popup.defaultHazeStyle
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import kotlinx.collections.immutable.persistentListOf
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -39,7 +39,7 @@ fun AudiencePollDialog(
             Modifier
                 .fillMaxSize()
                 .clickable {}
-                .hazeEffect(hazeState, style = defaultHazeStyle)
+                .qzdsHazeEffectOrDim(hazeState, style = defaultHazeStyle)
         ) {
             uiState?.let {
                 AudienceHelp(
@@ -63,7 +63,7 @@ fun AudiencePollDialogPreview() {
         val haze = rememberHazeState()
         UniversalBackground(Modifier
             .fillMaxSize()
-            .hazeSource(haze)
+            .qzdsHazeSource(haze)
         )
         AudiencePollDialog(
             uiState = AudienceHelpUiState(

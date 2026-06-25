@@ -1,5 +1,22 @@
 # Project Changelog
 
+## 2026-06-26
+
+### Fixed
+- Reduced auth dialog jank by letting auth action buttons use a lightweight `QzdsGameButton` render path while preserving existing callbacks and default button visuals elsewhere.
+- Fixed the email login CTA so it replaces the current auth dialog immediately instead of waiting behind it in the dialog queue.
+- Reduced email auth dialog jank by applying the lightweight `QzdsGameButton` render path to its submit and back actions.
+
+### Changed
+- Raised the Haze blur enablement policy to Android SDK 33+ while keeping the dimmed fallback for older devices.
+
+## 2026-06-25
+
+### Changed
+- Centralized Haze source/effect usage behind Qzds wrappers so Android SDK below 30 skips real blur and uses a dimmed fallback.
+- Updated game, menu, settings, onboarding, and shared dialog surfaces to use the low-SDK visual-effect policy.
+- Documented the Haze fallback rule in design guidelines.
+
 ## 2026-05-11
 
 ### Changed

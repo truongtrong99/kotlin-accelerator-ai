@@ -111,6 +111,7 @@ sealed interface MenuEffect : DreEffect {
 
     // Dialog queue operations (ViewModel-owned state)
     data class EnqueueDialog(val dialog: MenuDialogState) : MenuEffect
+    data class ShowDialogNow(val dialog: MenuDialogState) : MenuEffect
     data object DismissDialog : MenuEffect
     data class UpdateDialog(val dialog: MenuDialogState) : MenuEffect
 }

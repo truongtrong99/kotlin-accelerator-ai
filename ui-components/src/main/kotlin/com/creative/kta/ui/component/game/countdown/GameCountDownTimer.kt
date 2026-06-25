@@ -23,15 +23,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.creative.kta.ui.launcher.popup.defaultHazeStyle
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveMotion
 import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
 import com.creative.kta.ui.util.progressBorder
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -95,7 +94,7 @@ fun GameCountDownTimer(
             }
             .widthIn(min = QzdsPrimitiveSpacing.Massive)
             .clip(QzdsPrimitiveShape.Full)
-            .hazeEffect(hazeState, defaultHazeStyle)
+            .qzdsHazeEffectOrDim(hazeState)
             .background(
                 color = QzdsPrimitiveColors.White.copy(alpha = 0.1f),
                 shape = QzdsPrimitiveShape.Full

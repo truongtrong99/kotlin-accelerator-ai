@@ -11,9 +11,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.creative.kta.ui.launcher.UniversalBackground
 import com.creative.kta.feature.game.dialog.content.MoneyLadderContent
 import com.creative.kta.ui.launcher.popup.DialogScaffold
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -42,7 +42,7 @@ internal fun MoneyLadderDialog(
 private fun MoneyLadderDialogPreview() {
     Box(Modifier.fillMaxSize()) {
         val haze = rememberHazeState()
-        UniversalBackground(Modifier.fillMaxSize().hazeSource(haze))
+        UniversalBackground(Modifier.fillMaxSize().qzdsHazeSource(haze))
         MoneyLadderDialog(
             content = MoneyLadderContent.sample,
             hazeState = haze,

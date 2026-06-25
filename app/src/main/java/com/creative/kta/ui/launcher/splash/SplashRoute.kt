@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -14,7 +13,7 @@ internal fun SplashRoute(
 ) {
     val viewModel: ISplashViewModel = koinViewModel<SplashViewModel>()
     LaunchedEffect(Unit) {
-        viewModel.navigationEvent.collectLatest { event ->
+        viewModel.navigationEvent.collect { event ->
             when (event) {
                 is SplashNavigationEvent.NavigateToMenu -> onNavigateToMenu()
             }

@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.creative.kta.theme.QzdsPrimitiveMotion
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -54,7 +53,7 @@ fun <T : Any> DialogScaffold(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ) { onBackdropClick() }
-                    .hazeEffect(hazeState, style = defaultHazeStyle)
+                    .qzdsHazeEffectOrDim(hazeState)
             ) {
                 Box(Modifier.align(Alignment.Center)) {
                     dialogContent(safeContent)

@@ -39,13 +39,13 @@ import com.creative.kta.ui.component.button.QzdsGameButtonUiState
 import com.creative.kta.ui.launcher.UniversalBackground
 import com.creative.kta.feature.game.dialog.content.GameEndedContent
 import com.creative.kta.ui.launcher.popup.DialogScaffold
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveIconSize
 import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -275,7 +275,7 @@ internal fun GameEndedPopupContent(
 private fun GameEndedDialogPreview() {
     Box(Modifier.fillMaxSize()) {
         val haze = rememberHazeState()
-        UniversalBackground(Modifier.fillMaxSize().hazeSource(haze))
+        UniversalBackground(Modifier.fillMaxSize().qzdsHazeSource(haze))
         GameEndedDialog(
             content = GameEndedContent.sample,
             hazeState = haze,

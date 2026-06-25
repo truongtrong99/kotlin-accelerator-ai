@@ -385,6 +385,13 @@ exitTransition = { fadeOut() + slideOutHorizontally() }
 | QzdsGlowEffect | Pulsing glow border |
 | QzdsBlurBehind | Frosted glass effect (Haze) |
 
+#### Blur Fallback Policy
+
+- Haze source/effect modifiers must route through `HazeUtils` wrappers.
+- Android SDK `< 33` must skip real Haze blur and render a dimmed fallback.
+- Android SDK `>= 33` keeps the standard Haze effect.
+- Do not enable RenderScript blur for older Android devices; it is slower and can lag behind animated content.
+
 ### Sync & Status (1)
 
 | Component | Purpose |

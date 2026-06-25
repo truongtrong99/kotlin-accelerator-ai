@@ -33,10 +33,9 @@ import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
 import com.creative.kta.ui.component.button.QzdsGameButton
 import com.creative.kta.ui.component.button.QzdsGameButtonUiState
-import com.creative.kta.ui.launcher.popup.defaultHazeStyle
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -76,7 +75,7 @@ fun NotificationTimePickerDialog(
         Box(
             Modifier
                 .fillMaxSize()
-                .hazeEffect(hazeState, style = defaultHazeStyle)
+                .qzdsHazeEffectOrDim(hazeState)
                 .wrapContentHeight()
                 .padding(QzdsPrimitiveSpacing.Md)
                 .background(brush = outerGradientBrush, shape = QzdsPrimitiveShape.Lg)
@@ -141,7 +140,7 @@ private fun NotificationTimePickerDialogPreview() {
         Box(
             Modifier
                 .fillMaxSize()
-                .hazeSource(haze)
+                .qzdsHazeSource(haze)
         )
         NotificationTimePickerDialog(
             visible = true,

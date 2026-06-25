@@ -27,7 +27,7 @@ import com.creative.kta.feature.menu.viewmodel.MenuViewModel
 import com.creative.kta.feature.onboard.OnboardingOverlay
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveMotion
-import dev.chrisbanes.haze.hazeSource
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import org.koin.androidx.compose.koinViewModel
 
@@ -47,7 +47,7 @@ fun MenuRoute(
     BackHandler(enabled = true) {}
 
     MenuScreenContent(
-        modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+        modifier = Modifier.fillMaxSize().qzdsHazeSource(hazeState),
         contentState = contentState,
         viewModel = viewModel,
     )

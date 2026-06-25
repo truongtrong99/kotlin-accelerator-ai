@@ -11,6 +11,7 @@ internal class MenuDialogSideEffectHandler(
     override suspend fun handle(effect: MenuEffect) {
         when (effect) {
             is MenuEffect.EnqueueDialog -> dialogController.enqueue(effect.dialog)
+            is MenuEffect.ShowDialogNow -> dialogController.showNow(effect.dialog)
             is MenuEffect.DismissDialog -> dialogController.dismissCurrent()
             is MenuEffect.UpdateDialog -> dialogController.updateCurrent(effect.dialog)
             else -> Unit

@@ -45,15 +45,14 @@ import com.creative.kta.ui.component.effect.qzdsRipple
 import com.creative.kta.ui.component.effect.qzdsGlitchEffect
 import com.creative.kta.ui.component.text.QzDsAnimatedText
 import com.creative.kta.ui.launcher.UniversalBackground
-import com.creative.kta.ui.launcher.popup.defaultHazeStyle
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveMotion
 import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 @Composable
@@ -138,7 +137,7 @@ fun AnswerOption(
                     color = borderColor,
                     shape = QzdsPrimitiveShape.Full
                 )
-                .hazeEffect(hazeState, defaultHazeStyle)
+                .qzdsHazeEffectOrDim(hazeState)
                 .background(
                     color = backgroundColor,
                     shape = QzdsPrimitiveShape.Full
@@ -248,7 +247,7 @@ fun AnswerOption(
 fun AnswerOptionPreview() {
     Box(Modifier.fillMaxSize()) {
         val hazeState = rememberHazeState()
-        UniversalBackground(Modifier.fillMaxSize().hazeSource(hazeState))
+        UniversalBackground(Modifier.fillMaxSize().qzdsHazeSource(hazeState))
 
         Column(
             Modifier.fillMaxWidth().wrapContentHeight().align(Alignment.Center),

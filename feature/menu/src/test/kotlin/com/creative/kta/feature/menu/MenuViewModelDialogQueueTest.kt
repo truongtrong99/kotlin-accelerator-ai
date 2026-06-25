@@ -179,6 +179,23 @@ class MenuViewModelDialogQueueTest {
     }
 
     @Test
+    fun `show email auth dialog replaces current auth dialog`() = runTest(testDispatcher) {
+        viewModel.dialogState.test {
+            assertEquals(MenuDialogState.None, awaitItem())
+
+            viewModel.showAuthDialog()
+            advanceUntilIdle()
+            assertEquals(MenuDialogState.Auth, awaitItem())
+
+            viewModel.showEmailAuthDialog()
+            advanceUntilIdle()
+            assertEquals(true, awaitItem() is MenuDialogState.EmailAuth)
+
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `sequential flow - dismiss A reveals B`() = runTest(testDispatcher) {
         viewModel.dialogState.test {
             assertEquals(MenuDialogState.None, awaitItem())

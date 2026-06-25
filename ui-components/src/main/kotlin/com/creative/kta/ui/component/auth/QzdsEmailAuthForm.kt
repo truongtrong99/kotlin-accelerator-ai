@@ -309,19 +309,19 @@ internal fun QzdsEmailAuthForm(
                 }
 
                 QzdsGameButton(
-                    Modifier
+                    modifier = Modifier
                         .fillMaxWidth()
                         .height(QzdsPrimitiveIconSize.Xxl),
-                    QzdsGameButtonUiState(
+                    uiState = QzdsGameButtonUiState(
                         text = buttonText,
                         iconUrl = null,
                         iconRes = null,
                         color = buttonColor,
                         textGlow = false
-                    )
-                ) {
-                    buttonAction()
-                }
+                    ),
+                    onClick = { buttonAction() },
+                    useEmphasisEffects = false
+                )
 
                 // Mode switch text — disabled during loading
                 val modeSwitchText = when (uiState.mode) {
@@ -347,16 +347,16 @@ internal fun QzdsEmailAuthForm(
                 )
 
                 QzdsGameButton(
-                    Modifier
+                    modifier = Modifier
                         .fillMaxWidth()
                         .height(QzdsPrimitiveIconSize.Xxl),
-                    QzdsGameButtonUiState(
+                    uiState = QzdsGameButtonUiState(
                         text = stringResource(R.string.back).uppercase(),
                         color = QzdsPrimitiveColors.Grey700,
-                    )
-                ) {
-                    onDismiss()
-                }
+                    ),
+                    onClick = onDismiss,
+                    useEmphasisEffects = false
+                )
             }
         }
     }

@@ -9,9 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.creative.kta.ui.launcher.popup.defaultHazeStyle
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
 @OptIn(ExperimentalHazeMaterialsApi::class)
@@ -24,7 +23,7 @@ internal fun DialogHazeBox(
     Box(
         Modifier.Companion
             .fillMaxSize()
-            .hazeEffect(hazeState, style = defaultHazeStyle)
+            .qzdsHazeEffectOrDim(hazeState)
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }

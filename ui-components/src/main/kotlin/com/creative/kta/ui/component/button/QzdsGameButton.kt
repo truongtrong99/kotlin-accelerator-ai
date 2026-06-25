@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -46,8 +47,7 @@ import com.creative.kta.ui.component.effect.QzdsRippleConfig
 import com.creative.kta.ui.component.effect.qzdsBounceClick
 import com.creative.kta.ui.component.effect.qzdsRipple
 
-@Immutable
-data class QzdsGameButtonUiState(
+@Immutable @Stable data class QzdsGameButtonUiState(
     val text: String,
     val iconUrl: String? = null,
     val iconRes: Int? = null,
@@ -57,74 +57,107 @@ data class QzdsGameButtonUiState(
     val animateIcon: Boolean = false,
 )
 
+private val qzdsGameButtonRippleConfig =
+    QzdsRippleConfig(color = QzdsPrimitiveColors.White.copy(alpha = 0.4f), waveCount = 2, strokeWidth = 2f)
+
+private fun qzdsGameButtonGlowBrush(): ShaderBrush = object : ShaderBrush() {
+    override fun createShader(size: Size): Shader {
+        val biggerDimension = maxOf(size.height, size.width)
+        return RadialGradientShader(
+            colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.32F), QzdsPrimitiveColors.Transparent),
+            center = size.center,
+            radius = biggerDimension / 2.5f,
+            colorStops = listOf(0f, 0.95f)
+        )
+    }
+}
+
 @Composable
 fun QzdsGameButton(
     modifier: Modifier,
     uiState: QzdsGameButtonUiState,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+) = QzdsGameButton(modifier = modifier, uiState = uiState, useEmphasisEffects = true, onClick = onClick)
+
+@Composable
+fun QzdsGameButton(
+    modifier: Modifier,
+    uiState: QzdsGameButtonUiState,
+    useEmphasisEffects: Boolean,
+    onClick: () -> Unit = {},
 ) {
     var rippleTrigger by remember { mutableIntStateOf(0) }
+    val glowBrush = if (useEmphasisEffects) remember { qzdsGameButtonGlowBrush() } else null
 
     Row(
         modifier = modifier
-            .dropShadow(
-                shape = QzdsPrimitiveShape.Full,
-                shadow = Shadow(
-                    radius = 999.dp,
-                    spread = QzdsPrimitiveSpacing.Xxs,
-                    color = uiState.color.copy(alpha = 0.42F),
-                )
+            .then(
+                if (useEmphasisEffects) {
+                    Modifier.dropShadow(
+                        shape = QzdsPrimitiveShape.Full,
+                        shadow = Shadow(
+                            radius = 999.dp,
+                            spread = QzdsPrimitiveSpacing.Xxs,
+                            color = uiState.color.copy(alpha = 0.42F),
+                        )
+                    )
+                } else {
+                    Modifier
+                }
             )
             .background(uiState.color, QzdsPrimitiveShape.Full)
-            .innerShadow(
-                shape = QzdsPrimitiveShape.Full,
-                shadow = Shadow(
-                    radius = QzdsPrimitiveSpacing.Md2,
-                    color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
-                )
+            .then(
+                if (useEmphasisEffects) {
+                    Modifier.innerShadow(
+                        shape = QzdsPrimitiveShape.Full,
+                        shadow = Shadow(
+                            radius = QzdsPrimitiveSpacing.Md2,
+                            color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
+                        )
+                    )
+                } else {
+                    Modifier
+                }
             )
             .border(
                 QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.24F), QzdsPrimitiveShape.Full
             )
             .clip(QzdsPrimitiveShape.Full)
-            .qzdsRipple(
-                trigger = rippleTrigger,
-                config = QzdsRippleConfig(
-                    color = QzdsPrimitiveColors.White.copy(alpha = 0.4f),
-                    waveCount = 2,
-                    strokeWidth = 2f,
-                )
+            .then(
+                if (useEmphasisEffects) {
+                    Modifier.qzdsRipple(
+                        trigger = rippleTrigger,
+                        config = qzdsGameButtonRippleConfig
+                    )
+                } else {
+                    Modifier
+                }
             )
             .qzdsBounceClick(enabled = uiState.isEnable) {
-                rippleTrigger++
+                if (useEmphasisEffects) {
+                    rippleTrigger++
+                }
                 onClick()
             }
-            .background(
-                brush = remember {
-                    object : ShaderBrush() {
-                        override fun createShader(size: Size): Shader {
-                            val biggerDimension = maxOf(size.height, size.width)
-                            return RadialGradientShader(
-                                colors = listOf(QzdsPrimitiveColors.White.copy(alpha = 0.32F), QzdsPrimitiveColors.Transparent),
-                                center = size.center,
-                                radius = biggerDimension / 2.5f,
-                                colorStops = listOf(0f, 0.95f)
-                            )
-                        }
-                    }
-                },
+            .then(
+                if (glowBrush != null) {
+                    Modifier.background(
+                        brush = glowBrush,
+                    )
+                } else {
+                    Modifier
+                }
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
         if (uiState.text.isNotEmpty()) {
-            Text(uiState.text, style = QzdsTheme.typography.subtitle2.copy(
-                shadow = if (uiState.textGlow) {
-                    androidx.compose.ui.graphics.Shadow(
-                        blurRadius = 8F, color = QzdsPrimitiveColors.White
-                    )
-                } else null
-            ), color = QzdsPrimitiveColors.White)
+            val shadow = if (uiState.textGlow) {
+                androidx.compose.ui.graphics.Shadow(blurRadius = 8F, color = QzdsPrimitiveColors.White)
+            } else {
+                null
+            }
+            Text(uiState.text, style = QzdsTheme.typography.subtitle2.copy(shadow = shadow), color = QzdsPrimitiveColors.White)
         }
         val iconModifier = if (uiState.animateIcon) {
             val infiniteTransition = rememberInfiniteTransition(label = "iconSpin")
@@ -149,8 +182,7 @@ fun QzdsGameButton(
 @Preview
 @Composable
 fun QzdsGameButtonPreview() {
-    Box(Modifier.background(QzdsPrimitiveColors.Black).fillMaxSize())
-    {
+    Box(Modifier.background(QzdsPrimitiveColors.Black).fillMaxSize()) {
         QzdsGameButton(
             Modifier.align(Alignment.Center)
                 .width(300.dp).height(45.dp),

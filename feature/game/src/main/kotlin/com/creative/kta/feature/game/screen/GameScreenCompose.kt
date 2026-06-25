@@ -46,7 +46,7 @@ import com.creative.kta.ui.component.game.money.GameMoneyAmountUiState
 import com.creative.kta.ui.component.game.question.QuestionPanel
 import com.creative.kta.ui.component.game.question.QuestionPanelUiState
 import com.creative.kta.ui.launcher.UniversalBackground
-import dev.chrisbanes.haze.hazeSource
+import com.creative.kta.ui.launcher.popup.qzdsHazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
@@ -66,7 +66,7 @@ fun GameScreenCompose(
         UniversalBackground(
             Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
+                .qzdsHazeSource(hazeState)
         )
         Column(
             Modifier

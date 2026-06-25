@@ -26,9 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.creative.kta.theme.QzdsPrimitiveMotion
 import com.creative.kta.theme.QzdsPrimitiveSpacing
-import com.creative.kta.ui.launcher.popup.defaultHazeStyle
+import com.creative.kta.ui.launcher.popup.qzdsHazeEffectOrDim
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
@@ -58,7 +57,7 @@ internal fun OnboardingOverlay(hazeState: HazeState) {
         if (state != null) {
             Column(
                 modifier = Modifier.fillMaxSize().clickable {}
-                    .hazeEffect(hazeState, style = defaultHazeStyle)
+                    .qzdsHazeEffectOrDim(hazeState)
                     .padding(horizontal = QzdsPrimitiveSpacing.Md),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
