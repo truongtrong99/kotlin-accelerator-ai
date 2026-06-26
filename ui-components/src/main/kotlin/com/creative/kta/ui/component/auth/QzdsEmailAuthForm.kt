@@ -320,7 +320,6 @@ internal fun QzdsEmailAuthForm(
                         textGlow = false
                     ),
                     onClick = { buttonAction() },
-                    useEmphasisEffects = false
                 )
 
                 // Mode switch text — disabled during loading
@@ -355,7 +354,6 @@ internal fun QzdsEmailAuthForm(
                         color = QzdsPrimitiveColors.Grey700,
                     ),
                     onClick = onDismiss,
-                    useEmphasisEffects = false
                 )
             }
         }

@@ -105,6 +105,5 @@ private fun QzdsAuthActionButton(
             color = color,
         ),
         onClick = onClick,
-        useEmphasisEffects = false
     )
 }

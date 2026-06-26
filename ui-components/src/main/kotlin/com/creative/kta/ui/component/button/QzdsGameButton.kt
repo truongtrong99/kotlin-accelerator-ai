@@ -77,22 +77,13 @@ fun QzdsGameButton(
     modifier: Modifier,
     uiState: QzdsGameButtonUiState,
     onClick: () -> Unit = {},
-) = QzdsGameButton(modifier = modifier, uiState = uiState, useEmphasisEffects = true, onClick = onClick)
-
-@Composable
-fun QzdsGameButton(
-    modifier: Modifier,
-    uiState: QzdsGameButtonUiState,
-    useEmphasisEffects: Boolean,
-    onClick: () -> Unit = {},
 ) {
     var rippleTrigger by remember { mutableIntStateOf(0) }
-    val glowBrush = if (useEmphasisEffects) remember { qzdsGameButtonGlowBrush() } else null
+    val glowBrush = remember { qzdsGameButtonGlowBrush() }
 
     Row(
         modifier = modifier
             .then(
-                if (useEmphasisEffects) {
                     Modifier.dropShadow(
                         shape = QzdsPrimitiveShape.Full,
                         shadow = Shadow(
@@ -101,52 +92,35 @@ fun QzdsGameButton(
                             color = uiState.color.copy(alpha = 0.42F),
                         )
                     )
-                } else {
-                    Modifier
-                }
             )
             .background(uiState.color, QzdsPrimitiveShape.Full)
             .then(
-                if (useEmphasisEffects) {
-                    Modifier.innerShadow(
-                        shape = QzdsPrimitiveShape.Full,
-                        shadow = Shadow(
-                            radius = QzdsPrimitiveSpacing.Md2,
-                            color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
-                        )
+                Modifier.innerShadow(
+                    shape = QzdsPrimitiveShape.Full,
+                    shadow = Shadow(
+                        radius = QzdsPrimitiveSpacing.Md2,
+                        color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
                     )
-                } else {
-                    Modifier
-                }
+                )
             )
             .border(
                 QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.24F), QzdsPrimitiveShape.Full
             )
             .clip(QzdsPrimitiveShape.Full)
             .then(
-                if (useEmphasisEffects) {
-                    Modifier.qzdsRipple(
-                        trigger = rippleTrigger,
-                        config = qzdsGameButtonRippleConfig
-                    )
-                } else {
-                    Modifier
-                }
+                Modifier.qzdsRipple(
+                    trigger = rippleTrigger,
+                    config = qzdsGameButtonRippleConfig
+                )
             )
             .qzdsBounceClick(enabled = uiState.isEnable) {
-                if (useEmphasisEffects) {
-                    rippleTrigger++
-                }
+                rippleTrigger++
                 onClick()
             }
             .then(
-                if (glowBrush != null) {
-                    Modifier.background(
-                        brush = glowBrush,
-                    )
-                } else {
-                    Modifier
-                }
+                Modifier.background(
+                    brush = glowBrush,
+                )
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
