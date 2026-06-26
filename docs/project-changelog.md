@@ -8,6 +8,9 @@
 - Reduced email auth dialog jank by applying the lightweight `QzdsGameButton` render path to its submit and back actions.
 
 ### Changed
+- Inlined the auth dialog's `QzdsAuth` usage into `MenuDialogLayer` and removed the redundant `MenuAuthDialog` wrapper.
+- Consolidated auth card outer spacing into `QzdsAuthCard` so `QzdsAuth` no longer owns a padding-only wrapper.
+- Replaced the auth dialog's private action wrapper with direct `QzdsGameButton` usage.
 - Raised the Haze blur enablement policy to Android SDK 33+ while keeping the dimmed fallback for older devices.
 
 ## 2026-06-25
