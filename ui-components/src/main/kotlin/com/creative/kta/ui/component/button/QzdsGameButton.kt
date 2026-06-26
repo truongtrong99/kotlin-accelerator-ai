@@ -19,9 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +41,7 @@ import com.creative.kta.theme.QzdsPrimitiveIconSize
 import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.theme.QzdsTheme
-import com.creative.kta.ui.component.effect.QzdsRippleConfig
 import com.creative.kta.ui.component.effect.qzdsBounceClick
-import com.creative.kta.ui.component.effect.qzdsRipple
 
 @Immutable @Stable data class QzdsGameButtonUiState(
     val text: String,
@@ -56,9 +52,6 @@ import com.creative.kta.ui.component.effect.qzdsRipple
     val isEnable: Boolean = true,
     val animateIcon: Boolean = false,
 )
-
-private val qzdsGameButtonRippleConfig =
-    QzdsRippleConfig(color = QzdsPrimitiveColors.White.copy(alpha = 0.4f), waveCount = 2, strokeWidth = 2f)
 
 private fun qzdsGameButtonGlowBrush(): ShaderBrush = object : ShaderBrush() {
     override fun createShader(size: Size): Shader {
@@ -78,51 +71,36 @@ fun QzdsGameButton(
     uiState: QzdsGameButtonUiState,
     onClick: () -> Unit = {},
 ) {
-    var rippleTrigger by remember { mutableIntStateOf(0) }
     val glowBrush = remember { qzdsGameButtonGlowBrush() }
 
     Row(
         modifier = modifier
-            .then(
-                    Modifier.dropShadow(
-                        shape = QzdsPrimitiveShape.Full,
-                        shadow = Shadow(
-                            radius = 999.dp,
-                            spread = QzdsPrimitiveSpacing.Xxs,
-                            color = uiState.color.copy(alpha = 0.42F),
-                        )
-                    )
+            .dropShadow(
+                shape = QzdsPrimitiveShape.Full,
+                shadow = Shadow(
+                    radius = 999.dp,
+                    spread = QzdsPrimitiveSpacing.Xxs,
+                    color = uiState.color.copy(alpha = 0.42F),
+                )
             )
             .background(uiState.color, QzdsPrimitiveShape.Full)
-            .then(
-                Modifier.innerShadow(
-                    shape = QzdsPrimitiveShape.Full,
-                    shadow = Shadow(
-                        radius = QzdsPrimitiveSpacing.Md2,
-                        color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
-                    )
+            .innerShadow(
+                shape = QzdsPrimitiveShape.Full,
+                shadow = Shadow(
+                    radius = QzdsPrimitiveSpacing.Md2,
+                    color = QzdsPrimitiveColors.Purple100.copy(alpha = 0.64F),
                 )
             )
             .border(
                 QzdsPrimitiveSpacing.Xxxs, QzdsPrimitiveColors.White.copy(alpha = 0.24F), QzdsPrimitiveShape.Full
             )
             .clip(QzdsPrimitiveShape.Full)
-            .then(
-                Modifier.qzdsRipple(
-                    trigger = rippleTrigger,
-                    config = qzdsGameButtonRippleConfig
-                )
-            )
             .qzdsBounceClick(enabled = uiState.isEnable) {
-                rippleTrigger++
                 onClick()
             }
-            .then(
-                Modifier.background(
-                    brush = glowBrush,
-                )
-            )
-        ,
+            .background(
+                brush = glowBrush,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
