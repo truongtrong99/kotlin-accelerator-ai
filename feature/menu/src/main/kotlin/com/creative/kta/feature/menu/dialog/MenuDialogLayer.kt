@@ -20,6 +20,8 @@ import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.ui.component.auth.QzdsAuth
 import com.creative.kta.ui.component.auth.QzdsEmailAuthDialog
 import com.creative.kta.ui.component.auth.QzdsEmailAuthUiState
+import com.creative.kta.ui.component.auth.QzdsSignOutConfirm
+import com.creative.kta.ui.component.auth.QzdsSignOutConfirmUiState
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
@@ -76,7 +78,22 @@ internal fun MenuDialogLayer(
 
             is MenuDialogState.SignOutConfirm -> {
                 DialogHazeBox(hazeState, onBackdropClick = viewModel::dismissCurrentDialog) {
-                    MenuSignOutDialog(viewModel, state)
+                    QzdsSignOutConfirm(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .padding(QzdsPrimitiveSpacing.Md)
+                            .clickable(
+                                indication = null,
+                                interactionSource = remember { MutableInteractionSource() }
+                            ) { /* consume clicks on content */ },
+                        uiState = QzdsSignOutConfirmUiState(
+                            isEmailAuthenticated = state.isAuthEmailProvider
+                        ),
+                        onConfirm = viewModel::signOut,
+                        onUpdatePassword = viewModel::showUpdatePasswordDialog,
+                        onCancel = viewModel::dismissCurrentDialog
+                    )
                 }
             }
 
