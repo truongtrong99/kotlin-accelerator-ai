@@ -18,6 +18,8 @@ import com.creative.kta.feature.menu.viewmodel.IMenuViewModel
 import com.creative.kta.feature.settings.screen.SettingsPopup
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 import com.creative.kta.ui.component.auth.QzdsAuth
+import com.creative.kta.ui.component.auth.QzdsEmailAuthDialog
+import com.creative.kta.ui.component.auth.QzdsEmailAuthUiState
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
@@ -55,7 +57,20 @@ internal fun MenuDialogLayer(
 
             is MenuDialogState.EmailAuth -> {
                 DialogHazeBox(hazeState, onBackdropClick = viewModel::dismissCurrentDialog) {
-                    MenuEmailAuthDialog(viewModel, state)
+                    QzdsEmailAuthDialog(
+                        uiState = QzdsEmailAuthUiState(
+                            mode = state.mode,
+                            errorMessage = state.errorMessage,
+                            successMessage = state.successMessage
+                        ),
+                        onSignIn = viewModel::signInWithEmail,
+                        onSignUp = viewModel::signUpWithEmail,
+                        onForgotPassword = viewModel::resetPassword,
+                        onVerifyOtp = viewModel::verifyRecoveryOtp,
+                        onResetPassword = viewModel::resetPasswordAfterOtp,
+                        onModeChange = viewModel::changeEmailAuthMode,
+                        onDismiss = viewModel::dismissCurrentDialog
+                    )
                 }
             }
 

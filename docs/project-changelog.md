@@ -8,6 +8,7 @@
 - Reduced email auth dialog jank by applying the lightweight `QzdsGameButton` render path to its submit and back actions.
 
 ### Changed
+- Collapsed the email auth dialog entry path so `MenuDialogLayer` calls `QzdsEmailAuthDialog` directly and the shared dialog now owns the former form state/content.
 - Inlined the auth dialog's `QzdsAuth` usage into `MenuDialogLayer` and removed the redundant `MenuAuthDialog` wrapper.
 - Consolidated auth card outer spacing into `QzdsAuthCard` so `QzdsAuth` no longer owns a padding-only wrapper.
 - Replaced the auth dialog's private action wrapper with direct `QzdsGameButton` usage.
