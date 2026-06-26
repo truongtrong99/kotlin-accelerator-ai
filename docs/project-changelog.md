@@ -13,6 +13,7 @@
 - Consolidated auth card outer spacing into `QzdsAuthCard` so `QzdsAuth` no longer owns a padding-only wrapper.
 - Replaced the auth dialog's private action wrapper with direct `QzdsGameButton` usage.
 - Raised the Haze blur enablement policy to Android SDK 33+ while keeping the dimmed fallback for older devices.
+- Consolidated the sign-out dialog path so `MenuDialogLayer` renders `QzdsSignOutConfirm` through `DialogHazeBox` after removing the wrapper-only sign-out dialog layers.
 
 ## 2026-06-25
 

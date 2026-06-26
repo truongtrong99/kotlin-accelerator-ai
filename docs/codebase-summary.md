@@ -266,7 +266,7 @@
 **Subpackages:**
 - ui/viewmodel/ — All 4 ViewModels
 - ui/screen/ — MenuRoute, MenuScreen
-- ui/dialog/ — MenuSignOutDialog, MenuUpdatePasswordDialog, NotificationTimePickerDialog
+- ui/dialog/ — MenuDialogLayer, DialogHazeBox, MenuUpdatePasswordDialog, NotificationTimePickerDialog
 - domain/manage/ — 7 side-effect handlers
 
 **7 Side-Effect Handlers:**
