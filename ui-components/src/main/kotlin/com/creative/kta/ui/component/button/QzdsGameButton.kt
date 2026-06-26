@@ -121,7 +121,8 @@ fun QzdsGameButton(
                 Modifier.background(
                     brush = glowBrush,
                 )
-            ),
+            )
+        ,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {

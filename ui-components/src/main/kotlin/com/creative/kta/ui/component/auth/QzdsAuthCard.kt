@@ -60,10 +60,12 @@ private val qzdsAuthHeaderRadialGradient = object : ShaderBrush() {
 
 @Composable
 internal fun QzdsAuthCard(
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     Box(
-        Modifier
+        modifier
+            .padding(QzdsPrimitiveSpacing.Sm)
             .fillMaxWidth()
             .wrapContentHeight()
             .background(

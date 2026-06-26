@@ -2,7 +2,6 @@ package com.creative.kta.ui.component.auth
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -56,54 +54,45 @@ internal fun QzdsAuthContent(
 }
 
 @Composable
-private fun ColumnScope.QzdsAuthActions(
+private fun QzdsAuthActions(
     onSignIn: (Context) -> Unit,
     onEmailSignIn: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val actionModifier = Modifier
+        .padding(horizontal = QzdsPrimitiveSpacing.Md)
+        .fillMaxWidth()
+        .height(QzdsPrimitiveIconSize.Xxl)
 
     Spacer(Modifier.height(QzdsPrimitiveSpacing.Md))
-    QzdsAuthActionButton(
-        modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Md),
-        text = stringResource(R.string.sign_in_with_google).uppercase(),
-        color = QzdsPrimitiveColors.Purple500,
+    QzdsGameButton(
+        modifier = actionModifier,
+        uiState = QzdsGameButtonUiState(
+            text = stringResource(R.string.sign_in_with_google).uppercase(),
+            color = QzdsPrimitiveColors.Purple500,
+        ),
         onClick = { onSignIn.invoke(context) }
     )
 
     Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
-    QzdsAuthActionButton(
-        modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Md),
-        text = stringResource(R.string.sign_in_with_email).uppercase(),
-        color = QzdsPrimitiveColors.Blue500,
+    QzdsGameButton(
+        modifier = actionModifier,
+        uiState = QzdsGameButtonUiState(
+            text = stringResource(R.string.sign_in_with_email).uppercase(),
+            color = QzdsPrimitiveColors.Blue500,
+        ),
         onClick = onEmailSignIn
     )
 
     Spacer(Modifier.height(QzdsPrimitiveSpacing.Sm))
-    QzdsAuthActionButton(
-        modifier = Modifier.padding(horizontal = QzdsPrimitiveSpacing.Md),
-        text = stringResource(R.string.continue_as_guest).uppercase(),
-        color = QzdsPrimitiveColors.Grey700,
+    QzdsGameButton(
+        modifier = actionModifier,
+        uiState = QzdsGameButtonUiState(
+            text = stringResource(R.string.continue_as_guest).uppercase(),
+            color = QzdsPrimitiveColors.Grey700,
+        ),
         onClick = onDismiss
     )
     Spacer(Modifier.height(QzdsPrimitiveSpacing.Md))
-}
-
-@Composable
-private fun QzdsAuthActionButton(
-    text: String,
-    color: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    QzdsGameButton(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(QzdsPrimitiveIconSize.Xxl),
-        uiState = QzdsGameButtonUiState(
-            text = text,
-            color = color,
-        ),
-        onClick = onClick,
-    )
 }

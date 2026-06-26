@@ -1,15 +1,23 @@
 package com.creative.kta.feature.menu.dialog
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.creative.kta.feature.leaderboard.screen.LeaderboardPopup
 import com.creative.kta.feature.menu.screen.MenuDialogState
 import com.creative.kta.feature.menu.screen.MenuDialogTransitions
 import com.creative.kta.feature.menu.viewmodel.IMenuViewModel
 import com.creative.kta.feature.settings.screen.SettingsPopup
+import com.creative.kta.theme.QzdsPrimitiveSpacing
+import com.creative.kta.ui.component.auth.QzdsAuth
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
@@ -32,7 +40,16 @@ internal fun MenuDialogLayer(
 
             is MenuDialogState.Auth -> {
                 DialogHazeBox(hazeState, onBackdropClick = viewModel::dismissCurrentDialog) {
-                    MenuAuthDialog(viewModel)
+                    QzdsAuth(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .padding(QzdsPrimitiveSpacing.Md)
+                            .clickable { /* consume clicks on content */ },
+                        onSignIn = viewModel::signIn,
+                        onEmailSignIn = viewModel::showEmailAuthDialog,
+                        onDismiss = viewModel::dismissCurrentDialog,
+                    )
                 }
             }
 
