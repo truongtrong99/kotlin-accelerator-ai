@@ -54,6 +54,8 @@ Prerequisites: GitHub access to `dan-tech-academy/kotlin-accelerator-ai`, `gh au
 
 `scripts/build-release.sh` needs `bundletool`; on macOS it installs via Homebrew if missing. Store release signing is outside this helper script.
 
+Public APK downloads are mirrored at [mobile-action-pro-public](https://github.com/dan-tech-academy/mobile-action-pro-public/releases/latest).
+
 ## Credentials And `crypto.py`
 
 | Task | Command |

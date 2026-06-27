@@ -2,6 +2,9 @@
 
 ## 2026-06-27
 
+### Added
+- Published the public Mobile Action Pro repository at `dan-tech-academy/mobile-action-pro-public` with English and Vietnamese README files, logo, screenshots, course link, and GitHub Release APK asset `mobile-action-pro-v1.0.0.apk`.
+
 ### Fixed
 - Stabilized small-screen typography by deriving theme `LocalDensity` from `LocalConfiguration.fontScale` and compact screen width so nested `QzdsTheme` wrappers do not compound font scaling.
 

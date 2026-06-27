@@ -56,6 +56,9 @@ Source Code → Gradle Build → Unit Tests → Code Coverage → Release APK �
 
 # App Bundle (preferred for Play Store)
 ./gradlew bundleRelease
+
+# Release universal APK from the App Bundle
+./scripts/build-release.sh
 ```
 
 ### Verify Build Without Secrets
@@ -121,6 +124,41 @@ open build/reports/detekt/detekt.html
 
 ```bash
 ./gradlew clean test jacocoTestReportAll detekt assembleDebug
+```
+
+---
+
+## Public APK Release Mirror
+
+Public APK releases are mirrored in `dan-tech-academy/mobile-action-pro-public`.
+
+Only publish these files to that repository:
+- `README.md`
+- `README.vi.md`
+- `graphics/*.png`
+
+Do not publish app source, Gradle files, docs, scripts, AI assets, `local.properties`, `app/google-services.json`, keystores, or generated build directories.
+
+Release flow:
+
+```bash
+./scripts/build-release.sh
+SHA=$(shasum -a 256 app/build/outputs/bundle/release/app-release-universal.apk | awk '{print $1}')
+cp app/build/outputs/bundle/release/app-release-universal.apk mobile-action-pro-v1.0.0.apk
+cat > release-notes.md <<EOF
+Initial public APK release for Mobile Action Pro.
+
+- Android 8.0+
+- Android companion app for the Kotlin Accelerator learning path
+- Course: https://www.dantech.academy/kotlin-accelerator?ref=Q9HB4B65
+- SHA-256: $SHA
+EOF
+gh release create v1.0.0 \
+  mobile-action-pro-v1.0.0.apk \
+  --repo dan-tech-academy/mobile-action-pro-public \
+  --title "Mobile Action Pro v1.0.0" \
+  --notes-file release-notes.md
+rm mobile-action-pro-v1.0.0.apk release-notes.md
 ```
 
 ---
