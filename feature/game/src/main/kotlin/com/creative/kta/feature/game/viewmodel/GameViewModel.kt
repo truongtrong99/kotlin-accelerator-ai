@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import timber.log.Timber
+import kotlin.time.Duration.Companion.milliseconds
 
 class GameViewModel(
     reducer: GameStateMachine,
@@ -138,12 +139,12 @@ class GameViewModel(
 
             is GameAsyncOp.ProcessAnswer -> {
                 val result = asyncOpExecutor.processAnswer(op.answer, session)
-                delay(ANSWER_REVEAL_DELAY_MS)
+                delay(ANSWER_REVEAL_DELAY_MS.milliseconds)
                 dispatch(GameAction.AnswerRevealed(result))
             }
 
             is GameAsyncOp.ShowExplanation -> {
-                delay(EXPLANATION_SHOW_DELAY_MS)
+                delay(EXPLANATION_SHOW_DELAY_MS.milliseconds)
                 dispatch(GameAction.ShowExplanation(op.isCorrect, op.wrongAnswer))
             }
 
