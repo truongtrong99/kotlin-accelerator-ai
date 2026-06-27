@@ -1,5 +1,11 @@
 # Project Changelog
 
+## 2026-06-27
+
+### Changed
+- Consolidated the update-password dialog path so `MenuDialogLayer` renders `QzdsUpdatePasswordDialog` directly inside `DialogHazeBox` and the public dialog now owns the former private form handoff.
+- Removed the wrapper-only `MenuUpdatePasswordDialog` layer without changing the public `QzdsUpdatePasswordDialog` contract or the surrounding menu auth flow.
+
 ## 2026-06-26
 
 ### Fixed

@@ -155,7 +155,7 @@ GameScreen(onAction = viewModel::doAction)
 |------|--------|---------|
 | Root screen content | *Screen.kt | GameScreen.kt, MenuScreen.kt |
 | Route integration | *Route.kt | GameRoute.kt, MenuRoute.kt |
-| Dialog | *Dialog.kt | MenuUpdatePasswordDialog.kt, ConfirmDialog.kt |
+| Dialog | *Dialog.kt | QzdsUpdatePasswordDialog.kt, QzdsEmailAuthDialog.kt |
 | Component | Qzds* prefix | QzdsButton.kt, QzdsAvatar.kt |
 
 ### Animation is Mandatory
