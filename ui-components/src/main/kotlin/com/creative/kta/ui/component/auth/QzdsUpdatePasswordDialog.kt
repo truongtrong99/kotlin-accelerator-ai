@@ -70,34 +70,19 @@ fun QzdsUpdatePasswordDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    QzdsUpdatePasswordForm(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .padding(QzdsPrimitiveSpacing.Md)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) { /* consume clicks on content */ },
-        uiState = uiState,
-        onUpdatePassword = onUpdatePassword,
-        onDismiss = onDismiss
-    )
-}
-
-@Composable
-private fun QzdsUpdatePasswordForm(
-    modifier: Modifier,
-    uiState: QzdsUpdatePasswordUiState,
-    onUpdatePassword: (newPassword: String, confirmPassword: String) -> Unit,
-    onDismiss: () -> Unit
-) {
     var newPassword by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
 
     Box(
         modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .padding(QzdsPrimitiveSpacing.Md)
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ) { /* consume clicks on content */ }
             .padding(QzdsPrimitiveSpacing.Sm)
             .fillMaxWidth()
             .wrapContentHeight()

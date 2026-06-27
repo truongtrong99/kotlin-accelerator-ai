@@ -22,6 +22,8 @@ import com.creative.kta.ui.component.auth.QzdsEmailAuthDialog
 import com.creative.kta.ui.component.auth.QzdsEmailAuthUiState
 import com.creative.kta.ui.component.auth.QzdsSignOutConfirm
 import com.creative.kta.ui.component.auth.QzdsSignOutConfirmUiState
+import com.creative.kta.ui.component.auth.QzdsUpdatePasswordDialog
+import com.creative.kta.ui.component.auth.QzdsUpdatePasswordUiState
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 
@@ -99,7 +101,14 @@ internal fun MenuDialogLayer(
 
             is MenuDialogState.UpdatePassword -> {
                 DialogHazeBox(hazeState, onBackdropClick = viewModel::dismissCurrentDialog) {
-                    MenuUpdatePasswordDialog(viewModel, state)
+                    QzdsUpdatePasswordDialog(
+                        uiState = QzdsUpdatePasswordUiState(
+                            errorMessage = state.errorMessage,
+                            successMessage = state.successMessage
+                        ),
+                        onUpdatePassword = viewModel::updatePassword,
+                        onDismiss = viewModel::dismissCurrentDialog
+                    )
                 }
             }
 
