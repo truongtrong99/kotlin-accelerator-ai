@@ -83,6 +83,8 @@ All typography uses Google Fonts (Roboto for English, customizable per language)
 - Body text minimum: 14sp
 - Labels minimum: 12sp
 - Never smaller than 11sp (accessibility)
+- On compact screens, `QzdsTheme` applies an effective font scale of 0.92x at 320dp, 0.95x at 360dp, and 0.98x at 400dp; wider screens stay at 1.0x.
+- The theme derives this from `LocalConfiguration.fontScale`, keeps `density` unchanged, preserves user-reduced font scale, and never lowers user-enlarged font scale below 1.0x.
 
 ---
 
