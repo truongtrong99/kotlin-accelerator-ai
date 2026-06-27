@@ -1,6 +1,7 @@
 *.iml
 .gradle
 /plans/
+/marketing/
 /local.properties
 /.idea/caches
 /.idea/libraries
