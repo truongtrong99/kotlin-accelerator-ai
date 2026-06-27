@@ -1,7 +1,7 @@
 # Kotlin Accelerator
 
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="Kotlin Accelerator logo" />
+  <img src="graphics/kotlin-accelerator-logo.png" width="96" alt="Kotlin Accelerator logo" />
 </p>
 
 A production-ready Android quiz app and AI-skill toolkit for Kotlin Accelerator course material.
