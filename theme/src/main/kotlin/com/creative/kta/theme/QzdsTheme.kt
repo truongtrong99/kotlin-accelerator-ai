@@ -7,6 +7,18 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+
+private const val VeryCompactScreenWidthDp = 320
+private const val CompactScreenWidthDp = 360
+private const val MediumCompactScreenWidthDp = 400
+private const val VeryCompactFontScaleMultiplier = 0.92f
+private const val CompactFontScaleMultiplier = 0.95f
+private const val MediumCompactFontScaleMultiplier = 0.98f
+private const val DefaultFontScale = 1f
 
 // ---------- M3 Bridge ----------
 
@@ -63,8 +75,24 @@ fun QzdsTheme(
     val colors = if (darkTheme) darkQzdsColors else lightQzdsColors
     val gameColors = if (darkTheme) darkQzdsGameColors else lightQzdsGameColors
     val typography = defaultQzdsTypography()
+    val configuration = LocalConfiguration.current
+    val currentDensity = LocalDensity.current
+    val textDensity = remember(
+        configuration.screenWidthDp,
+        currentDensity.density,
+        configuration.fontScale,
+    ) {
+        Density(
+            density = currentDensity.density,
+            fontScale = compactScreenFontScale(
+                screenWidthDp = configuration.screenWidthDp,
+                systemFontScale = configuration.fontScale,
+            ),
+        )
+    }
 
     CompositionLocalProvider(
+        LocalDensity provides textDensity,
         LocalQzdsColors provides colors,
         LocalQzdsSpacing provides defaultQzdsSpacing,
         LocalQzdsShapes provides defaultQzdsShapes,
@@ -86,6 +114,27 @@ fun QzdsTheme(
             typography = AppTypography,
             content = content,
         )
+    }
+}
+
+internal fun compactScreenFontScale(
+    screenWidthDp: Int,
+    systemFontScale: Float,
+): Float {
+    if (systemFontScale < DefaultFontScale) return systemFontScale
+
+    val compactMultiplier = when {
+        screenWidthDp <= VeryCompactScreenWidthDp -> VeryCompactFontScaleMultiplier
+        screenWidthDp <= CompactScreenWidthDp -> CompactFontScaleMultiplier
+        screenWidthDp <= MediumCompactScreenWidthDp -> MediumCompactFontScaleMultiplier
+        else -> DefaultFontScale
+    }
+    val compactFontScale = systemFontScale * compactMultiplier
+
+    return if (systemFontScale > DefaultFontScale) {
+        compactFontScale.coerceAtLeast(DefaultFontScale)
+    } else {
+        compactFontScale
     }
 }
 
