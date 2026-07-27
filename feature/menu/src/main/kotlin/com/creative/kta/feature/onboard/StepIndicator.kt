@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveMotion
+import com.creative.kta.theme.QzdsPrimitiveShape
 import com.creative.kta.theme.QzdsPrimitiveSpacing
 
 @Composable
@@ -43,7 +43,7 @@ internal fun StepIndicator(
             Box(
                 modifier = Modifier
                     .animateContentSize()
-                    .clip(if (isActive) RoundedCornerShape(4.dp) else CircleShape)
+                    .clip(if (isActive) QzdsPrimitiveShape.Sm else CircleShape)
                     .background(dotColor)
                     .then(
                         if (isActive) Modifier.width(24.dp).height(8.dp)

@@ -21,15 +21,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import com.creative.kta.theme.BeVietnamPro
 import com.creative.kta.theme.QzdsPrimitiveColors
 import com.creative.kta.theme.QzdsPrimitiveSpacing
+import com.creative.kta.theme.QzdsTheme
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,11 +51,10 @@ internal fun WheelPicker(
     val itemHeightPx = remember { with(density) { itemHeightDp.toPx() } }
     val fadeRatio = remember { 1.5f * itemHeightPx }
 
-    val baseTextStyle = remember {
-        TextStyle(
-            fontFamily = BeVietnamPro,
+    val h3 = QzdsTheme.typography.h3
+    val baseTextStyle = remember(h3) {
+        h3.copy(
             fontWeight = FontWeight.Black,
-            fontSize = 32.sp,
             textAlign = TextAlign.Center
         )
     }
