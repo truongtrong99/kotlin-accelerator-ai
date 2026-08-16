@@ -1,5 +1,5 @@
 [versions]
-agp = "9.0.0"
+agp = "9.2.1"
 jacoco = "0.8.12"
 coilCompose = "3.3.0"
 detekt = "1.23.7"
